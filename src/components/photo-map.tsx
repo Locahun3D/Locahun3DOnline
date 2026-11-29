@@ -134,6 +134,8 @@ function Plan({ map, en, sel, onPick, style, full }: { map: PhotoMapData; en: bo
 
 function OneMap({ map, en, sel, onPick: pickPoint, onOpen }: { map: PhotoMapData; en: boolean; sel: number; onPick: (i: number) => void; onOpen: (i: number) => void }) {
   const [zoom, setZoom] = useState(false);
+  // 通りの物件は OpenStreetMap から描いた周辺地図（photomap-osm.py）。説明文を「地図」にする
+  const osm = map.label === "周辺地図";
   // 2026-11-29 本人「カメラをクリックしたら右の枠に表示。新規ウィンドウじゃないほうがいい」: 印は右の眺めを切り替えるだけ。
   // 大きく見るのは右の眺めを押したときだけ。スマホ（1列）で眺めが画面外なら、そこまでスクロールする
   const viewRef = useRef<HTMLDivElement>(null);
@@ -175,9 +177,11 @@ function OneMap({ map, en, sel, onPick: pickPoint, onOpen }: { map: PhotoMapData
           <PanoView key={(p0.base ?? "") + p0.id} base={p0.base ?? map.photoBase} pt={p0} interactive="h" onTap={() => onOpen(sel)} label={en ? "Open the view" : "眺めを大きく見る"} className="aspect-[4/3] w-full bg-[#111]" />
           <p className="mt-4 text-[13px] text-ink/75 flex items-start gap-2">
             <span className="shrink-0 -mt-[2px]"><Marker yaw={0} size={20} /></span>
-            <span>{en ? "Click an arrow on the plan to see the view from that position. Drag the view to look around." : <TitleText text="平面図の矢印を押すと、その位置からの眺めが表示されます。写真は横にドラッグすると見回せます。" />}</span>
+            <span>{en ? `Click an arrow on the ${osm ? "map" : "plan"} to see the view from that position. Drag the view to look around.` : <TitleText text={`${osm ? "地図" : "平面図"}の矢印を押すと、その位置からの眺めが表示されます。写真は横にドラッグすると見回せます。`} />}</span>
           </p>
-          <p className="mt-1 text-[12px] text-muted">{map.plan
+          <p className="mt-1 text-[12px] text-muted">{osm
+            ? (en ? "* Map © OpenStreetMap contributors; views from the 3D scan. Actual conditions take precedence." : <TitleText text="※ 地図は OpenStreetMap、画像は3Dスキャンから作ったものです。現況と違う場合は現況が優先されます。" />)
+            : map.plan
             ? (en ? "* Plan and views are generated from the 3D scan. Actual conditions take precedence." : <TitleText text="※ 図面と画像は3Dスキャンから作ったものです。現況と違う場合は現況が優先されます。" />)
             : (en ? "* Floor plan from the venue; views from the 3D scan. Actual conditions take precedence." : <TitleText text="※ 図面は施設の資料、画像は3Dスキャンから作ったものです。現況と違う場合は現況が優先されます。" />)}</p>
         </div>
