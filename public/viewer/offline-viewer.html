@@ -3012,7 +3012,7 @@ globalThis.WALK_RAPIER_ASSET = Object.freeze({"url":"/vendor/rapier-0.20.0-09a00
 <!-- 100 % offline imports — all dependencies live under ./vendor/:
        three             → cdn.jsdelivr.net/npm/three@0.180.0
        three/addons/     → cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/
-       @sparkjsdev/spark → vendor/spark-2.2.0-workers16-nostore.module.js（jsDelivr の @sparkjsdev/spark@2.2.0 に2パッチ。vendor/README.md）
+       @sparkjsdev/spark → vendor/spark-2.2.0-workers16-nostore.module.js（jsDelivr の @sparkjsdev/spark@2.2.0 にパッチ: no-store・workers16・2026-11-29 断片取得の停止検知 12 秒（?stallMs=で変更）。fetchRange のコメント参照）
        fflate            → cdn.jsdelivr.net/npm/fflate@0.8.2 (Spark + ZIP both)
 
      Versions are pinned so they match Spark 2.2.0's peerDependency

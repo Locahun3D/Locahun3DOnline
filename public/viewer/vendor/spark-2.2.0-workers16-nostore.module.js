@@ -12096,25 +12096,72 @@ async function fetchRange({
   bytes,
   signal
 }) {
-  const request = new Request(url, {
-    headers: requestHeader ? new Headers(requestHeader) : void 0,
-    credentials: withCredentials ? "include" : "same-origin",
-    signal,
-    // Locahun3D patch (2026-09-20, carried to 2.2.0 on 2026-09-27): cache:"no-store". Chrome serialises concurrent requests for the SAME URL behind its
-    // HTTP-cache lock until each response's headers arrive, so N parallel Range fetchers collapsed to ~1/RTT chunks per second. no-store skips the cache and the lock.
-    cache: "no-store"
-  });
-  if (offset !== void 0 && bytes !== void 0) {
-    request.headers.set("Range", `bytes=${offset}-${offset + bytes - 1}`);
+  // Locahun3D patch (2026-11-29): stall timeout. On iPad (Wi-Fi / HTTP/2) a Range request sometimes never answers or stops
+  // mid-body. The pager has no timeout, so that fetcher slot stays busy forever and the chunk is never retried; with the
+  // mobile limit of 6 fetchers a few such stalls froze loading half-way (reproduced: 5 stalled -> stuck at 0.96M of 1.79M
+  // splats for 60 s). Abort when no bytes arrive for _L3D_STALL_MS; the pager's error path backs off and re-requests.
+  const ctl = new AbortController();
+  const onAbort = () => ctl.abort();
+  if (signal) {
+    if (signal.aborted) ctl.abort();
+    else signal.addEventListener("abort", onAbort, { once: true });
   }
-  const response = await fetch(request);
-  if (!response.ok || !response.body) {
-    throw new Error(
-      `Failed to fetch "${url}": ${response.status} ${response.statusText}`
-    );
+  let timer = 0, stalled = false;
+  const arm = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { stalled = true; ctl.abort(); }, _L3D_STALL_MS);
+  };
+  try {
+    arm();
+    const request = new Request(url, {
+      headers: requestHeader ? new Headers(requestHeader) : void 0,
+      credentials: withCredentials ? "include" : "same-origin",
+      signal: ctl.signal,
+      // Locahun3D patch (2026-09-20, carried to 2.2.0 on 2026-09-27): cache:"no-store". Chrome serialises concurrent requests for the SAME URL behind its
+      // HTTP-cache lock until each response's headers arrive, so N parallel Range fetchers collapsed to ~1/RTT chunks per second. no-store skips the cache and the lock.
+      cache: "no-store"
+    });
+    if (offset !== void 0 && bytes !== void 0) {
+      request.headers.set("Range", `bytes=${offset}-${offset + bytes - 1}`);
+    }
+    const response = await fetch(request);
+    if (!response.ok || !response.body) {
+      throw new Error(
+        `Failed to fetch "${url}": ${response.status} ${response.statusText}`
+      );
+    }
+    const reader = response.body.getReader();
+    const parts = [];
+    let total = 0;
+    for (;;) {
+      arm();
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      total += value.length;
+    }
+    if (parts.length === 1) return parts[0];
+    const out = new Uint8Array(total);
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out;
+  } catch (error) {
+    if (stalled && !(signal && signal.aborted)) {
+      throw new Error(`Fetch stalled (${_L3D_STALL_MS} ms without data): "${url}"`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    if (signal) signal.removeEventListener("abort", onAbort);
   }
-  return new Uint8Array(await response.arrayBuffer());
 }
+const _L3D_STALL_MS = (() => {
+  try {
+    const m = /[?&]stallMs=(\d+)/.exec(location.search);
+    if (m) return Math.max(1000, +m[1]);
+  } catch (_) {}
+  return 12e3;
+})();
 class EmptySplatSource {
   constructor() {
     this.fetchDyno = new Dyno({
