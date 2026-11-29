@@ -12,6 +12,7 @@
 #     build   : 同じ図面・同じ階（reg.json の floor、無ければ crop が重なるもの）をまとめ、crop を合わせて 1 枚の図にし、
 #               photomap-build.mjs で all/<id>/pm.json と確認図 pm_preview.jpg を作る
 #     --upload: 図の画像を R2 に置く（build のとき）。--d1: pm.json を本番 D1 の photoMaps に書く（--upload と一緒に使う）
+#   ※ 通りの物件（周辺地図）は build の後に scripts/photomap-street-grid.py <id> --step=12 --write で地点を 12m 格子・通りの向きにそろえる（2026-11-29 本人ルール）
 #   作業場: F:/Codex/pvgen/tour/photomap（all/<id>/<シーン>/、inventory.json、stageA.py、rerooms.py、REG_BRIEF.md）
 import sys, os, json, glob, subprocess
 import numpy as np, cv2

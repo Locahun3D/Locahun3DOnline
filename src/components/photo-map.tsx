@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Property } from "@/lib/schemas";
 import { PANO_FS, PANO_VS } from "@/components/pano-preview";
-import TitleText from "@/components/title-text";
 
 type PhotoMapData = Property["photoMaps"][number];
 type Pt = PhotoMapData["points"][number];
@@ -125,6 +124,7 @@ function Plan({ map, en, sel, onPick, style, full }: { map: PhotoMapData; en: bo
         className={`absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-full outline-none ${full ? "" : "max-sm:scale-[0.78]"} hover:scale-110 focus-visible:ring-2 focus-visible:ring-black transition-transform`}
         style={{ left: `${q.x * 100}%`, top: `${q.y * 100}%`, zIndex: i === sel ? 2 : 1 }}
       >
+        {/* yaw は開いたときに見える向き（photomap-build.mjs が正面＋最初の向き o を足して入れる） */}
         <Marker yaw={q.yaw} active={i === sel} size={30} />
       </button>
     ))}
@@ -134,8 +134,6 @@ function Plan({ map, en, sel, onPick, style, full }: { map: PhotoMapData; en: bo
 
 function OneMap({ map, en, sel, onPick: pickPoint, onOpen }: { map: PhotoMapData; en: boolean; sel: number; onPick: (i: number) => void; onOpen: (i: number) => void }) {
   const [zoom, setZoom] = useState(false);
-  // 通りの物件は OpenStreetMap から描いた周辺地図（photomap-osm.py）。説明文を「地図」にする
-  const osm = map.label === "周辺地図";
   // 2026-11-29 本人「カメラをクリックしたら右の枠に表示。新規ウィンドウじゃないほうがいい」: 印は右の眺めを切り替えるだけ。
   // 大きく見るのは右の眺めを押したときだけ。スマホ（1列）で眺めが画面外なら、そこまでスクロールする
   const viewRef = useRef<HTMLDivElement>(null);
@@ -174,16 +172,8 @@ function OneMap({ map, en, sel, onPick: pickPoint, onOpen }: { map: PhotoMapData
         {/* 右の列: 眺め＋説明（PC では説明を写真の下に置き、図面の横の空きを埋める） */}
         <div ref={viewRef} className="md:sticky md:top-20">
           {/* 横にドラッグ（長押ししたまま動かす）で見回せる。動かさずに押したら大きく見る */}
+          {/* 2026-11-29 本人「説明けして」: 矢印・ドラッグの説明文と注記は出さない */}
           <PanoView key={(p0.base ?? "") + p0.id} base={p0.base ?? map.photoBase} pt={p0} interactive="h" onTap={() => onOpen(sel)} label={en ? "Open the view" : "眺めを大きく見る"} className="aspect-[4/3] w-full bg-[#111]" />
-          <p className="mt-4 text-[13px] text-ink/75 flex items-start gap-2">
-            <span className="shrink-0 -mt-[2px]"><Marker yaw={0} size={20} /></span>
-            <span>{en ? `Click an arrow on the ${osm ? "map" : "plan"} to see the view from that position. Drag the view to look around.` : <TitleText text={`${osm ? "地図" : "平面図"}の矢印を押すと、その位置からの眺めが表示されます。写真は横にドラッグすると見回せます。`} />}</span>
-          </p>
-          <p className="mt-1 text-[12px] text-muted">{osm
-            ? (en ? "* Map © OpenStreetMap contributors; views from the 3D scan. Actual conditions take precedence." : <TitleText text="※ 地図は OpenStreetMap、画像は3Dスキャンから作ったものです。現況と違う場合は現況が優先されます。" />)
-            : map.plan
-            ? (en ? "* Plan and views are generated from the 3D scan. Actual conditions take precedence." : <TitleText text="※ 図面と画像は3Dスキャンから作ったものです。現況と違う場合は現況が優先されます。" />)
-            : (en ? "* Floor plan from the venue; views from the 3D scan. Actual conditions take precedence." : <TitleText text="※ 図面は施設の資料、画像は3Dスキャンから作ったものです。現況と違う場合は現況が優先されます。" />)}</p>
         </div>
       </div>
     </div>
