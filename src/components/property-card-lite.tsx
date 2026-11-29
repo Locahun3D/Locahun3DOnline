@@ -7,6 +7,7 @@ import { formatKm } from "@/lib/distance";
 import BookmarkButton from "@/components/bookmark-button";
 import TitleText from "@/components/title-text";
 import { useLocale } from "@/components/locale-provider";
+import { useRef, useState } from "react";
 
 /**
  * 物件カード（カタログ /properties の一覧と同じ見た目）。
@@ -45,8 +46,7 @@ export default function PropertyCardLite({
     >
       <div className="relative aspect-[16/10] bg-[#141414] overflow-hidden">
         {property.cover.src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={property.cover.src} alt={property.cover.alt} loading="lazy" className="w-full h-full object-cover" />
+          <CardPhotos property={property} en={en} />
         ) : (
           <div className="w-full h-full flex items-center justify-center mono text-[10px] opacity-40">no cover</div>
         )}
@@ -165,6 +165,63 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
     <div className="border-l border-line pl-2">
       <div className="opacity-50 text-[9px] uppercase tracking-[0.2em]">{label}</div>
       <div className={accent ? "text-accent" : "text-ink"}>{value}</div>
+    </div>
+  );
+}
+
+/**
+ * カードの写真送り（2026-11-29 本人「この画面内で次に送れるように」「全物件に追加」）。
+ * カバー＋ギャラリーを左右の矢印（PC はカードに乗せたとき、タッチ端末は常に表示）と横スワイプで送る。
+ * カードはリンクなので、矢印とスワイプは遷移を止める。読み込むのは表示中の 1 枚だけ（次の 1 枚は矢印に乗せたら先読み）。
+ */
+function CardPhotos({ property, en }: { property: Property; en: boolean }) {
+  const photos = [property.cover, ...(property.gallery ?? [])].filter((x, i, a) => !!x?.src && a.findIndex((y) => y.src === x.src) === i);
+  const [i, setI] = useState(0);
+  const [warm, setWarm] = useState(false);
+  const touch = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const n = photos.length;
+  const go = (d: number, e?: React.SyntheticEvent) => { e?.preventDefault(); e?.stopPropagation(); setI((v) => (v + d + n) % n); };
+  const cur = photos[i] ?? photos[0];
+  return (
+    <div
+      className="group/ph absolute inset-0"
+      onMouseEnter={() => setWarm(true)}
+      onTouchStart={(e) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY, moved: false }; setWarm(true); }}
+      onTouchMove={(e) => { const s = touch.current; if (!s) return; const t = e.touches[0]; if (Math.abs(t.clientX - s.x) > 12 && Math.abs(t.clientX - s.x) > Math.abs(t.clientY - s.y)) s.moved = true; }}
+      onTouchEnd={(e) => { const s = touch.current; touch.current = null; if (!s || !s.moved || n < 2) return; const dx = e.changedTouches[0].clientX - s.x; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}
+      onClickCapture={(e) => { if (touch.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img key={cur.src} src={cur.src} alt={cur.alt} loading="lazy" className="w-full h-full object-cover" />
+      {n > 1 && warm && (
+        // 次と前の 1 枚を先読み（表示はしない）
+        <div className="hidden" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photos[(i + 1) % n].src} alt="" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photos[(i - 1 + n) % n].src} alt="" />
+        </div>
+      )}
+      {n > 1 && (
+        <>
+          {(["prev", "next"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={(e) => go(k === "next" ? 1 : -1, e)}
+              aria-label={k === "next" ? (en ? "Next photo" : "次の写真") : (en ? "Previous photo" : "前の写真")}
+              className={`absolute top-1/2 -translate-y-1/2 ${k === "next" ? "right-1.5" : "left-1.5"} z-[2] w-8 h-8 grid place-items-center rounded-full bg-black/45 text-white text-[18px] leading-none opacity-100 [@media(hover:hover)]:opacity-0 group-hover/ph:opacity-100 focus-visible:opacity-100 hover:bg-black/70 transition-opacity`}
+            >
+              <span aria-hidden className="-mt-[2px]">{k === "next" ? "›" : "‹"}</span>
+            </button>
+          ))}
+          <div className="absolute bottom-[3.1rem] left-1/2 -translate-x-1/2 z-[2] flex gap-1 pointer-events-none" aria-hidden>
+            {photos.slice(0, 9).map((p, j) => (
+              <span key={p.src} className={`block w-1.5 h-1.5 rounded-full ${j === Math.min(i, 8) ? "bg-white" : "bg-white/45"}`} />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

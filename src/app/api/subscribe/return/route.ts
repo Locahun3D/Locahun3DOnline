@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/dal";
 import { stripeEnabled, getStripe, planForPriceId } from "@/lib/stripe";
 import { applyPlan } from "@/lib/subscription";
+import { userRepo } from "@/lib/users";
 import { notifySubscription } from "@/lib/email";
 import type { AccountPlan } from "@/lib/account-schema";
 import type Stripe from "stripe";
@@ -68,6 +69,27 @@ export async function GET(req: Request) {
       if (priceId) plan = planForPriceId(priceId) ?? plan;
     }
     if (!plan) return fail();
+
+    // 再生(replay)対策: このURLを後から叩き直すと applyPlan がトークンを
+    // 満タンに戻してしまう。①サブスクが今も有効（active/trialing）なこと、
+    // ②Checkout から24時間以内であること、③既に同じプラン・同じ顧客で
+    // 反映済みなら何もしない（月次の補充は webhook 側の仕事）。
+    const subStatus = typeof sub !== "string" && sub ? sub.status : null;
+    if (subStatus !== "active" && subStatus !== "trialing") return fail();
+    if (Date.now() / 1000 - session.created > 24 * 60 * 60) return ok(plan);
+    const current = await userRepo.get(userId);
+    if (current && current.plan === plan && customerId && current.stripeCustomerId === customerId) {
+      // webhook が先に反映した直後なら開始メールだけ送る（webhook はメールを送らない）。
+      if (Date.now() / 1000 - session.created < 10 * 60) {
+        await notifySubscription({
+          to: current.email,
+          plan,
+          amountYen: session.amount_total ?? undefined,
+          viaStripe: true,
+        });
+      }
+      return ok(plan);
+    }
 
     const updated = await applyPlan(userId, plan, customerId);
 

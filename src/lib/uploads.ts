@@ -243,6 +243,10 @@ export async function statR2Object(
 }
 
 export async function deleteR2Object(r2Key: string): Promise<void> {
+  // パストラバーサル対策: `..` / `.` の区間・バックスラッシュ・制御文字を含むキーは消さない。
+  if (!r2Key || /(^|\/)\.\.?(\/|$)|\\|[\x00-\x1f]/.test(r2Key)) {
+    throw new Error("R2 delete: invalid key");
+  }
   const { client, endpoint, bucket } = await r2Client();
   const res = await client.fetch(r2ObjectUrl(endpoint, bucket, r2Key), {
     method: "DELETE",

@@ -154,6 +154,9 @@ async function deleteFileAsset(url: string, assetsByUrl?: Map<string, { id: stri
  * 除外せず数え、合計参照数が1（＝この差し替え対象フィールド自身のみ）以下
  * なら安全に削除する。
  */
+/** `..` / `.` の区間・バックスラッシュ・制御文字を含むキー（パストラバーサル）。 */
+const UNSAFE_KEY = /(^|\/)\.\.?(\/|$)|\\|[\x00-\x1f]/;
+
 export async function cleanupReplacedFileAction(
   propertyId: string,
   oldUrl: string,
@@ -172,7 +175,18 @@ export async function cleanupReplacedFileAction(
    * （アセットライブラリ・外部URL・デモ資産）は消さずに黙って返す
    * ＝この関数はベストエフォートのGCであり、消さなくても実害はない。
    * admin は従来どおり全て削除できる（横断的なアセット管理のため）。 */
-  if (user.role !== "admin" && !oldUrl.includes(`uploads/${propertyId}/`)) {
+  // 判定は部分一致でなく、正規化した R2 キーの先頭一致で行う。
+  // `includes` だと `/api/r2/uploads/<自物件>/../<他物件>/x` や
+  // `?q=uploads/<自物件>/` を付けた他物件URLが通ってしまう（2026-11-29 診断 C1）。
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(oldUrl);
+  } catch {
+    return;
+  }
+  const key = toR2Key(decoded);
+  if (!key || UNSAFE_KEY.test(key)) return;
+  if (user.role !== "admin" && !key.startsWith(`uploads/${propertyId}/`)) {
     return;
   }
 

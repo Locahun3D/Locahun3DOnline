@@ -31,7 +31,7 @@ export default function PhotoMap({ maps, en }: { maps: PhotoMapData[]; en: boole
   return (
     <div data-photo-map className="space-y-6">
       {usable.map((m, mi) => (
-        <OneMap key={m.image.src} map={m} en={en} sel={sel[mi] ?? 0} onPick={(i) => pick(mi, i)} />
+        <OneMap key={m.image.src} map={m} en={en} sel={sel[mi] ?? 0} onPick={(i) => pick(mi, i, false)} onOpen={(i) => pick(mi, i)} />
       ))}
       {cur && open && (
         <Lightbox map={cur} index={open.i} en={en} onIndex={(i) => pick(open.m, i)} onClose={() => setOpen(null)} />
@@ -106,7 +106,7 @@ function Plan({ map, en, sel, onPick, style, full }: { map: PhotoMapData; en: bo
       <div className="absolute inset-0 pointer-events-none" aria-hidden>
         {/* スマホ（640px 未満）は部屋の名前だけ・3 つまで（印に隠れないように）。5 番目 = 1 が部屋、0 が設備 */}
         {map.plan.labels.map(([x, y, t, te, k = 1], i, all) => (
-          <span key={i} className={`${full || (k === 1 && all.slice(0, i).filter((l) => (l[4] ?? 1) === 1).length < 3) ? "" : "max-sm:hidden "}absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[11px] sm:text-[12px] font-bold tracking-[0.04em] text-ink/85 [text-shadow:0_0_2px_#fff,0_0_2px_#fff,0_0_3px_#fff,0_0_4px_#fff]`} style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }}>
+          <span key={i} className={`${full || (k === 1 && all.slice(0, i).filter((l) => (l[4] ?? 1) === 1).length < 3) ? "" : "max-sm:hidden "}absolute -translate-x-1/2 -translate-y-1/2 whitespace-pre text-center leading-[1.25] text-[11px] sm:text-[12px] font-bold tracking-[0.04em] text-ink/85 [text-shadow:0_0_2px_#fff,0_0_2px_#fff,0_0_3px_#fff,0_0_4px_#fff]`} style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }}>
             {en ? te || t : t}
           </span>
         ))}
@@ -132,18 +132,28 @@ function Plan({ map, en, sel, onPick, style, full }: { map: PhotoMapData; en: bo
   );
 }
 
-function OneMap({ map, en, sel, onPick }: { map: PhotoMapData; en: boolean; sel: number; onPick: (i: number) => void }) {
+function OneMap({ map, en, sel, onPick: pickPoint, onOpen }: { map: PhotoMapData; en: boolean; sel: number; onPick: (i: number) => void; onOpen: (i: number) => void }) {
   const [zoom, setZoom] = useState(false);
+  // 2026-11-29 本人「カメラをクリックしたら右の枠に表示。新規ウィンドウじゃないほうがいい」: 印は右の眺めを切り替えるだけ。
+  // 大きく見るのは右の眺めを押したときだけ。スマホ（1列）で眺めが画面外なら、そこまでスクロールする
+  const viewRef = useRef<HTMLDivElement>(null);
+  const onPick = (i: number) => {
+    pickPoint(i);
+    requestAnimationFrame(() => { const el = viewRef.current; if (!el) return; const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  };
   useEffect(() => { if (!zoom) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setZoom(false); }; window.addEventListener("keydown", k); const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = o; }; }, [zoom]);
   const W = map.image.width;
   const name = (en ? map.labelEn || map.label : map.label) || "";
   const p0 = map.points[Math.min(sel, map.points.length - 1)];
+  // 区画の多い図（ブースが並ぶクラブ等、地点 13 以上）は図の列を広く・図を大きく（2026-11-29 TK: 区画ごとに 24 点。520px では名前が区画に収まらない）
+  const dense = !!map.plan && map.points.length > 12;
+  const planH = dense ? 700 : map.plan ? 520 : 680;
   return (
     <div className="bg-white border border-line p-4 sm:p-6">
       {name && <div className="font-bold text-[16px] sm:text-[19px] leading-tight mb-4">{name}</div>}
-      <div className="grid gap-5 md:grid-cols-2 items-start">
+      <div className={`grid gap-5 items-start ${dense ? "md:grid-cols-[3fr_2fr]" : "md:grid-cols-2"}`}>
         <div>
-          <Plan map={map} en={en} sel={sel} onPick={onPick} style={{ maxWidth: map.plan ? `min(100%, ${Math.round((520 * W) / map.image.height)}px)` : `min(100%, ${Math.round((680 * W) / map.image.height)}px)` }} />
+          <Plan map={map} en={en} sel={sel} onPick={onPick} style={{ maxWidth: `min(100%, ${Math.round((planH * W) / map.image.height)}px)` }} />
           {/* スマホは図が小さく印が混むので、全画面で 2 倍に広げて見られるように（横にスクロール） */}
           <button type="button" onClick={() => setZoom(true)} className="sm:hidden mt-2 mx-auto block text-[12.5px] border border-line px-3 py-1.5 bg-white">{en ? "Enlarge plan" : "図面を拡大"}</button>
           {zoom && (
@@ -157,12 +167,12 @@ function OneMap({ map, en, sel, onPick }: { map: PhotoMapData; en: boolean; sel:
               </div>
             </div>
           )}
-          {map.metersWide ? <ScaleBar metersWide={map.metersWide} maxWidth={`min(100%, ${Math.round((520 * W) / map.image.height)}px)`} /> : null}
+          {map.metersWide ? <ScaleBar metersWide={map.metersWide} maxWidth={`min(100%, ${Math.round((planH * W) / map.image.height)}px)`} /> : null}
         </div>
         {/* 右の列: 眺め＋説明（PC では説明を写真の下に置き、図面の横の空きを埋める） */}
-        <div className="md:sticky md:top-20">
+        <div ref={viewRef} className="md:sticky md:top-20">
           {/* 横にドラッグ（長押ししたまま動かす）で見回せる。動かさずに押したら大きく見る */}
-          <PanoView key={(p0.base ?? "") + p0.id} base={p0.base ?? map.photoBase} pt={p0} interactive="h" onTap={() => onPick(sel)} label={en ? "Open the view" : "眺めを大きく見る"} className="aspect-[4/3] w-full bg-[#111]" />
+          <PanoView key={(p0.base ?? "") + p0.id} base={p0.base ?? map.photoBase} pt={p0} interactive="h" onTap={() => onOpen(sel)} label={en ? "Open the view" : "眺めを大きく見る"} className="aspect-[4/3] w-full bg-[#111]" />
           <p className="mt-4 text-[13px] text-ink/75 flex items-start gap-2">
             <span className="shrink-0 -mt-[2px]"><Marker yaw={0} size={20} /></span>
             <span>{en ? "Click an arrow on the plan to see the view from that position. Drag the view to look around." : <TitleText text="平面図の矢印を押すと、その位置からの眺めが表示されます。写真は横にドラッグすると見回せます。" />}</span>
