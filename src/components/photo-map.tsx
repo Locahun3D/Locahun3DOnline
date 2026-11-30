@@ -267,7 +267,7 @@ function PanoView({ base, pt, interactive = false, onTap, label, className = "" 
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const uRes = gl.getUniformLocation(prog, "res"), uFp = gl.getUniformLocation(prog, "fp");
     const uYaw = gl.getUniformLocation(prog, "yaw"), uPitch = gl.getUniformLocation(prog, "pitch");
-    const HFOV = 90; // 2026-11-30 本人ルール: 水平画角90°（扇形と揃える）。fp は横基準なので縦は 2*atan(tan45°*h/w)＝4:3で73.7°に自動でなる・上下0°
+    const HFOV = 110; // 2026-11-30 本人ルール: 水平画角110°（扇形と揃える）。fp は横基準なので縦は 2*atan(tan55°*h/w)＝4:3で約93.9°に自動でなる・上下0°
     const draw = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const w = Math.max(1, Math.round(root.clientWidth * dpr)), h = Math.max(1, Math.round(root.clientHeight * dpr));
