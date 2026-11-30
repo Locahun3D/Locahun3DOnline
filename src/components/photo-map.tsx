@@ -198,25 +198,10 @@ function OneMap({ map, en, sel, onPick: pickPoint, onOpen }: { map: PhotoMapData
           {/* 横にドラッグ（長押ししたまま動かす）で見回せる。動かさずに押したら大きく見る */}
           {/* 2026-11-29 本人「説明けして」: 矢印・ドラッグの説明文と注記は出さない */}
           <PanoView key={(p0.base ?? "") + p0.id} base={p0.base ?? map.photoBase} pt={p0} interactive="h" onTap={() => onOpen(sel)} label={en ? "Open the view" : "眺めを大きく見る"} className="aspect-[4/3] w-full bg-[#111]" />
-          {p0.pose && !p0.base && <Open3d pose={p0.pose} scene={map.scene} en={en} />}
+          {/* 2026-11-30 本人「ここから3Dで見るは不要（下にスクロールすればいい）」→ ボタンは出さない */}
         </div>
       </div>
     </div>
-  );
-}
-
-/** 「ここから3Dで見る」: 物件ページの 3D 枠（ViewerGate）にその位置・向きで開かせる。未登録なら登録の案内が出る */
-function Open3d({ pose, scene, en }: { pose: NonNullable<Pt["pose"]>; scene?: string; en: boolean }) {
-  const go = () => {
-    const d = { pose: [pose.x, pose.y, pose.z, pose.yaw].map((v) => +v.toFixed(3)).join(","), scene, handled: false };
-    window.dispatchEvent(new CustomEvent("l3d:open3d", { detail: d }));
-    // 受け手がいない（3D 枠が無い・別シーン）ときは 3D の欄までスクロールだけする
-    if (!d.handled) document.getElementById("scene-3d")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-  return (
-    <button type="button" onClick={go} className="mt-3 w-full border border-ink bg-ink text-white text-[14px] font-bold tracking-[0.04em] py-3 hover:bg-black transition-colors">
-      {en ? "View in 3D from here" : "ここから3Dで見る"}
-    </button>
   );
 }
 
