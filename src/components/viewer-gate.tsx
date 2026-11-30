@@ -9,6 +9,28 @@ import { VIEWING_IS_FREE } from "@/lib/view-pricing";
 import { PanoPreview } from "@/components/pano-preview";
 
 /**
+ * 位置から見るの「ここから3Dで見る」（2026-11-30）。photo-map.tsx が window に
+ * "l3d:open3d" {pose:"x,y,z,yaw", scene?} を同期で投げる（クリックの中なので window.open が通る）。
+ * scene が splatUrl に含まれるゲートのうち最初の 1 つだけが受ける。
+ */
+export type Open3dDetail = { pose: string; scene?: string; handled?: boolean };
+function PoseListener({ splatUrl, onPose }: { splatUrl: string; onPose: (pose: string) => void }) {
+  const cb = useRef(onPose);
+  useEffect(() => { cb.current = onPose; });
+  useEffect(() => {
+    const on = (ev: Event) => {
+      const d = (ev as CustomEvent<Open3dDetail>).detail;
+      if (!d || d.handled || (d.scene && !splatUrl.includes(d.scene))) return;
+      d.handled = true;
+      cb.current(d.pose);
+    };
+    window.addEventListener("l3d:open3d", on);
+    return () => window.removeEventListener("l3d:open3d", on);
+  }, [splatUrl]);
+  return null;
+}
+
+/**
  * 1物件に複数シーンがあると ViewerGate が並ぶ分だけ自動再生プレビュー動画も
  * 並び、初期表示だけで全動画を同時ダウンロード/デコードしてページが重くなる。
  * IntersectionObserver で画面付近に入るまで <video> 自体をマウントしない。
@@ -141,6 +163,7 @@ export default function ViewerGate({
   if (!effectiveSubscription) {
     return (
       <div className="group relative aspect-video w-full border border-line overflow-hidden">
+        <PoseListener splatUrl={splatUrl} onPose={() => { if (!displaySimulation) setShowAuthModal(true); }} />
         <ScenePreview
           splatUrl={splatUrl}
           previewVideoUrl={previewVideoUrl}
@@ -318,7 +341,7 @@ export default function ViewerGate({
    * sizeWarningAcked がまだ古い値のクロージャを見てしまい、警告が無限に
    * 再表示される（stale closure）。判定は openViewer 呼び出し前の一箇所に集約する。
    */
-  const doOpenViewer = async (e: React.MouseEvent) => {
+  const doOpenViewer = async (e: { preventDefault: () => void }, pose?: string) => {
     e.preventDefault();
     // GET /api/viewer-asset も残高・視聴履歴を書き換えるため、計測より前に止める。
     if (displaySimulation) return;
@@ -331,8 +354,9 @@ export default function ViewerGate({
       try { win?.close(); } catch { /* ignore */ }
     };
     const fallback = () => {
-      if (win) win.location.href = fullViewerUrl;
-      else window.open(fullViewerUrl, "_blank");
+      const u = pose ? buildViewerUrl(proxied, { protected: true, pose, ...langOpts }) : fullViewerUrl;
+      if (win) win.location.href = u;
+      else window.open(u, "_blank");
     };
     // R2 ホストの相対アセットのみ署名対象（外部URLは従来どおり）。
     if (/^https?:\/\//.test(splatUrl)) {
@@ -381,7 +405,7 @@ export default function ViewerGate({
       if (!res.ok) return fallback();
       const data = (await res.json()) as { url?: string; streamUrl?: string; viewOnly?: boolean };
       if (!data.url) return fallback();
-      const target = buildViewerUrl(data.url, { protected: true, streamRef: data.streamUrl, viewOnly: !!data.viewOnly, ...langOpts });
+      const target = buildViewerUrl(data.url, { protected: true, streamRef: data.streamUrl, viewOnly: !!data.viewOnly, pose, ...langOpts });
       if (win) win.location.href = target;
       else window.open(target, "_blank");
     } catch {
@@ -411,6 +435,7 @@ export default function ViewerGate({
         発火せず「未ログインでしか表示が出ない」ように見える（2026-08-14 実害）。
         未ログイン側(上)の外枠と同じく必ず group を付けること。 */}
     <div className="group relative aspect-video w-full border border-line overflow-hidden bg-[#141414]">
+      <PoseListener splatUrl={splatUrl} onPose={(pose) => { if (!displaySimulation) doOpenViewer({ preventDefault() {} }, pose); }} />
       <ScenePreview
         splatUrl={splatUrl}
         previewVideoUrl={previewVideoUrl}

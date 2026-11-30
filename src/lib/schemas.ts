@@ -612,7 +612,15 @@ export const propertySchema = z.object({
       base: z.string().max(400).optional(),
       /** 最初に見せる向き: 正面(f)から時計回りの度（photomap-bestview.py が見通しと画の情報量で選ぶ）。矢印もこの向き。 */
       o: z.number().min(-180).max(180).optional(),
+      /** 自動配置ルール v1（2026-11-30）: room = 部屋の代表点（青）、add = 床を新しく見せる追加点（橙） */
+      kind: z.enum(["room", "add"]).optional(),
+      /** 図の扇形（画角 80°・実寸 2.5m・壁で切る）。図の幅・高さに対する 0〜1 の x,y を交互に並べた多角形 */
+      fan: z.array(z.number()).max(120).optional(),
+      /** 「ここから3Dで見る」で開く視点（ビューアーの座標・yaw はラジアン） */
+      pose: z.object({ x: z.number(), y: z.number(), z: z.number(), yaw: z.number() }).optional(),
     })).max(300).default([]),
+    /** この図の点が属するシーン（splatUrl に含まれる文字列。「ここから3Dで見る」がどの 3D を開くか） */
+    scene: z.string().max(200).optional(),
   })).max(12).default([]),
 
   // 3. Description

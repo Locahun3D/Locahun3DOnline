@@ -23746,8 +23746,26 @@ async function _loadOnlineSceneStream(streamUrl, fileName, base){
     pos:vec(main?.pos,{x:0,y:0,z:0}),rot:vec(main?.rot,{x:0,y:0,z:0}),scale:vec(main?.scale,{x:1,y:1,z:1}),size:{x:1,y:1,z:1},visible:true,
   }]};
   for(const key of ['camera','cameraInit','sun'])if(baseProject&&baseProject[key]&&typeof baseProject[key]==='object')project[key]=baseProject[key];
+  // 遠景の層（2026-11-30 本人「遠景が入ってない・全部入れて」）: 本体だけで開くと、保存で遠景の層が消えていた。
+  // サーバーの ?ref=env で遠景の .rad（数MB）をまるごと受け取り、埋め込みの層として足す。向き・位置は元の遠景の層、無ければ本体と同じ。
+  try{
+    const envUrl=String(streamUrl).replace(/([?&])ref=stream(&|$)/,'$1ref=env$2');
+    if(envUrl!==String(streamUrl)){
+      const res=await fetch(envUrl,{credentials:'same-origin',cache:'no-store',redirect:'error'});
+      if(res.ok){
+        const buf=await res.arrayBuffer();
+        if(buf.byteLength>0){
+          const envL=baseProject?.layers?.find(L=>L&&L.type==='splat'&&(L.isEnvironment||/environment/i.test(String(L.name||L.file||''))));
+          const src=envL||main;
+          project.layers.push({id:2,name:(envL&&envL.name)||res.headers.get('X-Stream-Name')||'environment.rad',type:'splat',file:'splat/env_environment.rad',rawExt:'rad',_ext:'rad',_buf:buf,
+            isMain:false,isEnvironment:true,pos:vec(src?.pos,{x:0,y:0,z:0}),rot:vec(src?.rot,{x:0,y:0,z:0}),scale:vec(src?.scale,{x:1,y:1,z:1}),size:{x:1,y:1,z:1},visible:true});
+          project.layerNextId=3;
+        }
+      }
+    }
+  }catch(e){console.warn('[scene-edit] environment layer not loaded',e);}
   const restored=await restoreProject(project,{strict:true});
-  if(!restored || restored.epoch!==walkSetup.epoch || layers.length!==1 || restored.layers[0]!==layers[0])throw new Error('Project load was interrupted');
+  if(!restored || restored.epoch!==walkSetup.epoch || layers.length!==project.layers.length || restored.layers[0]!==layers[0])throw new Error('Project load was interrupted');
   _regionalNavigationFiles=null;
   return restored;
 }
@@ -24392,6 +24410,18 @@ async function restoreProject(project, opts = {}) {
     camPos.copy(_initCamPos);
     yaw=_initYaw; pitch=_initPitch;
     if(typeof setCamRotImmediate==='function') setCamRotImmediate(_initYaw,_initPitch);
+  }
+  // ?pose=x,y,z,yaw（物件ページの「ここから3Dで見る」。2026-11-30）: 開いた直後の視点だけ差し替える（リセット先の初期視点は変えない）
+  if(!opts.keepSplats){
+    try{
+      const q=new URLSearchParams(location.search).get('pose');
+      const v=q?q.split(',').map(Number):null;
+      if(v && v.length>=4 && v.every(Number.isFinite)){
+        camPos.set(v[0],v[1],v[2]);
+        if(typeof setCamRotImmediate==='function') setCamRotImmediate(v[3],0); else { yaw=v[3]; pitch=0; }
+        if(typeof markDirty==='function') markDirty(10);
+      }
+    }catch(_){}
   }
   _layerNextId=project.layerNextId||100;
   if(project.projectName && !opts.keepSplats){

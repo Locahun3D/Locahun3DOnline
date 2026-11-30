@@ -3,7 +3,7 @@ import {getCurrentUser} from '@/lib/dal';
 import {getD1} from '@/lib/d1';
 import {sceneEditSourceKey} from '@/lib/scene-edit-contract';
 import {SceneEditError,loadSceneEditSession,sceneEditSnapshot} from '@/lib/scene-edit-session';
-import {readStoredRadEntry,mapRangeIntoEntry} from '@/lib/zip-stored-entry';
+import {readStoredRadEntry,mapRangeIntoEntry,readEnvironmentRad} from '@/lib/zip-stored-entry';
 import {streamContentEtag} from '@/lib/stream-content-etag';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -26,7 +26,7 @@ export async function GET(req:Request){
  if((origin&&origin!==new URL(req.url).origin)||req.headers.get('sec-fetch-site')==='cross-site')return error('origin',403);
  const params=new URL(req.url).searchParams;
  // ref=stream: 参照保存のアーカイブが指す「元のRAD」を返す（2026-09-21）。値はこの1つだけ。URLやキーは受け取らない。
- if([...params.keys()].some(key=>key!=='sessionKey'&&key!=='ref')||params.getAll('sessionKey').length!==1||params.getAll('ref').length>1||(params.has('ref')&&params.get('ref')!=='stream'))return error('invalid_request',400);
+ if([...params.keys()].some(key=>key!=='sessionKey'&&key!=='ref')||params.getAll('sessionKey').length!==1||params.getAll('ref').length>1||(params.has('ref')&&!['stream','env'].includes(params.get('ref')!)))return error('invalid_request',400);
  const actor=await getCurrentUser();if(!actor)return error('unauthorized',401);
  try{
   const db=await getD1();if(!db)throw new SceneEditError(503,'storage_unavailable');
@@ -40,12 +40,24 @@ export async function GET(req:Request){
   const scene=snapshot.scene as {splatUrl:string;streamUrl?:string;editVersions?:{url?:string}[]};
   const known=scene.splatUrl===target.previousUrl||scene.streamUrl===target.previousUrl||!!scene.editVersions?.some(v=>v.url===target.previousUrl);
   if(snapshot.row.status!==target.status||!known)throw new SceneEditError(409,'scene_changed');
+  const {env}=await getCloudflareContext();const bucket=(env as unknown as {R2_ASSETS?:Bucket}).R2_ASSETS;
+  if(!bucket)throw new SceneEditError(503,'storage_unavailable');
+  // ref=env（2026-11-30）: 遠景の層の .rad をまるごと返す。今のシーンのアーカイブ → 参照元の順に探す。
+  // 編集画面がこれを埋め込みの層として持つので、保存しても遠景が消えない。
+  if(params.get('ref')==='env'){
+   for(const url of [target.previousUrl,scene.streamUrl]){
+    const k=url&&sceneEditSourceKey(url);
+    if(!k||!/\.zip$/i.test(k))continue;
+    const head=await bucket.head(k);if(!head)continue;
+    const found=await readEnvironmentRad(async(offset,length)=>{const o=await bucket.get(k,{range:{offset,length}});return o?new Uint8Array(await new Response(o.body as ReadableStream).arrayBuffer()):null;},head.size);
+    if(found)return new Response(req.method==='HEAD'?null:found.bytes as BodyInit,{status:200,headers:{'Content-Type':'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Length':String(found.bytes.byteLength),'X-Stream-Name':found.name}});
+   }
+   return error('source_missing',404);
+  }
   const wantsStream=params.get('ref')==='stream';
   const key=sceneEditSourceKey(wantsStream&&scene.streamUrl?scene.streamUrl:target.previousUrl);
   if(!key)return error('source_missing',404);
   const rangeHeader=req.headers.get('range'),range=rangeHeader?parseRange(rangeHeader):undefined;
-  const {env}=await getCloudflareContext();const bucket=(env as unknown as {R2_ASSETS?:Bucket}).R2_ASSETS;
-  if(!bucket)throw new SceneEditError(503,'storage_unavailable');
   // ref=stream で、元が ZIP のとき: 中に無圧縮で入っている .rad の部分だけを返す（2026-09-21）。
   // ビューアー用の ZIP は .rad を無圧縮で入れてあるので、ZIP 全体を落とさずに段階読み込みできる。
   if(wantsStream&&/\.zip$/i.test(key)){

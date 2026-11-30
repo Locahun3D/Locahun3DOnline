@@ -17,6 +17,8 @@ type Pt = PhotoMapData["points"][number];
  */
 const FACES = ["f", "r", "b", "l", "u", "d"] as const;
 const PINK = "#f08a8a";
+// 自動配置ルール v1（2026-11-30 本人）: 扇形 80°・実寸 2.5m。部屋の点＝青、追加点＝橙。塗り 20%・縁 60%、選択中だけ塗り 50%
+const FAN_COLOR = { room: "#2f6fd6", add: "#f0892a" } as const;
 
 // next/image は使わない（Workers + 相対パスで最適化が 404 になる。CLAUDE.md）
 /* eslint-disable @next/next/no-img-element */
@@ -115,7 +117,29 @@ function Plan({ map, en, sel, onPick, style, full }: { map: PhotoMapData; en: bo
       <img src={map.image.src} alt="" width={W} height={H} className="absolute inset-0 w-full h-full" />
     ) : null}
 
-    {map.points.map((q, i) => (
+    {map.points.some((q) => q.fan && q.fan.length >= 6) && (
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden>
+        {map.points.map((q, i) => {
+          if (!q.fan || q.fan.length < 6) return null;
+          const c = FAN_COLOR[q.kind ?? "room"];
+          const pts = q.fan.map((v, k) => (k % 2 ? v * H : v * W)).join(" ");
+          return <polygon key={(q.base ?? "") + q.id} points={pts} fill={c} fillOpacity={i === sel ? 0.5 : 0.2} stroke={c} strokeOpacity={0.6} strokeWidth={1.25} strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="pointer-events-auto cursor-pointer" onClick={() => onPick(i)} />;
+        })}
+      </svg>
+    )}
+    {map.points.map((q, i) => q.fan && q.fan.length >= 6 ? (
+      // 扇形のある点: 要の小さな丸だけをボタンにする（扇形そのものも押せる）
+      <button
+        key={(q.base ?? "") + q.id}
+        type="button"
+        onClick={() => onPick(i)}
+        aria-label={en ? `View from position ${i + 1}` : `地点 ${i + 1} からの眺め`}
+        className="absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 grid place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-black"
+        style={{ left: `${q.x * 100}%`, top: `${q.y * 100}%`, zIndex: i === sel ? 2 : 1 }}
+      >
+        <span className="block rounded-full border-[1.5px] border-white" style={{ width: i === sel ? 12 : 9, height: i === sel ? 12 : 9, background: FAN_COLOR[q.kind ?? "room"], boxShadow: i === sel ? "0 0 0 1.5px #1a1a1a" : undefined }} />
+      </button>
+    ) : (
       <button
         key={(q.base ?? "") + q.id}
         type="button"
@@ -174,9 +198,25 @@ function OneMap({ map, en, sel, onPick: pickPoint, onOpen }: { map: PhotoMapData
           {/* 横にドラッグ（長押ししたまま動かす）で見回せる。動かさずに押したら大きく見る */}
           {/* 2026-11-29 本人「説明けして」: 矢印・ドラッグの説明文と注記は出さない */}
           <PanoView key={(p0.base ?? "") + p0.id} base={p0.base ?? map.photoBase} pt={p0} interactive="h" onTap={() => onOpen(sel)} label={en ? "Open the view" : "眺めを大きく見る"} className="aspect-[4/3] w-full bg-[#111]" />
+          {p0.pose && !p0.base && <Open3d pose={p0.pose} scene={map.scene} en={en} />}
         </div>
       </div>
     </div>
+  );
+}
+
+/** 「ここから3Dで見る」: 物件ページの 3D 枠（ViewerGate）にその位置・向きで開かせる。未登録なら登録の案内が出る */
+function Open3d({ pose, scene, en }: { pose: NonNullable<Pt["pose"]>; scene?: string; en: boolean }) {
+  const go = () => {
+    const d = { pose: [pose.x, pose.y, pose.z, pose.yaw].map((v) => +v.toFixed(3)).join(","), scene, handled: false };
+    window.dispatchEvent(new CustomEvent("l3d:open3d", { detail: d }));
+    // 受け手がいない（3D 枠が無い・別シーン）ときは 3D の欄までスクロールだけする
+    if (!d.handled) document.getElementById("scene-3d")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  return (
+    <button type="button" onClick={go} className="mt-3 w-full border border-ink bg-ink text-white text-[14px] font-bold tracking-[0.04em] py-3 hover:bg-black transition-colors">
+      {en ? "View in 3D from here" : "ここから3Dで見る"}
+    </button>
   );
 }
 
@@ -242,7 +282,7 @@ function PanoView({ base, pt, interactive = false, onTap, label, className = "" 
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const uRes = gl.getUniformLocation(prog, "res"), uFp = gl.getUniformLocation(prog, "fp");
     const uYaw = gl.getUniformLocation(prog, "yaw"), uPitch = gl.getUniformLocation(prog, "pitch");
-    const HFOV = 96;
+    const HFOV = 80; // 2026-11-30 自動配置ルール v1「横の画角80°」（扇形の角度と揃える）
     const draw = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const w = Math.max(1, Math.round(root.clientWidth * dpr)), h = Math.max(1, Math.round(root.clientHeight * dpr));

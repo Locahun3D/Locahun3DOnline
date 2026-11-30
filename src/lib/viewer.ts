@@ -35,6 +35,8 @@ interface ViewerUrlOptions {
   embed?: boolean;
   /** 見るだけモード（道具のボタンとショートカットを出さない）。無料プランの視聴で付ける（2026-11-10）。埋め込みは embed だけで同じになる。 */
   viewOnly?: boolean;
+  /** 開いた直後の視点 "x,y,z,yaw"（位置から見るの「ここから3Dで見る」） */
+  pose?: string;
   /** 英語ページから開くとき "en"。ビューアーを英語表示で始める（2026-10-16）。 */
   lang?: "en";
   /** 注釈の英訳 JSON の URL（/api/scene-text-en/...）。lang が "en" のときだけ使われる。 */
@@ -61,6 +63,7 @@ export function buildViewerUrl(
   if (options?.streamRef) params.set("streamref", options.streamRef);
   if (options?.embed) params.set("embed", "1");
   if (options?.viewOnly) params.set("viewonly", "1");
+  if (options?.pose) params.set("pose", options.pose);
   if (options?.lang === "en") {
     params.set("lang", "en");
     if (options.sceneTextEn) params.set("sceneTextEn", options.sceneTextEn);

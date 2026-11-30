@@ -823,7 +823,7 @@ export default function PropertyDetailView({
       {/* ══════════════════════════════════════════════════
        *  3DGS — GS-xx mono chrome around untouched ViewerGate
        * ══════════════════════════════════════════════════ */}
-      <div className="frame pt-14">
+      <div className="frame pt-14 scroll-mt-20" id="scene-3d">
         {property.pageBlocks && property.pageBlocks.length > 0 ? (
           <section className="mb-16">
             {/* 撮影日は登録がある時だけ出す（「未登録」と出さない。2026-09-20 本人指摘） */}
