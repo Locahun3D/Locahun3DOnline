@@ -17,6 +17,7 @@ import {
 import { SIGNUP_BONUS_TOKENS } from "./schemas";
 import { deviceLimitForPlan, enforceDeviceLimit } from "./device-limit";
 import { localizedHref } from "./i18n/dictionaries";
+import { adoptDevKeyRecords } from "./dev-key-recovery";
 import { getLocale } from "./i18n/server";
 
 /**
@@ -144,6 +145,12 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
     createdAt: now,
     updatedAt: now,
   });
+  // 開発キー事故（11/27〜11/30）の期間に別 userId で記録された購入を引き継ぐ。
+  try {
+    await adoptDevKeyRecords(userId, email);
+  } catch {
+    // 引き継ぎの失敗でログイン自体は止めない。
+  }
   return created;
 });
 
