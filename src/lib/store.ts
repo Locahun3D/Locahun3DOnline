@@ -250,7 +250,7 @@ export interface AssetRepo {
   list(opts?: { kind?: AssetKind; status?: AssetStatus }): Promise<Asset[]>;
   get(id: string): Promise<Asset | null>;
   upsert(a: Asset): Promise<Asset>;
-  remove(id: string): Promise<void>;
+  remove(id: string, opts?: { properties?: Property[] }): Promise<void>;
 }
 
 interface AssetStoreShape {
@@ -352,11 +352,12 @@ export class AssetRepoImpl implements AssetRepo {
     return validated;
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: string, opts?: { properties?: Property[] }): Promise<void> {
     // 実体ファイル（R2 blob）も削除してストレージを解放する。
     const a = await this.get(id);
     if(a){
-      const protection=await sceneEditAssetProtection(a,()=>repo.list());
+      // 一括削除は物件一覧を1回だけ読んで渡す（1件ごとに全物件を読むと数百件で落ちる）
+      const protection=await sceneEditAssetProtection(a,()=>opts?.properties?Promise.resolve(opts.properties):repo.list());
       if(protection)throw new Error(protection);
     }
     if (a?.r2Key) {

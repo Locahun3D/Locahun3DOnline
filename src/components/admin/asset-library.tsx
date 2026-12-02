@@ -279,14 +279,43 @@ export default function AssetLibrary({ initialAssets, usage, properties }: Props
     if (!ok) return;
     setBulkDeleting(true);
     try {
+      // 40 件ずつサーバーの一括削除に渡す（全件同時の個別リクエストは数百件で全滅した）
       const ids = new Set(targets.map((a) => a.id));
-      const results = await Promise.all(
-        targets.map((a) => assetApi({ action: "delete", id: a.id, unusedOnly: true }).then((success) => ({ id: a.id, success }))),
-      );
-      const failedIds = new Set(results.filter((r) => !r.success).map((r) => r.id));
+      const failedIds = new Set<string>();
+      const reasons: Record<string, number> = {};
+      const all = targets.map((a) => a.id);
+      for (let i = 0; i < all.length; i += 40) {
+        const chunk = all.slice(i, i + 40);
+        try {
+          const res = await fetch("/api/admin/assets/update", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "deleteUnusedMany", id: "bulk", ids: chunk }),
+          });
+          const j = res.ok ? ((await res.json()) as { results?: { id: string; ok: boolean; reason?: string }[] }) : null;
+          const got = new Map((j?.results ?? []).map((r) => [r.id, r]));
+          for (const cid of chunk) {
+            const r = got.get(cid);
+            if (!r?.ok) {
+              failedIds.add(cid);
+              const k = r?.reason ?? `http_${res.status}`;
+              reasons[k] = (reasons[k] ?? 0) + 1;
+            }
+          }
+        } catch {
+          for (const cid of chunk) failedIds.add(cid);
+          reasons.network = (reasons.network ?? 0) + chunk.length;
+        }
+      }
       setAssets((prev) => prev.filter((x) => !ids.has(x.id) || failedIds.has(x.id)));
       if (failedIds.size > 0) {
-        setError(`${failedIds.size} 件の削除に失敗しました。再度お試しください。`);
+        const label: Record<string, string> = {
+          asset_in_use: "使用中",
+          scene_edit_reserved: "オンライン編集の保存中",
+          scene_edit_recovery_in_use: "編集履歴で使用中",
+        };
+        const detail = Object.entries(reasons).map(([k, n]) => `${label[k] ?? k} ${n}件`).join("・");
+        setError(`${failedIds.size} 件は削除できませんでした（${detail}）。`);
       }
     } finally {
       setBulkDeleting(false);
