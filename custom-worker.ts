@@ -12,6 +12,9 @@
  * 定期実行3（2026-10-14）: 3DGS シーンの容量表示を R2 の実ファイルに合わせる（src/lib/scene-size-job.ts）。
  * 仮ファイルで登録して本物で上書きする手順だと「1 MB」と出たままになる（本人「1mbになるバグなおして」）。
  *
+ * 定期実行4（2026-12-02）: 未使用アセットの自動削除（src/lib/asset-gc-job.ts）。毎時0〜9分の回だけ、
+ * アップロードから7日たった未使用アセットを1回30件まで消す。判定は管理画面の削除ボタンと同じ。
+ *
  * ⚠ この入口が壊れるとサイト全体が止まる。fetch には一切手を加えないこと。
  */
 // OpenNext のビルドで生成されるファイル（型なし）。このファイルは tsconfig の対象外（wrangler がまとめる）。
@@ -20,6 +23,7 @@ import { runEnglishFill, type EnglishFillDb } from "./src/lib/english-fill-job";
 import { runDeemedApproval, type DeemedApprovalDb } from "./src/lib/deemed-approval-job";
 import { runSceneSizeFix, type SceneSizeBucket, type SceneSizeDb } from "./src/lib/scene-size-job";
 import { runMediaEnglish, type MediaEnglishBucket } from "./src/lib/media-english-job";
+import { runAssetGc, type AssetGcDb, type AssetGcBucket } from "./src/lib/asset-gc-job";
 
 type Env = { ANTHROPIC_API_KEY?: string } & Record<string, unknown>;
 type Ctx = { waitUntil(p: Promise<unknown>): void };
@@ -40,6 +44,16 @@ export default {
             if (r.fixed) console.log("[scene-size]", JSON.stringify(r).slice(0, 2000));
           },
           (e) => console.log("[scene-size] error", String(e).slice(0, 500)),
+        ),
+      );
+    }
+
+    // 定期実行4（2026-12-02）: 未使用アセットの自動削除（アップロードから7日・1時間に1回・1回30件まで）。
+    if (new Date().getUTCMinutes() < 10) {
+      ctx.waitUntil(
+        runAssetGc(db as unknown as AssetGcDb, (bucket as unknown as AssetGcBucket) ?? null).then(
+          (r) => { if (r.deleted.length) console.log("[asset-gc]", JSON.stringify(r).slice(0, 2000)); },
+          (e) => console.log("[asset-gc] error", String(e).slice(0, 500)),
         ),
       );
     }
