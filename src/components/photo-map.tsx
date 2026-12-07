@@ -196,12 +196,23 @@ function OneMap({ map, en, sel, onPick: pickPoint, onOpen }: { map: PhotoMapData
         {/* 右の列: 眺め＋説明（PC では説明を写真の下に置き、図面の横の空きを埋める） */}
         <div ref={viewRef} className="md:sticky md:top-20">
           {/* 横にドラッグ（長押ししたまま動かす）で見回せる。動かさずに押したら大きく見る */}
-          {/* 2026-11-29 本人「説明けして」: 矢印・ドラッグの説明文と注記は出さない */}
+          {/* 2026-12-07 本人「PCは左クリックしながら360度見渡せる、スマホはスワイプで360度見れる旨を案内」（11-29 の「説明けして」を上書き） */}
           <PanoView key={(p0.base ?? "") + p0.id} base={p0.base ?? map.photoBase} pt={p0} interactive="h" onTap={() => onOpen(sel)} label={en ? "Open the view" : "眺めを大きく見る"} className="aspect-[4/3] w-full bg-[#111]" />
+          <LookHint en={en} className="mt-2 text-center" />
           {/* 2026-11-30 本人「ここから3Dで見るは不要（下にスクロールすればいい）」→ ボタンは出さない */}
         </div>
       </div>
     </div>
+  );
+}
+
+/** 360° の操作案内。マウス（pointer: fine）はクリック＋ドラッグ、タッチ（スマホ・タブレット）はスワイプ */
+function LookHint({ en, className = "" }: { en: boolean; className?: string }) {
+  return (
+    <p className={`text-[12.5px] text-ink/70 ${className}`}>
+      <span className="pointer-coarse:hidden">{en ? "Click and drag to look around 360°" : "左クリックしたまま動かすと360°見渡せます"}</span>
+      <span className="hidden pointer-coarse:inline">{en ? "Swipe to look around 360°" : "スワイプで360°見渡せます"}</span>
+    </p>
   );
 }
 
@@ -226,7 +237,7 @@ function Lightbox({ map, index, en, onIndex, onClose }: { map: PhotoMapData; ind
         <PanoView key={(p.base ?? "") + p.id} base={p.base ?? map.photoBase} pt={p} interactive className="aspect-[4/3] w-full bg-[#111]" />
         <div className="flex items-center justify-between gap-3 pt-2 px-1 text-[12.5px] text-ink/70">
           <span className="mono tracking-[0.12em]">{String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
-          <span>{en ? "Drag to look around" : "ドラッグで見回せます"}</span>
+          <LookHint en={en} />
         </div>
         <button type="button" onClick={onClose} aria-label={en ? "Close" : "閉じる"} className="absolute -top-3.5 -right-3.5 w-9 h-9 rounded-full bg-black text-white text-[18px] leading-none grid place-items-center border-2 border-white">×</button>
         <button type="button" onClick={() => step(-1)} aria-label={en ? "Previous position" : "前の地点"} className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-black text-white text-[20px] grid place-items-center border-2 border-white">‹</button>
