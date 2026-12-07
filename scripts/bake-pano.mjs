@@ -56,6 +56,7 @@ const AI_MODEL = arg('--ai-model', '');   // 空なら Claude は fable、Codex 
 const AI_ENGINE = arg('--ai-engine', 'auto');   // auto = Claude Code → だめなら Codex
 const RESHOOT = flag('--reshoot');   // 画像だけ今の画質で撮り直す（地点・判定はそのまま。reshoot() 参照）
 const LOCAL = flag('--local');
+const SS_TO = +process.env.BAKE_SS_TIMEOUT || 30000;   // GPU を他の作業と共有して遅い時に延ばす
 const GRAPH = flag('--graph');   // 動線グラフ方式の地点（scripts/tour-graph.mjs。<key>.graph.json）。2026-11-21〜
 const PROBE = flag('--probe');   // --graph で、地点の配置図だけ作って撮らない（確かめ用）   // R2 に書かず artifacts/pano/ にだけ作る（試し撮り・見比べ用）
 const LIMIT = Number(arg('--limit', 0)) || Infinity;
@@ -146,6 +147,7 @@ const HOOK = `;window.__pb={
  busy:()=>{try{return sparkRenderer&&sparkRenderer.pager?sparkRenderer.pager.fetchers.filter(f=>f.chunk>=0).length:0;}catch(_){return 0;}},
  budget:(n)=>{try{window._gpuWatchdog=window._gpuWatchdog||{};window._gpuWatchdog.manualOverride=true;sparkRenderer.lodSplatCount=n;return sparkRenderer.lodSplatCount;}catch(_){return -1;}},
  aim:(p,yw,pt)=>{const T=window.__dbg.THREE;if(!window.__pbCam){window.__pbCam=new T.PerspectiveCamera(90,1,0.01,5000);const R=renderer,orig=R.render.bind(R);R.render=(sc,cam)=>orig(sc,cam===camera?window.__pbCam:cam);}
+   try{scene.traverse(o=>{if(o.isSprite)o.visible=false;});for(const L of layers){if(!L)continue;if(L.mesh&&(L.type==='event'||L.type==='path'))L.mesh.visible=false;if(L.pathLabelSprite)L.pathLabelSprite.visible=false;}}catch(_){}
    const c=window.__pbCam;c.aspect=1;c.updateProjectionMatrix();c.position.set(p.x,p.y,p.z);c.rotation.set(pt,yw+Math.PI,0,'YXZ');c.updateMatrixWorld(true);markDirty(30);},
 };`;
 let viewerHtml = null;
@@ -242,8 +244,8 @@ async function captureOnce(page, pos, yaw0, pitch0, r, tag, iv, extraWait) {
     await page.waitForTimeout((iv < 700 ? 150 : 400) + extraWait);
     const t1 = Date.now();
     // 2 倍で描いた画面は PNG だと取り込みが遅い（3072px で 1 枚 1 秒以上）。高画質の JPEG で取り込んでから縮める（縮めるので差は見えない）
-    if (SS > 1) { const png = await page.locator('canvas').first().screenshot(iv < 700 ? { type: 'jpeg', quality: 95 } : { type: 'png' }); faces[k] = await sharp(png).resize(SIZE, SIZE, { kernel: 'lanczos3' }).jpeg({ quality: QUALITY, mozjpeg: true }).toBuffer(); }
-    else faces[k] = await page.locator('canvas').first().screenshot({ type: 'jpeg', quality: QUALITY });
+    if (SS > 1) { const png = await page.locator('canvas').first().screenshot(iv < 700 ? { type: 'jpeg', quality: 95, timeout: SS_TO } : { type: 'png', timeout: SS_TO }); faces[k] = await sharp(png).resize(SIZE, SIZE, { kernel: 'lanczos3' }).jpeg({ quality: QUALITY, mozjpeg: true }).toBuffer(); }
+    else faces[k] = await page.locator('canvas').first().screenshot({ type: 'jpeg', quality: QUALITY, timeout: SS_TO });
     r.tSettle = (r.tSettle || 0) + (t1 - t0); r.tShot = (r.tShot || 0) + (Date.now() - t1);
   }
   return faces;
