@@ -117,7 +117,10 @@ export async function GET(req: Request) {
       if (
         preview &&
         !isPreviewExpired(preview) &&
-        preview.propertyId === matchedProperty.id
+        preview.propertyId === matchedProperty.id &&
+        // 2026-12-09 M3: 制限付き／NDA限定はプレビューURLでも出さない（URL転送で第三者に渡るため）。
+        matchedItem.accessLevel !== "restricted" &&
+        matchedItem.accessLevel !== "nda_only"
       ) {
         // 連続発行のレート制限はトークンをキーにして適用（userId の代わり）。
         if (!allowAssetDownload(`preview:${previewTokenParam}`, key)) {
@@ -149,7 +152,10 @@ export async function GET(req: Request) {
         embed &&
         embed.enabled &&
         embed.propertyId === matchedProperty.id &&
-        matchedProperty.status === "published"
+        matchedProperty.status === "published" &&
+        // 2026-12-09 M3: 制限付き／NDA限定のシーンは埋め込みでも出さない（通常経路の判定へ回す）。
+        matchedItem.accessLevel !== "restricted" &&
+        matchedItem.accessLevel !== "nda_only"
       ) {
         if (!allowAssetDownload(`embed:${embedTokenParam}`, key)) {
           return NextResponse.json({ error: "rate_limited" }, { status: 429 });

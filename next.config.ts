@@ -10,7 +10,26 @@ const r2Host = (() => {
   }
 })();
 
+// 2026-12-09 L2: CSP はまず Report-Only（違反はブラウザのコンソールに出るだけで、何も止めない）。
+// Clerk・Stripe・Turnstile・Mapbox・ビューアー（blob/wasm worker）で違反が出ないのを見てから本適用する。
+const cspReportOnly = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://clerk.locahun3d.com https://*.clerk.accounts.dev https://js.stripe.com https://challenges.cloudflare.com https://api.mapbox.com https://www.googletagmanager.com https://static.cloudflareinsights.com",
+  "style-src 'self' 'unsafe-inline' https:",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https:",
+  "connect-src 'self' data: blob: https: wss:",
+  "media-src 'self' blob: https:",
+  "worker-src 'self' blob:",
+  "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://www.google.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://checkout.stripe.com https://clerk.locahun3d.com",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  // 2026-12-09 L4: x-powered-by: Next.js を出さない。
+  poweredByHeader: false,
   experimental: {
     proxyClientMaxBodySize: '2gb',
     serverActions: {
@@ -63,6 +82,7 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=(self)",
           },
+          { key: "Content-Security-Policy-Report-Only", value: cspReportOnly },
         ],
       },
     ];

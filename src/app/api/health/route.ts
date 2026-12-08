@@ -54,7 +54,8 @@ export async function GET() {
   }
 
   return NextResponse.json(
-    { status: healthy ? "ok" : "degraded", checks, time: new Date().toISOString() },
+    // 2026-12-09 L4: 中身（D1/R2 の内訳）は外に出さない。監視は HTTP 200/503 で判定する。内訳はログへ。
+    { status: healthy ? "ok" : "degraded" },
     { status: healthy ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );
 }

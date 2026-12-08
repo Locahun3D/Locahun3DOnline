@@ -146,7 +146,9 @@ export async function GET(
   });
   mark("grant");
 
-  if (!user && !freeAccess && !grant) {
+  // 2026-12-09 M1: 無料期間でも未ログインには配らない（viewer-asset は無料期間もログイン必須。
+  // ここだけ素通しだったため、物件ページの HTML に出ているキーで元 ZIP を誰でも一括取得できた）。
+  if (!user && !grant) {
     return NextResponse.json({ error: "認証が必要です" }, { status: 401 });
   }
   const hasAccess = !!grant || freeAccess
@@ -206,6 +208,13 @@ export async function GET(
   }
   // トークンで来た場合は、そのトークンが指す物件のファイルに限る（他物件は読ませない）。
   if (grant && matchedProperty?.id !== grant.propertyId) {
+    return NextResponse.json({ error: "閲覧権限がありません" }, { status: 403 });
+  }
+  // 2026-12-09 M2: 共有リンクは発行した1シーンだけ、埋め込みは公開中の物件だけ。
+  if (grant?.assetKey && (!matchedItem?.splatUrl || toR2Key(matchedItem.splatUrl) !== grant.assetKey)) {
+    return NextResponse.json({ error: "閲覧権限がありません" }, { status: 403 });
+  }
+  if (grant?.requirePublished && matchedProperty?.status !== "published") {
     return NextResponse.json({ error: "閲覧権限がありません" }, { status: 403 });
   }
   if (matchedItem) {

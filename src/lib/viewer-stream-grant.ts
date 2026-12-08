@@ -1,7 +1,7 @@
 import "server-only";
 import { propertyPreviewRepo, isPreviewExpired } from "./property-previews";
 import { propertyEmbedRepo } from "./property-embeds";
-import { viewerShareRepo } from "./viewer-shares";
+import { viewerShareRepo, isViewerShareExpired } from "./viewer-shares";
 
 /**
  * 限定プレビュー・埋め込み・共有リンクのトークンを、3DGS の配信 (/api/viewer-stream) でも通す（2026-09-21）。
@@ -17,6 +17,10 @@ export interface ViewerStreamGrant {
   propertyId: string;
   /** 監査・レート制限のための識別子（例: `embed:xxxx`）。 */
   via: string;
+  /** 共有リンクは1シーン限定。要求ファイルのシーンの splatUrl キーがこれと一致する時だけ通す（2026-12-09 M2）。 */
+  assetKey?: string;
+  /** 埋め込みは公開中の物件だけ（viewer-asset と同じ条件。2026-12-09 M2）。 */
+  requirePublished?: boolean;
 }
 
 export async function viewerStreamTokenGrant(tokens: {
@@ -34,14 +38,17 @@ export async function viewerStreamTokenGrant(tokens: {
   const embed = (tokens.embed || "").trim();
   if (embed) {
     const found = await propertyEmbedRepo.get(embed);
-    if (found?.enabled) return { propertyId: found.propertyId, via: `embed:${embed}` };
+    if (found?.enabled) return { propertyId: found.propertyId, via: `embed:${embed}`, requirePublished: true };
   }
   const share = (tokens.share || "").trim();
   if (share) {
     const found = await viewerShareRepo.get(share);
     // 共有リンクは 3DGS のキーに直接ひもづく（物件IDは持たない）。
     // 呼び出し側の物件照合を通すため、キーから物件を引くのは呼び出し側に任せる。
-    if (found) return { propertyId: found.propertyId, via: `share:${share}` };
+    // 2026-12-09 M2: 期限切れは通さない（viewer-asset 側と同じ）。シーン一致は呼び出し側で assetKey を照合。
+    if (found && !isViewerShareExpired(found)) {
+      return { propertyId: found.propertyId, via: `share:${share}`, assetKey: found.assetKey };
+    }
   }
   return null;
 }

@@ -4,6 +4,8 @@ import { logEvent } from "@/lib/analytics-events";
 import { repo } from "@/lib/store";
 import { getCurrentUser } from "@/lib/dal";
 import { jstDayKey } from "@/lib/date-format";
+import { allowByRate } from "@/lib/inquiry-guard";
+import { allowByEdgeRate } from "@/lib/edge-rate";
 
 /**
  * Public beacon endpoint. Client components POST a view / viewer-open event
@@ -25,6 +27,12 @@ export async function POST(req: Request) {
     const referrer = String(body.referrer ?? "").slice(0, 500);
     if (!propertyId) {
       return NextResponse.json({ ok: false }, { status: 400 });
+    }
+    // 2026-12-09 L3: 未ログインで D1 に書くので、送信元ごとに回数を絞る（閲覧数の水増し・D1 の書き込み浪費を防ぐ）。
+    // 1時間に同じ物件×種別で30回まで（メモリ）＋ 60秒20回まで（Cloudflare 側）。超えたら記録せず ok を返す（ビーコンなので失敗を見せない）。
+    const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+    if (!allowByRate(ip, `track:${propertyId}:${type}`, 30) || !(await allowByEdgeRate("RL_UPLOADS", ip, "track"))) {
+      return NextResponse.json({ ok: true, skipped: "rate" });
     }
     const exists = await repo.get(propertyId);
     if (!exists) {
