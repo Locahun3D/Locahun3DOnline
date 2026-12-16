@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
 import LightboxImage from "@/components/about/lightbox-image";
+import Jp from "@/components/jp";
 import { ABOUT07_CSS } from "@/lib/design/about07-css";
 
 /* ──────────────────────────────────────────────
@@ -114,19 +115,20 @@ type Bi = [string, string];
  *  - 英語は句点が無いので素通りする（EN は自然折り返しのまま）。
  *  - 文言そのものは変えない。改行の挿入だけ。
  * ────────────────────────────────────────────── */
-function sentenceBreaks(text: string) {
+function sentenceBreaks(text: string, jp = false) {
   const parts = text.split("。");
   const tail = parts.pop() ?? "";
   if (parts.length === 0) return text;
+  // jp=true: 各文を <Jp>（BudouX）で包み、iPhone Safari でも語の途中で折らない。
   return (
     <>
       {parts.map((s, i) => (
         <Fragment key={i}>
-          {s}。
+          {jp ? <Jp>{`${s}。`}</Jp> : <>{s}。</>}
           {i < parts.length - 1 || tail !== "" ? <br /> : null}
         </Fragment>
       ))}
-      {tail}
+      {jp && tail ? <Jp>{tail}</Jp> : tail}
     </>
   );
 }
@@ -456,7 +458,8 @@ export default async function HomePage() {
               {sentenceBreaks(
                 en
                   ? "Locahun 3D scans real locations into 3DGS (3D Gaussian Splatting) data and lists them on this catalog. You can check a space's size, ceiling height and lighting without visiting, and buy the 3D data itself when you need it."
-                  : "ロケハン3D は、実在のロケ地を 3DGS（3D Gaussian Splatting）データ化してカタログに掲載しているサービスです。現地に行かなくても空間の広さ・天井高・光の入り方を確認でき、必要なら 3D データそのものを購入できます。"
+                  : "ロケハン3D は、実在のロケ地を 3DGS（3D Gaussian Splatting）データ化してカタログに掲載しているサービスです。現地に行かなくても空間の広さ・天井高・光の入り方を確認でき、必要なら 3D データそのものを購入できます。",
+                !en
               )}
             </p>
           </div>

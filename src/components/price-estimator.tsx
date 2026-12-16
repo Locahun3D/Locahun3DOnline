@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import Jp from "@/components/jp";
 import { isJpDayOff, jpDayKind, jpHolidayName } from "@/lib/jp-holidays";
 import { applyEstimateRow, dailyEstimates, matchEstimateRow, priceChoices, simulateDailyPrice, simulatePrice, surchargeWaived, usageEstimates, type DayKind, type RateSurcharge, type UsageEstimate } from "@/lib/property-presentation";
 
@@ -21,6 +22,20 @@ function addDays(iso: string, n: number): string {
  * 出して選んでから計算する（選択肢の合成は priceChoices）。1日貸しは日数で計算し、時間帯の割増は掛けない。
  * 時間貸し（priceType=hourly）で単価か日額のある物件だけに出す。
  */
+/**
+ * 注記の日本語を句点ごとに改行し（説明文の1文1行ルール）、各文を <Jp> で包んで
+ * iPhone Safari でも語の途中で折れないようにする。最終文の後には改行を入れない。
+ */
+function jpSentences(text: string) {
+  const parts = text.split("。").filter((s) => s !== "");
+  return parts.map((s, i) => (
+    <Fragment key={i}>
+      {i > 0 && <br />}
+      <Jp>{`${s}。`}</Jp>
+    </Fragment>
+  ));
+}
+
 export default function PriceEstimator({
   hourlyPrice, minUsageHours, dailyPrice, priceType, ratePlans = [], rateSurcharges = [], taxIncluded = false, openHours = ["", ""],
   estimates = [], hideSimulator = false, dailyCap = 0, en,
@@ -268,17 +283,17 @@ export default function PriceEstimator({
         {daily
           ? en
             ? "Estimate only. Time-of-day surcharges do not apply to the full-day rate."
-            : "目安の金額です。1日貸しには時間帯の割増はかかりません。"
+            : jpSentences("目安の金額です。1日貸しには時間帯の割増はかかりません。")
           : en
             ? `Estimate only. ${min > 1 ? `${min} h minimum. ` : ""}Load-in to load-out counts as usage time.`
-            : `目安の金額です。${min > 1 ? `最低${min}時間から。` : ""}搬入から完全撤去までが利用時間です。`}
+            : jpSentences(`目安の金額です。${min > 1 ? `最低${min}時間から。` : ""}搬入から完全撤去までが利用時間です。`)}
         {/* 2026-09-20 本人指示: 料金は変わりうるので、確認先を明記する */}
         <br />
-        {en ? "Rates may change. Please confirm the details with the studio." : "料金は変動する可能性があります。詳しくはスタジオにご確認ください。"}
+        {en ? "Rates may change. Please confirm the details with the studio." : jpSentences("料金は変動する可能性があります。詳しくはスタジオにご確認ください。")}
         {dailyCap > 0 && !daily && (
           <>
             <br />
-            {en ? `Up to ${yen(dailyCap)} per day (up to 24 h), including surcharges.` : `1日（24時間まで）の料金は、割増を含めて上限 ${yen(dailyCap)} です。`}
+            {en ? `Up to ${yen(dailyCap)} per day (up to 24 h), including surcharges.` : <Jp>{`1日（24時間まで）の料金は、割増を含めて上限 ${yen(dailyCap)} です。`}</Jp>}
           </>
         )}
         {notedSurcharges.length > 0 && (

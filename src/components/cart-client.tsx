@@ -14,6 +14,7 @@ import {
   type CartItem,
 } from "@/lib/cart";
 import { dataLicenseLabel, dataLicenseDesc, type DataLicense } from "@/lib/schemas";
+import Jp from "@/components/jp";
 import PurchaseContents from "@/components/purchase-contents";
 import type { PurchaseContent } from "@/lib/purchase-contents";
 import { useLocale, useHref } from "@/components/locale-provider";
@@ -257,7 +258,7 @@ export default function CartClient() {
                   なりかねない。 */}
               {selectedLicense && (
                 <p className="mt-1 text-[12px] leading-relaxed text-muted whitespace-pre-line">
-                  {dataLicenseDesc(selectedLicense, en ? "en" : "ja")}
+                  {en ? dataLicenseDesc(selectedLicense, "en") : <Jp>{dataLicenseDesc(selectedLicense, "ja")}</Jp>}
                 </p>
               )}
               {detail ? <PurchaseContents files={detail.purchaseContents} en={en} /> : (

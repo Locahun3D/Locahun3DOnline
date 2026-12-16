@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Jp from "@/components/jp";
 import {
   DATA_LICENSE_MATRIX,
   DATA_LICENSE_MATRIX_NOTE_JA,
@@ -28,7 +29,7 @@ export function LicenseDescription({
 }) {
   return (
     <p className="mt-1.5 text-[11px] max-[720px]:text-[12px] leading-relaxed text-muted whitespace-pre-line">
-      {dataLicenseDesc(selected, locale)}
+      {locale === "en" ? dataLicenseDesc(selected, locale) : <Jp>{dataLicenseDesc(selected, locale)}</Jp>}
     </p>
   );
 }
@@ -83,7 +84,7 @@ export default function LicenseDifference({
                 {DATA_LICENSE_MATRIX.map((row) => (
                   <tr key={row.key}>
                     <td className="border-b border-line/50 py-1.5 pr-2 leading-snug">
-                      {en ? row.labelEn : row.labelJa}
+                      {en ? row.labelEn : <Jp>{row.labelJa}</Jp>}
                     </td>
                     {options.map((o) => {
                       const v = row.by[o.license];
@@ -107,7 +108,7 @@ export default function LicenseDifference({
             </table>
           </div>
           <p className="mt-1.5 text-[10px] leading-relaxed text-amber-500/90">
-            {en ? DATA_LICENSE_MATRIX_NOTE_EN : DATA_LICENSE_MATRIX_NOTE_JA}
+            {en ? DATA_LICENSE_MATRIX_NOTE_EN : <Jp>{DATA_LICENSE_MATRIX_NOTE_JA}</Jp>}
           </p>
           <p className="mt-1 text-[10px] text-muted">
             {en ? "Summary only — see the " : "上記は要約です。詳細は"}
