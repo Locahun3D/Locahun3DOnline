@@ -58,6 +58,7 @@ export async function POST(req: Request) {
       // 公開中・閲覧範囲内の物件だけ価格と中身を返す（下書きや制限付きの販売内容が見えないように）。
       let available =
         !!property && !!item && item.forSale && property.status === "published" &&
+        (property.visibility !== "confidential" || canViewConfidential(user)) &&
         (item.accessLevel !== "restricted" || canViewBackyard(user)) &&
         (item.accessLevel !== "nda_only" || canViewNdaOnly(user)) &&
         !isDataSaleDisabled(item.freePeriod, nowIso) &&

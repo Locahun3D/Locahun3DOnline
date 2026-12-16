@@ -1,3 +1,4 @@
+import { canViewConfidential } from "@/lib/account-schema";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/dal";
 import { repo as propertyRepo } from "@/lib/store";
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
 
   // 2026-11-01 セキュリティ監査: 公開中の物件だけ。閲覧制限（制限あり／NDA限定）のデータは
   // このセルフ購入の口では売らない（個別対応）。
-  if (property.status !== "published") {
+  if (property.status !== "published" || (property.visibility === "confidential" && !canViewConfidential(user))) {
     return NextResponse.json({ error: "物件が見つかりません" }, { status: 404 });
   }
   const item = property.splatItems[splatItemIndex];
@@ -137,6 +138,10 @@ export async function POST(req: Request) {
   // 完了する。無料配布でも実際の決済記録として Stripe 側に残したいという
   // 要件のため、以前あった「¥0はStripeを経由せず即時完了」の特別扱いを廃止した。
   if (!stripeEnabled()) {
+    // 本番で Stripe の鍵が欠けた時に無料で購入完了させない（監査 B2/MONEY-7）。
+    if (process.env.NODE_ENV === "production") {
+      return NextResponse.json({ error: "決済を開始できませんでした。時間をおいてお試しください。" }, { status: 503 });
+    }
     const now = new Date();
     const completed = await purchaseRepo.upsert({
       id: purchaseId,

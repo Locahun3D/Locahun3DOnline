@@ -47,7 +47,7 @@ export async function viewerStreamTokenGrant(tokens: {
     // 呼び出し側の物件照合を通すため、キーから物件を引くのは呼び出し側に任せる。
     // 2026-12-09 M2: 期限切れは通さない（viewer-asset 側と同じ）。シーン一致は呼び出し側で assetKey を照合。
     if (found && !isViewerShareExpired(found)) {
-      return { propertyId: found.propertyId, via: `share:${share}`, assetKey: found.assetKey };
+      return { propertyId: found.propertyId, via: `share:${share}`, assetKey: found.assetKey, requirePublished: true };
     }
   }
   return null;

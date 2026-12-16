@@ -184,6 +184,9 @@ export async function GET(req: Request) {
         !isViewerShareExpired(share) &&
         share.assetKey === key &&
         share.propertyId === matchedProperty.id &&
+        // 公開停止・アーカイブ後は共有リンクでも出さない（監査 S5/B4）。
+        matchedProperty.status === "published" &&
+        matchedProperty.visibility !== "confidential" &&
         matchedItem.accessLevel !== "restricted" &&
         matchedItem.accessLevel !== "nda_only"
       ) {

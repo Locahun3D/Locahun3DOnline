@@ -1,3 +1,4 @@
+import { canViewConfidential, isStudioPurchaseRestricted } from "@/lib/account-schema";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/dal";
 import { repo as propertyRepo } from "@/lib/store";
@@ -33,6 +34,11 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
+  }
+
+  // 単品購入と同じく撮影スタジオアカウントは購入対象外（監査 MONEY-8）。
+  if (isStudioPurchaseRestricted(user.role)) {
+    return NextResponse.json({ error: "撮影スタジオアカウントはデータ購入の対象外です" }, { status: 403 });
   }
 
   const body = await req.json().catch(() => null);
@@ -89,6 +95,7 @@ export async function POST(req: Request) {
     // 正当な購入対象として扱う。forSale が販売対象であることの唯一の判定条件）。
     if (!property || !item || !item.forSale) continue;
     // 2026-11-01 セキュリティ監査: 単品購入と同じく、公開中・閲覧制限なしのデータだけ。
+    if (property.visibility === "confidential" && !canViewConfidential(user)) continue;
     if (property.status !== "published" || item.accessLevel === "restricted" || item.accessLevel === "nda_only") continue;
     if (isDataSaleDisabled(item.freePeriod, nowIso)) continue;
     // DLファイル未設定の項目は代金だけ取って何も渡せない事故になるため除外。
@@ -135,6 +142,9 @@ export async function POST(req: Request) {
 
   // ── stub: 即時完了 ──
   if (!stripeEnabled()) {
+    if (process.env.NODE_ENV === "production") {
+      return NextResponse.json({ error: "決済を開始できませんでした。時間をおいてお試しください。", ok: false }, { status: 503 });
+    }
     const now = new Date();
     const day = jstDayKey(now);
     for (const r of resolved) {

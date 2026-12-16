@@ -43,6 +43,8 @@ export async function POST(req: Request) {
     const props = await propertyRepo.list();
     let found: { propertyId: string; ownerId?: string; itemId: string; index: number; accessLevel?: string } | null = null;
     for (const p of props) {
+      // 公開中の物件だけ共有リンクを発行できる（監査 S5/B4）。
+      if (p.status !== "published" || p.visibility === "confidential") continue;
       const i = p.splatItems.findIndex((it) => it.splatUrl && toR2Key(it.splatUrl) === key);
       if (i >= 0) {
         found = { propertyId: p.id, ownerId: p.ownerId, itemId: p.splatItems[i].id, index: i, accessLevel: p.splatItems[i].accessLevel };

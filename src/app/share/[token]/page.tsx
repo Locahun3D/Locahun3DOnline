@@ -56,7 +56,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
 
   const property = await repo.get(share.propertyId);
   const item = property?.splatItems.find((it) => it.id === share.splatItemId);
-  if (!property || !item?.splatUrl) notFound();
+  if (!property || property.status !== "published" || !item?.splatUrl) notFound();
 
   // 中継画面は出さずにすぐビューアーへ移る（2026-11-10 本人指示）。開けなかったときだけ物件名と押し直すボタンが出る。
   return (
