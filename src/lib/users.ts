@@ -39,16 +39,21 @@ const SEED_USERS: User[] = [];
  * 管理者権限を再取得できず自己ロックアウトする。事業用 admin@ で実際にサインイン
  * して管理者になれたことを確認できるまでは、両方を残す。
  */
-const ADMIN_EMAILS = (
-  process.env.ADMIN_BOOTSTRAP_EMAILS ??
-  "admin@locahun3d.com,nakamurakou1108@gmail.com,l3dtools@gmail.com"
-)
-  .split(",")
-  .map((s) => s.trim().toLowerCase())
-  .filter(Boolean);
+const DEFAULT_ADMIN_EMAILS =
+  "admin@locahun3d.com,nakamurakou1108@gmail.com,l3dtools@gmail.com";
+
+// Workers では process.env がリクエスト中にしか入らない（uploads.ts 参照）ので、
+// モジュール先頭で固定せず呼び出しのたびに読む。先頭で読むと
+// ADMIN_BOOTSTRAP_EMAILS を本番に設定しても既定値のままになる（監査 B6）。
+function bootstrapAdminEmails(): string[] {
+  return (process.env.ADMIN_BOOTSTRAP_EMAILS || DEFAULT_ADMIN_EMAILS)
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+}
 
 export function isBootstrapAdminEmail(email: string): boolean {
-  return ADMIN_EMAILS.includes(email.trim().toLowerCase());
+  return bootstrapAdminEmails().includes(email.trim().toLowerCase());
 }
 
 interface StoreShape {

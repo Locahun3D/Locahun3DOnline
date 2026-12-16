@@ -58,9 +58,14 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
     // Break-glass: ブートストラップ管理者メールのアカウントが（誤操作等で）降格/
     // 停止されても、再サインインで admin/active に自動回復させる。これが自己
     // ロックアウトからの唯一の復旧経路（停止中は通常 getCurrentUser が null）。
+    // ただし他に有効な管理者がいるときは戻さない: そうしないと乗っ取られた
+    // ブートストラップアカウントを /admin/accounts で停止・降格できない（監査 B6/A8）。
     if (
       isBootstrapAdminEmail(existing.email) &&
-      (existing.role !== "admin" || existing.status !== "active")
+      (existing.role !== "admin" || existing.status !== "active") &&
+      !(await userRepo.list()).some(
+        (u) => u.id !== existing.id && u.role === "admin" && u.status === "active",
+      )
     ) {
       return userRepo.upsert({
         ...existing,
