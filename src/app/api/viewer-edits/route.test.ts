@@ -19,8 +19,8 @@ const zip = (n: number) => {
   b.set([0x50, 0x4b, 0x03, 0x04]);
   return b;
 };
-const post = (body: BodyInit, headers: Record<string, string> = {}) =>
-  POST(new Request(`https://locahun3d.com/api/viewer-edits?src=${encodeURIComponent(SRC)}&name=x`, { method: "POST", body, headers, duplex: "half" } as RequestInit));
+const post = (body: BodyInit, headers: Record<string, string> = {}): Promise<Response> =>
+  POST(new Request(`https://locahun3d.com/api/viewer-edits?src=${encodeURIComponent(SRC)}&name=x`, { method: "POST", body, headers, duplex: "half" } as RequestInit)) as Promise<Response>;
 
 beforeEach(() => {
   vi.clearAllMocks();
