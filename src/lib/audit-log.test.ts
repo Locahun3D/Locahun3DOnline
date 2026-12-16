@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
-import { DatabaseSync } from "node:sqlite";
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { DatabaseSync } = require("node:sqlite");
 
 vi.mock("server-only", () => ({}));
 const sqlite = new DatabaseSync(":memory:");
-const db = { prepare: (sql: string) => { const st = sqlite.prepare(sql); let args: unknown[] = [];
+const db = { prepare: (sql: string) => { const st = sqlite.prepare(sql) as { run: (...a: never[]) => unknown; all: (...a: never[]) => unknown[]; get: (...a: never[]) => unknown }; let args: unknown[] = [];
   const o = { bind: (...a: unknown[]) => { args = a; return o; }, run: async () => st.run(...(args as never[])), all: async () => ({ results: st.all(...(args as never[])) }), first: async () => st.get(...(args as never[])) }; return o; } };
 vi.mock("./d1", () => ({ getD1: async () => db }));
 vi.mock("./dal", () => ({ getCurrentUser: async () => ({ id: "u1", email: "a@kwi.jp", role: "admin" }) }));

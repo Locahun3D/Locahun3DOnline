@@ -25,6 +25,8 @@ const cspReportOnly = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://checkout.stripe.com https://clerk.locahun3d.com",
+  // 2026-12-16 ISMS T6: 違反を集めて（/admin/audit に表示）、0件を確かめてから本適用する
+  "report-uri /api/csp-report",
 ].join("; ");
 
 const nextConfig: NextConfig = {
