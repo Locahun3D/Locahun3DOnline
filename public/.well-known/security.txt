@@ -1,0 +1,7 @@
+# ロケハン3D（locahun3d.com）の脆弱性の連絡先 / Security contact for locahun3d.com
+Contact: mailto:contact@locahun3d.com
+Contact: https://locahun3d.com/contact
+Expires: 2027-12-31T23:59:59+09:00
+Preferred-Languages: ja, en
+Canonical: https://locahun3d.com/.well-known/security.txt
+Policy: https://locahun3d.com/terms

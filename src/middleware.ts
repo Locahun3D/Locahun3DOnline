@@ -210,6 +210,16 @@ export default async function middleware(
   req: NextRequest,
   event: Parameters<typeof clerkHandler>[1],
 ) {
+  // 2026-12-16 ISMS: http:// で来たら https:// へ（HSTS は2回目以降にしか効かず、初回は平文でページが返っていた）。
+  // 本番ホストだけ。手元（localhost）は対象外。静的ファイルは Cloudflare の「Always Use HTTPS」で塞ぐ。
+  // 判定は Cloudflare が付ける cf-visitor（{"scheme":"http"}）だけで行う。無い・読めない時は何もしない（ループ防止）。
+  const visitor = req.headers.get("cf-visitor") ?? "";
+  if (/"scheme"\s*:\s*"http"/.test(visitor) && /(^|\.)locahun3d\.com$/i.test(req.nextUrl.hostname)) {
+    const u = req.nextUrl.clone();
+    u.protocol = "https:";
+    u.port = "";
+    return NextResponse.redirect(u, 308);
+  }
   // ホスト振り分けは Clerk より前。web.locahun3d.com の退役ページや
   // 正典URL統一の 301 は認証と無関係で、Clerk を通す必要がない。
   const routed = hostRouting(req);
