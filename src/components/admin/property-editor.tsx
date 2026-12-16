@@ -233,6 +233,8 @@ export default function PropertyEditor({
           expectedUpdatedAt: baseUpdatedAtRef.current,
         });
         if (!res.ok) {
+          // 公開中の物件で必須項目を空にした等は衝突ではない。理由を出して自動保存は続ける。
+          if ("error" in res && res.error) { setSaveError(res.error); return; }
           stopForConflict();
           return;
         }

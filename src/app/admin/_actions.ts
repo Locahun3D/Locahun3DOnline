@@ -10,7 +10,7 @@ import { inquiryRepo } from "@/lib/inquiries";
 import { deleteR2Object, getUploadMode } from "@/lib/uploads";
 import { toR2Key } from "@/lib/asset-keys";
 import { requireAdmin, requireAdminOrStudioOwner, getCurrentUser } from "@/lib/dal";
-import { protectStudioManagedFields } from "@/lib/studio-guard";
+import { protectStudioManagedFields, restrictStudioUrlsWhenLive } from "@/lib/studio-guard";
 import { createNotification } from "@/lib/notifications";
 import { renamePayoutRecordsForProperty, autoCreateStudioVenueSplit } from "@/lib/payouts";
 import { newStudioApproveKey } from "@/lib/studio-approval";
@@ -340,7 +340,18 @@ export async function saveDraftAction(
   }
   // studio の保存では 3DGS・status・申請日時をサーバー側で既存値へ戻す
   // （UIの読み取り専用は改竄ペイロードを防げないため）。
-  const guarded = protectStudioManagedFields(parsed, existing ?? null, user.role);
+  const guarded = restrictStudioUrlsWhenLive(
+    protectStudioManagedFields(parsed, existing ?? null, user.role),
+    existing ?? null,
+    user.role,
+  );
+  // 公開中の物件は、スタジオの保存で公開条件（タイトル・紹介文・カバー等）を割らせない（監査 S4）。
+  if (user.role !== "admin" && existing?.status === "published") {
+    const check = publishablePropertySchema.safeParse(mergeManaged(guarded, existing));
+    if (!check.success) {
+      return { ok: false as const, error: "公開中の物件は必須項目を空にできません。" + check.error.issues.slice(0, 3).map((i) => i.path.join(".")).join("、") };
+    }
+  }
   const saved = await repo.upsert(mergeManaged(guarded, existing));
   revalidatePath("/admin/properties");
   revalidatePath(`/admin/properties/${parsed.id}/edit`);

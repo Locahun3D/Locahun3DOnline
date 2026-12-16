@@ -44,3 +44,33 @@ export function protectStudioManagedFields<T extends Property>(
       : existing?.contactEmail ?? "",
   };
 }
+
+/**
+ * 公開中・審査中の物件をスタジオが保存するとき、画像・図面などの URL は
+ * 同じサイトの置き場（/api/r2/…・/uploads/…）か、既に登録済みの値だけを許す
+ * （2026-12-16 監査 S4/B7: 審査後に外部サイトの画像・追跡用URLへ差し替えられた）。
+ * 許されない値は空にする。admin・下書きは対象外。
+ */
+export function restrictStudioUrlsWhenLive<T extends Property>(
+  incoming: T,
+  existing: Property | null,
+  role: AccountRole,
+): T {
+  if (role === "admin" || !existing) return incoming;
+  const live = existing.status === "published" || !!existing.publishFlow?.studioNotifiedAt || !!existing.publishRequestedAt;
+  if (!live) return incoming;
+  const known = JSON.stringify(existing);
+  const ok = (v: string) =>
+    !v || ((v.startsWith("/api/r2/") || v.startsWith("/uploads/")) && !v.includes("..")) || known.includes(JSON.stringify(v));
+  const walk = (o: unknown): unknown => {
+    if (Array.isArray(o)) return o.map(walk);
+    if (!o || typeof o !== "object") return o;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(o as Record<string, unknown>)) {
+      if (typeof v === "string" && /url|src|photoBase|^base$/i.test(k) && !/website|contact/i.test(k)) out[k] = ok(v) ? v : "";
+      else out[k] = walk(v);
+    }
+    return out;
+  };
+  return walk(incoming) as T;
+}

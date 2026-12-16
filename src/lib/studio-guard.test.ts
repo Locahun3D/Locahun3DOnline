@@ -89,3 +89,17 @@ describe("protectStudioManagedFields (2026-12-16 監査)", () => {
     expect(out.contactEmail).toBe("new@studio.jp");
   });
 });
+
+describe("restrictStudioUrlsWhenLive (audit S4)", () => {
+  const base = { id: "p", status: "published", publishFlow: {}, cover: { src: "/api/r2/uploads/p/a.jpg" }, gallery: [], blueprints: [] } as unknown as Property;
+  it("drops new external URLs on a published listing for studios", async () => {
+    const { restrictStudioUrlsWhenLive } = await import("./studio-guard");
+    const incoming = { ...base, cover: { src: "https://evil.example/t.gif" }, gallery: [{ src: "/api/r2/uploads/p/b.jpg" }], blueprints: [{ url: "//evil.example/x.pdf" }] } as unknown as Property;
+    const out = restrictStudioUrlsWhenLive(incoming, base, "studio");
+    expect(out.cover.src).toBe("");
+    expect(out.gallery[0].src).toBe("/api/r2/uploads/p/b.jpg");
+    expect(out.blueprints[0].url).toBe("");
+    expect(restrictStudioUrlsWhenLive(incoming, base, "admin").cover.src).toBe("https://evil.example/t.gif");
+    expect(restrictStudioUrlsWhenLive(incoming, { ...base, status: "draft", publishFlow: {} } as unknown as Property, "studio").cover.src).toBe("https://evil.example/t.gif");
+  });
+});
