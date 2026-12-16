@@ -20223,7 +20223,7 @@ setTimeout(async ()=>{
     // 2026-11-01 セキュリティ監査（オンライン版のみ）: 外部サイトの ZIP を読ませて、その中のプロジェクトで
     // スクリプトを動かす攻撃の入口になるので、別オリジンの絶対 URL は読まない。
     // 例外は自社 R2 の署名付き URL（/api/viewer-asset が発行し、ビューアーはそれを直接読む）。
-    try{ if(/^https?:\/\//i.test(autoUrl) && new URL(autoUrl).origin !== location.origin && new URL(autoUrl).origin !== 'https://9ad06a76157fb2f40dfef1f4b7a14a93.r2.cloudflarestorage.com'){ console.warn('[autoload] cross-origin URL ignored'); autoUrl = null; } }catch(_){ autoUrl = null; }
+    try{ if(/[\\\u0000-\u001f\u007f]/.test(autoUrl) || (new URL(autoUrl, location.href).origin !== location.origin && new URL(autoUrl, location.href).origin !== 'https://9ad06a76157fb2f40dfef1f4b7a14a93.r2.cloudflarestorage.com')){ /* 2026-12-16: //evil や /\evil, タブ入りも別オリジンとして弾く（常に解決してから比べる） */  console.warn('[autoload] cross-origin URL ignored'); autoUrl = null; } }catch(_){ autoUrl = null; }
     if(autoUrl){
     // Online SaaS only: stored asset URLs are the public R2-proxy path
     // (e.g. /api/r2/assets/splat/foo.zip). Under ?protected=1 the
@@ -22376,7 +22376,7 @@ if(/[?&]capture=1/.test(location.search)){
     // (rel=noopener / COOP でトップレベル化)と parent===window になり、自分自身へ
     // 送って親が永久に応答待ちハングする。target=null として検出しアボートする。
     const target = window.opener || (parent !== window ? parent : null);
-    const msg = (type, extra)=>{ try { if(target) target.postMessage(Object.assign({type}, extra||{}), '*'); } catch(_){} };
+    const msg = (type, extra)=>{ try { if(target) target.postMessage(Object.assign({type}, extra||{}), location.origin); } catch(_){} }; /* 2026-12-16: 同じオリジンの呼び出し元にだけ渡す（別サイトが開くとシーンの ZIP が漏れた） */
     if(!target){ console.error('[capture] postMessage 送信先(opener/parent)が無いため中止'); return; }
 
     const hasScene = ()=> (typeof layers!=='undefined' && layers.some(L=>L&&L.mesh&&L.type!=='camera'));
@@ -22699,7 +22699,7 @@ if(/[?&]autoinit=1/.test(location.search)){
     // 収束待ちの上限（秒）。巨大な RAD ほどストリームに時間がかかる。
     const MAX_WAIT_S = Math.min(900, Math.max(30, parseInt(params.get('autoinitWaitSec')||'180', 10) || 180));
     const target = window.opener || (parent !== window ? parent : null);
-    const msg = (type, extra)=>{ try { if(target) target.postMessage(Object.assign({type}, extra||{}), '*'); } catch(_){} };
+    const msg = (type, extra)=>{ try { if(target) target.postMessage(Object.assign({type}, extra||{}), location.origin); } catch(_){} }; /* 2026-12-16: 同じオリジンの呼び出し元にだけ渡す（別サイトが開くとシーンの ZIP が漏れた） */
 
     const hasScene = ()=> (typeof layers!=='undefined' && layers.some(L=>L&&L.mesh&&L.type!=='camera'));
     const nSplat = ()=> typeof window.__nSplat==='function' ? window.__nSplat() : -1;
@@ -24095,6 +24095,19 @@ function _applyMeshBasicToScene(root){
 }
 
 async function restoreProject(project, opts = {}) {
+  // 2026-12-16 セキュリティ: project.json の値は一覧・パネルの HTML 属性に入る。
+  // 外から来た ZIP で属性を抜けてスクリプトを動かされないよう、id は整数、色は #rrggbb、座標は数だけにする。
+  try{ if(project && Array.isArray(project.layers)){
+    const _hex=/^#[0-9a-f]{3,8}$/i, _num=v=>{ const n=+v; return Number.isFinite(n)?n:0; };
+    for(const e of project.layers){
+      if(!e || typeof e!=='object') continue;
+      if(typeof e.id!=='number' && !/^[\w-]{1,64}$/.test(String(e.id))) e.id=Math.floor(Math.random()*1e9);
+      if(e.parentId!=null && typeof e.parentId!=='number' && !/^[\w-]{1,64}$/.test(String(e.parentId))) e.parentId=null;
+      if(typeof e.type!=='string' || !/^[a-z_]{1,24}$/i.test(e.type)) e.type='folder';
+      for(const k of Object.keys(e)){ if(/colou?r$/i.test(k) && typeof e[k]==='string' && !_hex.test(e[k])) delete e[k]; }
+      for(const k of ['pos','rot','size','scale']){ const v=e[k]; if(v && typeof v==='object') e[k]={x:_num(v.x),y:_num(v.y),z:_num(v.z)}; }
+    }
+  } }catch(_){}
   if(window.localProject || window.onlineSceneEditor)opts={...opts,strict:true};
   const localRestoreTicket=window.localProject?.beginRestore?.();
   const onlineRestoreTicket=window.onlineSceneEditor?.beginRestore?.();
