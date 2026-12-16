@@ -332,12 +332,9 @@ export async function GET(req: Request) {
               { status: 402 },
             );
           }
-          // 減算が通ってからアンロックを作る。作成に失敗したら減算を戻す（二重課金にしない）。
-          try {
-            await viewUnlockRepo.upsert(unlock);
-          } catch (err) {
-            const t = seen.took;
-            await userRepo
+          const t = seen.took;
+          const refund = () =>
+            userRepo
               .patch(user.id, (cur) => ({
                 ...cur,
                 tokenBalance: cur.tokenBalance + t.tokenBalance,
@@ -345,7 +342,18 @@ export async function GET(req: Request) {
                 bonusTokens: (cur.bonusTokens ?? 0) + t.bonusTokens,
               }))
               .catch(() => null);
-            throw err;
+          // 同じシーンへの並行リクエスト（ダブルクリック・再試行）が先にアンロックを作っていたら、
+          // こちらの減算は戻す（12/17 レビュー M2: 1件の解放で2回分減っていた）。
+          if (await viewUnlockRepo.hasValidUnlock(user.id, propertyId, splatItemId, splatItemIndex).catch(() => false)) {
+            await refund();
+          } else {
+            // 減算が通ってからアンロックを作る。作成に失敗したら減算を戻す（二重課金にしない）。
+            try {
+              await viewUnlockRepo.upsert(unlock);
+            } catch (err) {
+              await refund();
+              throw err;
+            }
           }
         } else {
           await viewUnlockRepo.upsert(unlock);
