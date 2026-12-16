@@ -26,8 +26,10 @@ const parse = <T,>(s: unknown): T | null => {
 };
 
 export async function runAssetGc(db: AssetGcDb, bucket: AssetGcBucket | null, now = Date.now()) {
-  const props = (await db.prepare("SELECT data FROM properties").all()).results
-    .map((r) => parse<Property>(r.data)).filter((p): p is Property => !!p);
+  const rows = (await db.prepare("SELECT data FROM properties").all()).results;
+  const props = rows.map((r) => parse<Property>(r.data)).filter((p): p is Property => !!p);
+  // 1件でも読めない物件があれば、その参照を見落とすので何も消さない（監査 B1）。
+  if (props.length !== rows.length) return { deleted: [] as string[], skipped: 0 };
   const assets = (await db.prepare("SELECT id, data FROM assets").all()).results
     .map((r) => parse<Asset>(r.data)).filter((a): a is Asset => !!a && !!a.id);
   if (!props.length || !assets.length) return { deleted: [] as string[], skipped: 0 };   // 読めない時は何も消さない

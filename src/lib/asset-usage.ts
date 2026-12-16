@@ -4,6 +4,7 @@
  */
 import type { Asset, Property } from "./schemas";
 import {sceneEditSourceKey} from './scene-edit-contract';
+import { toR2Key } from './asset-keys';
 
 /**
  * url → propertyId[] (only urls actually referenced are present).
@@ -56,6 +57,24 @@ export function computeAssetUsage(
       add(item.previewVideoUrl, p.id);
       add(item.downloadFileUrl, p.id);
       for (const f of item.downloadFiles ?? []) add(f.url, p.id);
+    }
+  }
+  // 安全網（2026-12-16 監査 B1）: 上のフィールド列挙は漏れやすい
+  // （販売ZIPの絶対URL・downloadVersions・blueprints[].urlEn・photoMaps・
+  // sceneTextEn.imagesEn・pageBlocks が「未使用」扱いになり、毎時の自動削除で
+  // 使用中ファイルが消えうる）。物件JSONのどこかに R2 キーが文字列として
+  // 現れていれば「使用中」とみなす。消し過ぎより残し過ぎを選ぶ。
+  if (!options.historyOnly) {
+    const texts = properties.map((p) => [p.id, JSON.stringify(p)] as const);
+    for (const asset of assets) {
+      if (!asset.url) continue;
+      const key = (asset.r2Key || toR2Key(asset.url) || "").replace(/^\/+/, "");
+      if (key.length < 8) continue;
+      for (const [pid, text] of texts) {
+        if (!text.includes(key)) continue;
+        const list = (usage[asset.url] ??= []);
+        if (!list.includes(pid)) list.push(pid);
+      }
     }
   }
   return usage;

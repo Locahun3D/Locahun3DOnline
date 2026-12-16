@@ -81,3 +81,23 @@ describe("computeAssetUsage", () => {
     expect(usage["https://cdn/x/cafe.zip"]).toEqual(["p3"]);
   });
 });
+
+describe("computeAssetUsage safety net (audit B1)", () => {
+  it("counts absolute URLs and unlisted fields as usage", () => {
+    const assets = [
+      { url: "/api/r2/assets/zip/a1-sale.zip", r2Key: "assets/zip/a1-sale.zip" },
+      { url: "/api/r2/assets/zip/a2-old.zip", r2Key: "assets/zip/a2-old.zip" },
+      { url: "/api/r2/assets/image/a3-plan.png", r2Key: "assets/image/a3-plan.png" },
+      { url: "/api/r2/assets/image/a4-unused.png", r2Key: "assets/image/a4-unused.png" },
+    ];
+    const props = [{
+      id: "p1", cover: { src: "" }, gallery: [], splatUrl: "", zipUrl: "", blueprints: [{ url: "", urlEn: "/api/r2/assets/image/a3-plan.png" }],
+      splatItems: [{ downloadFiles: [{ url: "https://locahun3d.com/api/r2/assets/zip/a1-sale.zip" }], downloadVersions: [{ url: "/api/r2/assets/zip/a2-old.zip" }] }],
+    }] as unknown as Parameters<typeof computeAssetUsage>[0];
+    const u = computeAssetUsage(props, assets);
+    expect(u["/api/r2/assets/zip/a1-sale.zip"]).toEqual(["p1"]);
+    expect(u["/api/r2/assets/zip/a2-old.zip"]).toEqual(["p1"]);
+    expect(u["/api/r2/assets/image/a3-plan.png"]).toEqual(["p1"]);
+    expect(u["/api/r2/assets/image/a4-unused.png"]).toBeUndefined();
+  });
+});
