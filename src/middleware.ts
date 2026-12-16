@@ -112,10 +112,16 @@ const clerkHandler = clerkMiddleware(async (auth, req) => {
   if (PROTECTED.test(basePath)) {
     // EN のページから来た未ログインの人は EN のログイン画面へ（2026-10-16: /en/onboarding 等が
     // 既定の日本語 /sign-in に飛んでいた）。戻り先は元の EN の URL のまま。
+    // 戻り先は req.url（Cloudflare が決めるホスト）から作る。Clerk 既定の転送先は
+    // X-Forwarded-Host を信じるので、ヘッダーを差し込まれると他ホストの /sign-in へ飛ばせた
+    // （監査 BB-4）。Server Action だけは従来どおり Clerk に任せる（401 を返す）。
+    const isAction = req.headers.has("next-action");
     await auth.protect(
       isEn
         ? { unauthenticatedUrl: `${url.origin}/en/sign-in?redirect_url=${encodeURIComponent(url.href)}` }
-        : undefined,
+        : isAction
+          ? undefined
+          : { unauthenticatedUrl: `${new URL(req.url).origin}/sign-in?redirect_url=${encodeURIComponent(req.url)}` },
     );
   }
 
