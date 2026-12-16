@@ -448,7 +448,9 @@ export async function refundPurchaseAction(
           ? session.payment_intent
           : session.payment_intent?.id;
       if (pi) {
-        await stripe.refunds.create({ payment_intent: pi });
+        // カートは複数商品で1つの支払い。全額返金すると他の商品は払い戻し済みなのに
+        // ダウンロードできるまま残るため、この商品の金額だけ返す（監査 MONEY-3）。
+        if (p.priceYen > 0) await stripe.refunds.create({ payment_intent: pi, amount: p.priceYen });
       }
     } catch {
       // Stripe返金に失敗 → 記録を refunded にせず終了（再試行可能）。

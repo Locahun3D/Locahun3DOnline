@@ -61,6 +61,13 @@ export async function subscribeAction(
 
   // Free はダウングレード扱い。Stripe解約は Customer Portal 側で行う。
   if (plan === "free") {
+    // Stripe の顧客がいる＝契約が残っている可能性がある。ローカルだけ free にすると、
+    // 戻りURL・webhook で「プラン変更」とみなされポイントが何度でも満タンになる（監査 MONEY-1）。
+    // 解約は Customer Portal で行い、プランの反映は webhook に任せる。
+    if (stripeEnabled()) {
+      const u = await userRepo.get(user.id);
+      if (u?.stripeCustomerId) await openBillingPortalAction();
+    }
     await applyPlanStub(user.id, "free", user.email);
     revalidatePath("/account");
     redirect("/account?plan=free");
