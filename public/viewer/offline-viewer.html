@@ -20370,7 +20370,7 @@ async function loadFromURL(url, displayName){
       // 同一オリジンの配信で開いたときは同じURLに ref=stream を付けるとサーバーが元のRADを返す。
       try{
         const given=new URLSearchParams(location.search).get('streamref');
-        if(given && (/^https:\/\//.test(given) || given.startsWith('/api/viewer-stream/'))) window.__l3dStreamRefUrl=given;
+        if(given && (given.startsWith('https://9ad06a76157fb2f40dfef1f4b7a14a93.r2.cloudflarestorage.com/') || (given.startsWith('/api/viewer-stream/') && !/(^|\/)\.\.?(\/|$)|%2e/i.test(given)))) window.__l3dStreamRefUrl=given; // 2026-12-17 監査 V4: 任意の https は受けない
         else if(url.startsWith('/api/viewer-stream/')) window.__l3dStreamRefUrl=url+(url.includes('?')?'&':'?')+'ref=stream';
       }catch(_){}
       // Zipped splat/mesh (e.g. a large .rad zipped for upload-size limits, or
@@ -24837,6 +24837,8 @@ window._applySceneTextEn=function(){
   // 文言の一覧（I18N の追記分）はこの後ろで登録されるので、同じ実行の中では書き換えない（?lang=en で管理用の名前が出ていた）。
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else setTimeout(start,0);
   const src=q.get('sceneTextEn'); if(!src) return;
+  // 2026-12-17 監査 V4: 自サイトの /api/scene-text-en/ だけ読む（他サイトの JSON で名前・写真を差し替えさせない）。
+  try{ const su=new URL(src,location.href); if(su.origin!==location.origin || !su.pathname.startsWith('/api/scene-text-en/')) return; }catch(_){ return; }
   fetch(src,{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j) return; window._sceneTextEn=j; window._applySceneTextEn();
   }).catch(()=>{});
