@@ -38,11 +38,21 @@ async function load(pageParam: string): Promise<{ slug: string; page: WorksPage 
   return page ? { slug, page } : null;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { page: pageParam } = await params;
   const found = await load(pageParam);
   if (!found) return { title: "Not Found", robots: { index: false, follow: false } };
   const { slug, page } = found;
+  // 本文と同じ公開判定を head にも掛ける（非公開記事のタイトル・説明・OG画像を出さない。監査 X5）。
+  if (!UNGATED_SLUGS.has(slug) && !page.redirectTo) {
+    const sp = await searchParams;
+    const rawToken = sp.token;
+    const token = Array.isArray(rawToken) ? rawToken[0] : rawToken;
+    const [meta, user] = await Promise.all([getWorksMeta(slug), getCurrentUser()]);
+    if (!canViewWorks(meta, { token: token ?? null, isAdmin: user?.role === "admin" })) {
+      return { title: "Not Found", robots: { index: false, follow: false } };
+    }
+  }
   // 2026-09-26: 正典URLは本体ホスト側へ移した（旧 web.locahun3d.com のURLもそのまま配る）。
   // 転送ページと、KV で公開していない記事は今までどおり検索に出さない。
   const jaUrl = worksUrl(slug, "ja");

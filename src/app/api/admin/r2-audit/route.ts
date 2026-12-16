@@ -223,6 +223,12 @@ export async function POST(req: Request) {
   const deleted: string[] = [];
   const skipped: { key: string; reason: string }[] = [];
   for (const key of keys) {
+    // 参照判定が物件の url/src しか見ないため、works・360°・当たり判定・会員の編集保存などの
+    // 置き場は「孤立」に見える。消してよいのは物件アップロードの置き場だけ（監査 B5）。
+    if (!/^(assets|uploads)\//.test(key)) {
+      skipped.push({ key, reason: "outside assets/ and uploads/" });
+      continue;
+    }
     if (!orphanKeys.has(key)) {
       skipped.push({ key, reason: "not currently classified as orphan" });
       continue;

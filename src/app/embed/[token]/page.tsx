@@ -72,7 +72,7 @@ export default async function EmbedPage({
   if (!property) notFound();
   // 2026-10-08（利用規約 第7条5項）: 公開中の物件だけを出す。下書き・公開申請中・アーカイブ
   // （公開停止を含む）では、貼られたままの埋め込みも中立の案内に切り替える。
-  if (property.status !== "published") return <UnavailableView en={en} />;
+  if (property.status !== "published" || property.visibility === "confidential") return <UnavailableView en={en} />;
 
   // 3Dシーンの解決: 複数シーン(splatItems)があれば先頭、無ければ単一 splatUrl。
   // 一般公開レベルのシーンのみ埋め込む（restricted/nda_only は掲載者サイトに
@@ -82,7 +82,9 @@ export default async function EmbedPage({
   );
   // scene= が一致しなければ先頭に落とす（貼った先が黙って壊れないように）。
   const publicItem = publicItems.find((s) => s.id === wantScene) || publicItems[0];
-  const splatUrl = publicItem?.splatUrl || property.splatUrl || "";
+  // 旧 splatUrl への逃げ道は、シーンが1つも登録されていない旧物件だけ（制限付きシーンしか無い物件で
+  // 旧URLが出ないように。監査 X4）。
+  const splatUrl = publicItem?.splatUrl || ((property.splatItems ?? []).length === 0 ? property.splatUrl : "") || "";
   if (!splatUrl.trim()) return <UnavailableView en={en} />;
 
   const title = (en && property.titleEn) || property.title;
