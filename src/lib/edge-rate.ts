@@ -15,6 +15,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
  *   RL_UPLOADS … スタジオの写真提出・差し替え（送信元ごと 20回/60秒）
  *
  * バインディングが無い環境（手元の dev 等）や照会に失敗したときは通す。
+ * ただし本番ビルド（NODE_ENV=production）でバインディング自体が無いのは設定事故なので
+ * 弾く（wrangler.jsonc は本番・staging とも定義している。監査 B9）。
  * 他の防御（メモリの回数制限・Turnstile・ハニーポット）はそのまま効いている。
  */
 type RateLimiter = { limit(opts: { key: string }): Promise<{ success: boolean }> };
@@ -28,7 +30,13 @@ export async function allowByEdgeRate(
   try {
     const { env } = await getCloudflareContext({ async: true });
     const rl = (env as Record<string, unknown>)[binding] as RateLimiter | undefined;
-    if (!rl || typeof rl.limit !== "function") return true;
+    if (!rl || typeof rl.limit !== "function") {
+      if (process.env.NODE_ENV === "production") {
+        console.error(`[edge-rate] ${binding} binding missing in production, refusing`);
+        return false;
+      }
+      return true;
+    }
     const { success } = await rl.limit({ key: `${scope}|${source}` });
     return success;
   } catch (e) {

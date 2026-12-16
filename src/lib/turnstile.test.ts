@@ -17,6 +17,15 @@ describe("verifyTurnstile", () => {
     expect(f).not.toHaveBeenCalled();
   });
 
+  it("本番で秘密鍵が未設定なら弾く（staging は通す）", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "");
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await verifyTurnstile("tok", "1.2.3.4")).toBe(false);
+    vi.stubEnv("STAGING", "1");
+    expect(await verifyTurnstile("tok", "1.2.3.4")).toBe(true);
+  });
+
   it("トークンが空なら弾く", async () => {
     vi.stubEnv("TURNSTILE_SECRET_KEY", "s");
     expect(await verifyTurnstile("", "1.2.3.4")).toBe(false);
