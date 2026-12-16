@@ -51,7 +51,13 @@ export function emailDomain(email: string): string {
   return at === -1 ? "" : email.slice(at + 1).trim().toLowerCase();
 }
 
+/**
+ * 会社メールとして扱えないメールか。個人向けドメインに加え、メールの無いアカウント
+ * （dal.ts が `<userId>@clerk.local` を入れる）と空・@ の無い値も「会社メールではない」とする。
+ * deny-list なので、これを外すとメール無しでスタジオ化・制作会社申請が通っていた（監査 A7）。
+ */
 export function isFreeEmailDomain(email: string): boolean {
   const domain = emailDomain(email);
-  return domain !== "" && FREE_EMAIL_DOMAINS.has(domain);
+  if (domain === "" || domain === "clerk.local") return true;
+  return FREE_EMAIL_DOMAINS.has(domain);
 }
