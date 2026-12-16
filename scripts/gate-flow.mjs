@@ -17,7 +17,7 @@ let zips = args.filter((a) => !a.startsWith('--'));
 const ROOT = 'F:/Codex/viewerfix/public';
 const OUT = 'F:/Codex/viewerfix/artifacts/gate-flow/' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + (WK ? '-webkit' : '') + (MOBILE ? '-mobile' : '') + (LOCAL ? '-local' : '-prod');
 fs.mkdirSync(OUT, { recursive: true });
-const SIGNED = 'https://signed-r2.invalid/';   // 署名付き URL の代わり（別オリジン。中身は本番の /api/viewer-stream から取る）
+const SIGNED = 'https://9ad06a76157fb2f40dfef1f4b7a14a93.r2.cloudflarestorage.com/locahun3d-assets/';   // 本物の R2 署名付きURLと同じオリジン（2026-12-16 から別オリジンは読まない）。中身は本番の /api/viewer-stream から取る
 
 if (!zips.length) {
   const log = fs.readFileSync('F:/Codex/pvgen/tour/graph_published.log', 'utf8').replace(/\x1b\[[0-9;]*m/g, '');
@@ -42,7 +42,7 @@ for (const zip of zips) {
     return r.fulfill({ status: 200, headers: { 'content-type': ct }, body: fs.readFileSync(f) });
   });
   await ctx.route((u) => u.href.startsWith(SIGNED), async (r) => {
-    const key = decodeURIComponent(new URL(r.request().url()).pathname.slice(1));
+    const key = decodeURIComponent(new URL(r.request().url()).pathname.slice(1)).replace(/^locahun3d-assets\//, '');
     const h = { ...r.request().headers() }; delete h.origin; delete h.referer;
     const res = await r.fetch({ url: 'https://locahun3d.com/api/viewer-stream/' + key, headers: h });
     return r.fulfill({ response: res, headers: { ...res.headers(), 'access-control-allow-origin': '*', 'access-control-expose-headers': 'etag, content-length, content-range' } });
