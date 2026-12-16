@@ -34,6 +34,11 @@ vi.mock("@/lib/stripe", () => ({
   planForPriceId: () => null,
 }));
 
+const mockUserGet = vi.fn();
+vi.mock("@/lib/users", () => ({
+  userRepo: { get: (...args: unknown[]) => mockUserGet(...args) },
+}));
+
 const { GET } = await import("./route");
 
 function makeSession(overrides: Record<string, unknown> = {}) {
@@ -43,7 +48,9 @@ function makeSession(overrides: Record<string, unknown> = {}) {
     client_reference_id: "user_owner",
     metadata: { userId: "user_owner", plan: "individual" },
     customer: "cus_123",
-    subscription: null,
+    // 8bffa8e（H1）以降、サブスクが active/trialing で Checkout から24時間以内のときだけ反映する
+    subscription: { status: "active", items: { data: [] } },
+    created: Math.floor(Date.now() / 1000) - 60,
     amount_total: 1000,
     ...overrides,
   };
@@ -88,6 +95,7 @@ describe("GET /api/subscribe/return — auth binding", () => {
     mockRetrieve.mockResolvedValue(makeSession());
     mockGetCurrentUser.mockResolvedValue({ id: "user_owner", email: "owner@b.com" });
     mockApplyPlan.mockResolvedValue({ id: "user_owner", email: "owner@b.com" });
+    mockUserGet.mockResolvedValue({ id: "user_owner", plan: "free", stripeCustomerId: null });
 
     const req = new Request(
       "https://locahun3d.com/api/subscribe/return?session_id=sess_real",
@@ -99,5 +107,19 @@ describe("GET /api/subscribe/return — auth binding", () => {
     const location = res.headers.get("location") ?? "";
     expect(location).toContain("/account");
     expect(location).toContain("checkout=success");
+  });
+
+  it("does NOT applyPlan when the subscription is no longer active (replay after cancel)", async () => {
+    mockRetrieve.mockResolvedValue(makeSession({ subscription: { status: "canceled", items: { data: [] } } }));
+    mockGetCurrentUser.mockResolvedValue({ id: "user_owner", email: "owner@b.com" });
+    await GET(new Request("https://locahun3d.com/api/subscribe/return?session_id=sess_old"));
+    expect(mockApplyPlan).not.toHaveBeenCalled();
+  });
+
+  it("does NOT applyPlan again for a session older than 24h", async () => {
+    mockRetrieve.mockResolvedValue(makeSession({ created: Math.floor(Date.now() / 1000) - 25 * 3600 }));
+    mockGetCurrentUser.mockResolvedValue({ id: "user_owner", email: "owner@b.com" });
+    await GET(new Request("https://locahun3d.com/api/subscribe/return?session_id=sess_old"));
+    expect(mockApplyPlan).not.toHaveBeenCalled();
   });
 });

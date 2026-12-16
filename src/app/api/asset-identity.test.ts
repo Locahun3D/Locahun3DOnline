@@ -81,9 +81,10 @@ describe.each(routes)("$name identity", ({name,route,key,cache}) => {
     expect(invalid.status).toBe(400); expect(await invalid.text()).toBe("");
   });
 });
-it("HEAD retains legitimate free-period, active admin and approved production access",async()=>{
+it("HEAD retains legitimate free-period (signed in), active admin and approved production access",async()=>{
   for (const [user,accessLevel,free] of [
-    [null,"public",true],
+    // df5a320（M1）以降、無料期間でも viewer-stream はログイン必須
+    [{role:"individual",plan:"free",status:"active"},"public",true],
     [{role:"admin",status:"active"},"nda_only",false],
     [{role:"production",status:"active",plan:"team"},"restricted",false],
     [{role:"production",status:"active",plan:"team",ndaAcceptedAt:"2026-09-01"},"nda_only",false],
@@ -120,7 +121,9 @@ it.each(["GET","HEAD"] as const)("%s preserves login, plan, restricted and NDA c
     [null,"public",false,401], [{role:"individual",plan:"free"},"public",false,403],
     [{role:"individual",plan:"individual"},"restricted",false,403],
     [{role:"individual",plan:"individual"},"nda_only",false,403],
-    [null,"restricted",true,403], [null,"nda_only",true,403],
+    // 無料期間でも未ログインは 401（M1）。restricted / NDA はログインしても無料会員では 403
+    [null,"public",true,401], [null,"restricted",true,401], [null,"nda_only",true,401],
+    [{role:"individual",plan:"free"},"restricted",true,403], [{role:"individual",plan:"free"},"nda_only",true,403],
   ] as const) {
     mocks.user.mockResolvedValue(user); mocks.free.mockReturnValue(free);
     mocks.properties.mockResolvedValue([{splatItems:[{splatUrl:"/api/r2/uploads/scan.rad",accessLevel}]}]);
