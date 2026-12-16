@@ -22,9 +22,14 @@ const DDL = [
 
 async function currentActor(): Promise<{ id: string; email: string; role: string } | null> {
   try {
-    const { getCurrentUser } = await import("./dal");
-    const u = await getCurrentUser();
-    return u ? { id: u.id, email: u.email, role: u.role } : null;
+    // getCurrentUser は使わない: 初回ログインで記録を作る upsert の中から呼ばれると、React cache() の
+    // 未完了の Promise を自分で待って止まる（2026-12-17 初回サインインが固まる不具合）。読み取りだけで引く。
+    const { auth } = await import("@clerk/nextjs/server");
+    const { userId } = await auth();
+    if (!userId) return null;
+    const { userRepo } = await import("./users");
+    const u = await userRepo.get(userId).catch(() => null);
+    return { id: userId, email: u?.email ?? "", role: u?.role ?? "" };
   } catch {
     return null;
   }
