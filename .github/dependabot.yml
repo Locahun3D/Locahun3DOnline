@@ -1,0 +1,13 @@
+# 依存ライブラリの既知の脆弱性を自動で知らせる（2026-12-16 ISMS T13）。PR は人が確かめてからマージする
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      build-tools:
+        patterns: ["wrangler", "@opennextjs/*", "miniflare"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

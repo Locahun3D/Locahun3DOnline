@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "predeploy": "node scripts/predeploy-check.mjs",
     "deploy": "cross-env OPEN_NEXT_DEPLOY=1 opennextjs-cloudflare build && cross-env OPEN_NEXT_DEPLOY=1 opennextjs-cloudflare deploy"
   },
   "dependencies": {
