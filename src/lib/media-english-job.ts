@@ -14,6 +14,12 @@
  */
 import { r2KeyOf } from "./scene-size-job";
 
+/** 定期処理が読みに行ってよいのは物件のアップロード置き場だけ（監査 B8: 問い合わせ添付・隔離中の写真などを読ませない）。 */
+function safeMediaKey(key: string | null): string | null {
+  if (!key || /(^|\/)\.\.?(\/|$)|\\/.test(key)) return null;
+  return /^(assets|uploads)\//.test(key) ? key : null;
+}
+
 export const MEDIA_MAX_PER_RUN = 3; // 1回に訳す図面・シーンの数
 export const MEDIA_QUIET_MS = 5 * 60 * 1000;
 const MODEL = "claude-opus-4-8";
@@ -215,13 +221,13 @@ export function nextMediaTask(
   if (vision) {
     for (let i = 0; i < plans.length; i++) {
       const u = plans[i].url ?? "";
-      if (u && isImageUrl(u) && r2KeyOf(u) && plans[i].textEnFor !== u) return { kind: "plan", index: i };
+      if (u && isImageUrl(u) && safeMediaKey(r2KeyOf(u)) && plans[i].textEnFor !== u) return { kind: "plan", index: i };
     }
   }
   const scenes = p.splatItems ?? [];
   for (let i = 0; i < scenes.length; i++) {
     const u = scenes[i].splatUrl ?? "";
-    if (/\.zip(\?|#|$)/i.test(u) && r2KeyOf(u) && scenes[i].sceneTextEn?.source !== u) return { kind: "scene", index: i };
+    if (/\.zip(\?|#|$)/i.test(u) && safeMediaKey(r2KeyOf(u)) && scenes[i].sceneTextEn?.source !== u) return { kind: "scene", index: i };
   }
   if (vision) {
     for (let i = 0; i < scenes.length; i++) {

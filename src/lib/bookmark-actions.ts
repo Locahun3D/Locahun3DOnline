@@ -34,12 +34,17 @@ export async function toggleBookmarkAction(
 
   revalidatePath("/dashboard/bookmarks");
   revalidatePath("/account");
-  if (revalidate) revalidatePath(revalidate);
+  if (revalidate && isRevalidatablePath(revalidate)) revalidatePath(revalidate);
 
   return { ok: true, bookmarked };
 }
 
 const BOOKMARKS_PATH = "/dashboard/bookmarks";
+
+/** 呼び出し側が渡す再検証パスは物件ページ・一覧だけ（任意ルートのキャッシュ破棄を防ぐ。監査 S7）。 */
+function isRevalidatablePath(p: string): boolean {
+  return /^(\/en)?\/properties(\/[a-z0-9-]{1,60})?$/.test(p) || p === "/dashboard/bookmarks" || p === "/account";
+}
 
 /**
  * ブックマーク・フォルダを新規作成する。
@@ -242,7 +247,7 @@ export async function saveBookmarkToFolderAction(
 
   revalidatePath(BOOKMARKS_PATH);
   revalidatePath("/account");
-  if (opts?.revalidate) revalidatePath(opts.revalidate);
+  if (opts?.revalidate && isRevalidatablePath(opts.revalidate)) revalidatePath(opts.revalidate);
   return { ok: true, folderId: targetFolder ?? null, folder: createdFolder };
 }
 
