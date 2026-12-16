@@ -93,12 +93,13 @@ export default function PropertyAmenities({ property, en }: { property: Property
         </li>
       ))}
     </ul>
-    {/* 1行メモ（台数・回線速度など）。マスの中だと約120px幅で3〜4行に折れて読めないので、下に1行ずつ並べる（2026-09-20） */}
+    {/* 1行メモ（台数・回線速度など）。マスの中だと約120px幅で3〜4行に折れて読めないので、下に1行ずつ並べる（2026-09-20）。
+        640px 未満はラベルの下に値を全幅で置く（2列だと値が数文字ごとに折れる）。 */}
     {noted.length > 0 && (
       <dl data-property-amenity-notes className="mt-3 text-[13px] leading-relaxed">
         {noted.map((a) => (
-          <div key={a.key} className="flex gap-3 py-1.5 border-t border-line first:border-t-0">
-            <dt className="shrink-0 w-[6.5em] font-bold">{en ? a.en : a.ja}</dt>
+          <div key={a.key} className="flex flex-col gap-0.5 sm:flex-row sm:gap-3 py-1.5 border-t border-line first:border-t-0">
+            <dt className="shrink-0 sm:w-[6.5em] font-bold">{en ? a.en : a.ja}</dt>
             <dd className="min-w-0 text-ink/75 [overflow-wrap:anywhere]">{en ? a.note : <Jp>{a.note}</Jp>}</dd>
           </div>
         ))}
