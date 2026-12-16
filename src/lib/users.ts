@@ -294,13 +294,19 @@ class UserRepoImpl implements UserRepo {
 
       const guard = current.updatedAt ?? null;
       const next = userSchema.parse({ ...patch(current), updatedAt: new Date().toISOString() });
+      // role/status の列も揃え、権限・状態・プランが変わったら操作記録に残す（12/17 レビュー M3: patch 経由の
+      // 役割変更が audit_log に出ず、列も古いままだった）。
       const res = await db
         .prepare(
-          `UPDATE ${TABLE} SET data = ? WHERE id = ? AND json_extract(data, '$.updatedAt') IS ?`,
+          `UPDATE ${TABLE} SET data = ?, role = ?, status = ? WHERE id = ? AND json_extract(data, '$.updatedAt') IS ?`,
         )
-        .bind(JSON.stringify(next), userId, guard)
+        .bind(JSON.stringify(next), next.role ?? null, next.status ?? null, userId, guard)
         .run();
-      if ((res?.meta?.changes ?? 0) === 1) return next;
+      if ((res?.meta?.changes ?? 0) === 1) {
+        const diff = changedFields(current as unknown as Record<string, unknown>, next as unknown as Record<string, unknown>, ["role", "status", "plan", "linkedPropertyIds"]);
+        if (Object.keys(diff).length) await recordAudit("user.update", userId, diff);
+        return next;
+      }
       // 競合で負けた → 次ループで最新行を読み直して再試行。
     }
     return null;
