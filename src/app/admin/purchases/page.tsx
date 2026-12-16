@@ -10,7 +10,7 @@ import BulkDeleteTestButton from "@/components/admin/bulk-delete-test-button";
 import AdminPageHeader, { AdminPageShell, AdminEmpty } from "@/components/admin/admin-page-header";
 import StripeSetupPanel from "@/components/admin/stripe-setup-panel";
 import { fmtDateTimeJST } from "@/lib/date-format";
-import { filterAdminPurchases } from "@/lib/admin-purchase-filters";
+import { filterAdminPurchases, isDeletablePurchase } from "@/lib/admin-purchase-filters";
 import PendingPurchasesToggle from "@/components/admin/pending-purchases-toggle";
 
 export const metadata = { title: "データ販売" };
@@ -79,10 +79,8 @@ export default async function PurchasesPage({
   // Unique property IDs with purchases (for filter dropdown)
   const purchasedPropertyIds = [...new Set(allPurchases.map((p) => p.propertyId))];
 
-  // 削除可能（Stripe紐付きの未返金 completed 以外）= テスト購入の掃除対象。
-  const deletableCount = allPurchases.filter(
-    (p) => !(p.status === "completed" && p.stripeSessionId),
-  ).length;
+  // 削除可能（Stripe紐付きの未返金 completed と決済中の pending 以外）= テスト購入の掃除対象。
+  const deletableCount = allPurchases.filter(isDeletablePurchase).length;
 
   return (
     <AdminPageShell className="space-y-5">
@@ -289,8 +287,8 @@ export default async function PurchasesPage({
                             {p.refundedAt ? fmtDate(p.refundedAt) : ""}
                           </span>
                         )}
-                        {/* 削除: 実入金が残り得る (Stripe紐付き completed) 以外は掃除できる。 */}
-                        {!(p.status === "completed" && p.stripeSessionId) && (
+                        {/* 削除: 実入金が残り得る (Stripe紐付き completed) と決済中の pending 以外は掃除できる。 */}
+                        {isDeletablePurchase(p) && (
                           <form action={deletePurchaseAction} className="inline-flex">
                             <input type="hidden" name="id" value={p.id} />
                             <DeletePurchaseButton />

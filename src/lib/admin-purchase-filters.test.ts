@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterAdminPurchases } from "./admin-purchase-filters";
+import { filterAdminPurchases, isDeletablePurchase } from "./admin-purchase-filters";
 const purchases = [
   { id: "paid", status: "completed", priceYen: 5000, propertyId: "a", propertyTitle: "撮影室", userEmail: "one@example.test", itemLabel: "標準" },
   { id: "waiting", status: "pending", priceYen: 200000, propertyId: "a", propertyTitle: "撮影室", userEmail: "one@example.test", itemLabel: "拡張" },
@@ -19,5 +19,19 @@ describe("admin purchase visibility", () => {
     expect(filterAdminPurchases(purchases, { status: "" }).map(p => p.id)).toEqual(["paid", "returned", "cancelled"]);
     expect(filterAdminPurchases(purchases, { status: "refunded" }).map(p => p.id)).toEqual(["returned"]);
     expect(filterAdminPurchases(purchases, { status: "", showPending: true })).toHaveLength(4);
+  });
+});
+
+describe("isDeletablePurchase (audit MONEY-11)", () => {
+  const now = Date.now();
+  const iso = (ms: number) => new Date(ms).toISOString();
+  it("keeps paid and in-progress Stripe purchases", () => {
+    expect(isDeletablePurchase({ status: "completed", stripeSessionId: "cs_1" })).toBe(false);
+    expect(isDeletablePurchase({ status: "pending", stripeSessionId: "cs_1", createdAt: iso(now - 60_000) })).toBe(false);
+  });
+  it("allows stale pending, refunded and test purchases", () => {
+    expect(isDeletablePurchase({ status: "pending", stripeSessionId: "cs_1", createdAt: iso(now - 25 * 3600_000) })).toBe(true);
+    expect(isDeletablePurchase({ status: "refunded", stripeSessionId: "cs_1" })).toBe(true);
+    expect(isDeletablePurchase({ status: "completed", stripeSessionId: "" })).toBe(true);
   });
 });

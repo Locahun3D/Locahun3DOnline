@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isDeletablePurchase } from "./admin-purchase-filters";
 import { getSettings, saveSettings } from "./site-settings";
 import { freePeriodSchema, type FreePeriod } from "./settings-schema";
 import { clerkClient } from "@clerk/nextjs/server";
@@ -441,7 +442,9 @@ export async function refundPurchaseAction(
 ): Promise<void> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const reason = String(formData.get("reason") ?? "");
+  // 記録の上限（500字）に合わせて先に切る。超えると Stripe で返金した後の記録で
+  // スキーマ検証に落ち、返金済みなのに completed のまま残っていた（監査 MONEY-11）。
+  const reason = String(formData.get("reason") ?? "").slice(0, 500);
   const p = await purchaseRepo.get(id);
   if (!p || p.status !== "completed") return;
 
@@ -494,15 +497,11 @@ export async function deletePurchaseAction(formData: FormData): Promise<void> {
   if (!p) return;
   // 実入金が残っている可能性のある購入（Stripe紐付け＋completed）は削除不可。
   // 先に返金してから削除する運用にする。
-  if (p.status === "completed" && p.stripeSessionId) return;
+  if (!isDeletablePurchase(p)) return;
   await purchaseRepo.remove(id);
   revalidatePath("/admin/purchases");
 }
 
-/** 削除可能か: 実入金が残り得る (Stripe紐付き completed) 以外は掃除対象。 */
-function isDeletablePurchase(p: { status: string; stripeSessionId?: string }): boolean {
-  return !(p.status === "completed" && !!p.stripeSessionId);
-}
 
 /**
  * テスト購入の一括削除（管理者専用）。
