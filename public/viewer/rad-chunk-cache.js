@@ -66,8 +66,12 @@
   function verifyOnce(url, cachedEtag) {
     const path = url.pathname;
     if (checked.has(path)) return checked.get(path);
-    const p = origFetch(url.href, { method: "HEAD", cache: "no-store", credentials: "same-origin" })
+    // 確認が詰まっても保存分の表示を止めないよう、4秒で「使ってよい」に倒す（12/17 レビュー L6）。
+    const head = origFetch(url.href, { method: "HEAD", cache: "no-store", credentials: "same-origin" });
+    const timeout = new Promise((res) => setTimeout(() => res(null), 4000));
+    const p = Promise.race([head, timeout])
       .then(async (r) => {
+        if (!r) return true;
         if (r.status === 401 || r.status === 403 || r.status === 404 || r.status === 410) { await dropPath(path); return false; }
         const live = r.ok ? r.headers.get("ETag") : null;
         if (live && cachedEtag && live !== cachedEtag) { await dropPath(path); return false; }
