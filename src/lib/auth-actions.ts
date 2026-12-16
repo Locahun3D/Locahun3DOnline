@@ -148,6 +148,7 @@ export async function revokeMySessionAction(formData: FormData): Promise<void> {
 
   const mine = await listActiveSessions(current.id).catch(() => []);
   if (!mine.some((s) => s.id === sessionId)) return; // 自分のセッションでなければ拒否
+  if (process.env.STAGING === "1") return; // 検証環境から本番のセッションを失効させない
 
   const client = await clerkClient();
   await client.sessions.revokeSession(sessionId).catch(() => {});

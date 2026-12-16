@@ -61,6 +61,8 @@ const nextConfig: NextConfig = {
         ? [{ key: "X-Frame-Options", value: "DENY" }]
         : [];
     return [
+      // 2026-12-17 検証環境（staging.locahun3d.com）は検索に出さない。
+      { source: "/:path*", has: [{ type: "host", value: "staging.locahun3d.com" }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // ⚠ /embed/* だけは frameGuard を付けない。掲載者が自社サイトへ 3D ツアーを
       // iframe で貼るための商品（DECISION_LOG D-008）であり、X-Frame-Options: DENY
       // が付くと全ての埋め込みが本番でのみ無言で壊れる（dev では再現しない）。

@@ -236,6 +236,12 @@ export default async function middleware(
   // 2026-12-16 ISMS: http:// で来たら https:// へ（HSTS は2回目以降にしか効かず、初回は平文でページが返っていた）。
   // 本番ホストだけ。手元（localhost）は対象外。静的ファイルは Cloudflare の「Always Use HTTPS」で塞ぐ。
   // 判定は Cloudflare が付ける cf-visitor（{"scheme":"http"}）だけで行う。無い・読めない時は何もしない（ループ防止）。
+  // 2026-12-17 検証環境（staging.locahun3d.com）は検索に出さない。
+  if (/^staging\./i.test(req.nextUrl.hostname)) {
+    if (req.nextUrl.pathname === "/robots.txt") {
+      return new NextResponse("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain", "x-robots-tag": "noindex, nofollow" } });
+    }
+  }
   const visitor = req.headers.get("cf-visitor") ?? "";
   if (/"scheme"\s*:\s*"http"/.test(visitor) && /(^|\.)locahun3d\.com$/i.test(req.nextUrl.hostname)) {
     const u = req.nextUrl.clone();

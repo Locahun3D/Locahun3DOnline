@@ -156,7 +156,8 @@ export async function deleteAccountAction(formData: FormData): Promise<void> {
   await userRepo.remove(id);
   // Clerk 側も止めないと、残ったセッションや再ログインで記録が作り直される（監査 A4）。
   // 削除ではなく停止（ban）にする: セッションは全て失効し、誤操作なら Clerk で戻せる。
-  try {
+  // 検証環境（staging）は本番と同じ Clerk を使うので、本物の利用者を止めない。
+  if (process.env.STAGING !== "1") try {
     const client = await clerkClient();
     await client.users.banUser(id);
   } catch (e) {
@@ -171,6 +172,7 @@ export async function revokeUserSessionAction(formData: FormData): Promise<void>
   const userId = String(formData.get("userId") ?? "");
   const sessionId = String(formData.get("sessionId") ?? "");
   if (!userId || !sessionId) return;
+  if (process.env.STAGING === "1") return; // 検証環境から本番のセッションを失効させない
   const client = await clerkClient();
   await client.sessions.revokeSession(sessionId).catch(() => {});
   revalidatePath(`/admin/accounts/${userId}/sessions`);

@@ -67,6 +67,7 @@ export async function enforceDeviceLimit(
   if (limit === null) return { revoked: 0 };
   const sessions = await listActiveSessions(userId);
   if (sessions.length <= limit) return { revoked: 0 };
+  if (process.env.STAGING === "1") return { revoked: 0 }; // 検証環境から本番のセッションを失効させない
 
   const client = await clerkClient();
   const excess = sessions.slice(limit);
