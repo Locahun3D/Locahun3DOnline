@@ -20431,13 +20431,16 @@ setTimeout(async ()=>{
     if(typeof _protected !== 'undefined' && _protected &&
        !(/^https?:\/\//.test(autoUrl)) && !autoUrl.startsWith('blob:')){
       const r2key = autoUrl.replace(/^\/+/, '').replace(/^api\/(r2|viewer-stream)\//, '');
+      // 2026-12-17 監査 V3: ../ で /api/viewer-stream/ の外へ出さない。
+      if(/(^|\/)\.\.?(\/|$)|%2e/i.test(r2key)) { console.warn('[autoload] invalid path'); return; }
       autoUrl = '/api/viewer-stream/' + r2key;
     }
     // ?autoname=<filename> — online SaaS admin preview-capture only: when a
     // blob: URL is auto-loaded (no extension to sniff), this supplies a
     // filename so format detection still works.
     const an = location.search.match(/[?&]autoname=([^&]+)/);
-    await loadFromURL(autoUrl, an ? decodeURIComponent(an[1]) : undefined);
+    // 2026-12-17 監査 V3: autoname（形式の上書き）は blob: のときだけ。公開画像を ZIP として読ませない。
+    await loadFromURL(autoUrl, an && autoUrl.startsWith('blob:') ? decodeURIComponent(an[1]) : undefined);
     }
   } else if(dm && DEMO_SCENE_URL){
     // 2026-09-20: デモはオンライン版と同じ扱い(保存/エクスポート不可)。この await が終わるまで
@@ -24362,7 +24365,12 @@ async function restoreProject(project, opts = {}) {
       if(typeof e.id!=='number' && !/^[\w-]{1,64}$/.test(String(e.id))) e.id=Math.floor(Math.random()*1e9);
       if(e.parentId!=null && typeof e.parentId!=='number' && !/^[\w-]{1,64}$/.test(String(e.parentId))) e.parentId=null;
       if(typeof e.type!=='string' || !/^[a-z_]{1,24}$/i.test(e.type)) e.type='folder';
-      for(const k of Object.keys(e)){ if(/colou?r$/i.test(k) && typeof e[k]==='string' && !_hex.test(e[k])) delete e[k]; }
+      for(const k of Object.keys(e)){ if(/colou?r$/i.test(k) && !(typeof e[k]==='string' && _hex.test(e[k]))) delete e[k]; }
+      // 2026-12-17 監査 V1/V2: 配列・オブジェクトの色、数値欄・ボーン名も属性に入るので型を固定する。
+      for(const k of ['pathOpacity','cubeOpacity','objOpacity','lightIntensity','lightDistance','figureHeight']){ if(k in e && e[k]!=null) e[k]=_num(e[k]); }
+      if('figureSelectedBone' in e && (typeof e.figureSelectedBone!=='string' || !/^[\w.-]{1,64}$/.test(e.figureSelectedBone))) delete e.figureSelectedBone;
+      if('upAxis' in e && e.upAxis!=='y' && e.upAxis!=='z') delete e.upAxis;
+      if('pivotSpace' in e && e.pivotSpace!=='world' && e.pivotSpace!=='local') delete e.pivotSpace;
       for(const k of ['pos','rot','size','scale']){ const v=e[k]; if(v && typeof v==='object') e[k]={x:_num(v.x),y:_num(v.y),z:_num(v.z)}; }
     }
   } }catch(_){}
