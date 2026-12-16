@@ -210,6 +210,10 @@ export async function assertPropertyAccess(propertyId: string): Promise<PublicUs
   const user = await getCurrentUser();
   if (!user) throw new Error("unauthorized");
   if (user.role === "admin") return user;
+  // 編集権はスタジオ・有効なアカウントだけ。所有/紐付けが残ったまま production 等へ
+  // 役割が変わった・承認待ちになったアカウントは、/admin 画面（requireAdminOrStudioOwner）
+  // と同じく編集アクションも使えない（監査 S8）。
+  if (user.role !== "studio" || user.status !== "active") throw new Error("forbidden");
   const linked = user.linkedPropertyIds ?? [];
   const prop = await repo.get(propertyId);
   if (prop && (prop.ownerId === user.id || linked.includes(propertyId))) {
