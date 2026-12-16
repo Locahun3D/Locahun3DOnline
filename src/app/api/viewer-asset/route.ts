@@ -277,34 +277,8 @@ export async function GET(req: Request) {
         splatItemIndex,
       );
       if (!alreadyUnlocked) {
-        // 残高は「stale な user」ではなく直前に取り直す（gift-actions.ts と同様、
-        // 二度クリック等の並行リクエストによる二重消費/lost-update を避ける）。
-        // 管理者・自分の物件を見る撮影スタジオは残高チェック・減算の対象外
-        // （下の if (!isFreeViewer) 参照）。
-        const fresh = isFreeViewer ? user : ((await userRepo.get(user.id)) ?? user);
-        if (!isFreeViewer) {
-          const spendable = totalTokens(fresh); // 月次 + 購入 + 貢献枠
-          if (spendable < tokenCost) {
-            return NextResponse.json(
-              {
-                error: "insufficient_tokens",
-                tokenBalance: fresh.tokenBalance,
-                purchasedTokens: fresh.purchasedTokens ?? 0,
-                bonusTokens: fresh.bonusTokens ?? 0,
-                tokenCost,
-              },
-              { status: 402 },
-            );
-          }
-        }
-
         const now = new Date().toISOString();
-
-        // 順序: ①アンロック記録を先に作成（自然キーで冪等なのでリトライ安全）→
-        //       ②残高を減算。理由: 減算を先にして記録作成に失敗すると、リトライ時
-        //       hasValidUnlock=false のまま再度減算され「二重課金」になる。逆順なら
-        //       最悪でも「無償視聴（課金漏れ）」で、二重課金より遥かに安全。
-        await viewUnlockRepo.upsert({
+        const unlock = {
           id: unlockId(user.id, propertyId, splatItemId),
           userId: user.id,
           propertyId,
@@ -313,9 +287,12 @@ export async function GET(req: Request) {
           tokensSpent: isFreeViewer ? 0 : tokenCost,
           unlockedAt: now,
           expiresAt: oneYearFrom(now),
-        });
+        };
 
         if (!isFreeViewer) {
+          // 残高の確認と減算は最新行に対する条件付き更新（userRepo.patch = CAS）で1回にまとめる。
+          // 以前は「読む→確認→アンロック作成→絶対値で上書き」だったので、別々のシーンへ並行に
+          // N 本投げると全部が同じ残高で確認を通り、1回分の支払いで N 件解放できた（監査 MONEY-6）。
           // 消費順は「先に失効するものから」= 利用者にとって最も損の少ない順。
           //   ①tokenBalance  サブスク付与分。毎月満タンに補充される＝使わないと
           //                   翌月に上書きされて消えるので最優先。
@@ -323,19 +300,55 @@ export async function GET(req: Request) {
           //   ③bonusTokens   貢献特別枠。失効しないので最後。
           // 購入分を①より先に減らすと、補充で消えるはずの無料分を残したまま
           // 有料分から削ることになり、実質的に利用者へ不利益が出る。
-          let remaining = tokenCost;
-          const fromBalance = Math.min(fresh.tokenBalance, remaining);
-          remaining -= fromBalance;
-          const fromPurchased = Math.min(fresh.purchasedTokens ?? 0, remaining);
-          remaining -= fromPurchased;
-          const fromBonus = Math.min(fresh.bonusTokens ?? 0, remaining);
-          remaining -= fromBonus;
-          await userRepo.upsert({
-            ...fresh,
-            tokenBalance: fresh.tokenBalance - fromBalance,
-            purchasedTokens: (fresh.purchasedTokens ?? 0) - fromPurchased,
-            bonusTokens: (fresh.bonusTokens ?? 0) - fromBonus,
+          type Balances = { tokenBalance: number; purchasedTokens: number; bonusTokens: number };
+          const seen: { short: Balances | null; took: Balances } = {
+            short: null,
+            took: { tokenBalance: 0, purchasedTokens: 0, bonusTokens: 0 },
+          };
+          const spent = await userRepo.patch(user.id, (cur) => {
+            if (totalTokens(cur) < tokenCost) {
+              seen.short = { tokenBalance: cur.tokenBalance, purchasedTokens: cur.purchasedTokens ?? 0, bonusTokens: cur.bonusTokens ?? 0 };
+              return cur;
+            }
+            seen.short = null;
+            let remaining = tokenCost;
+            const fromBalance = Math.min(cur.tokenBalance, remaining);
+            remaining -= fromBalance;
+            const fromPurchased = Math.min(cur.purchasedTokens ?? 0, remaining);
+            remaining -= fromPurchased;
+            const fromBonus = Math.min(cur.bonusTokens ?? 0, remaining);
+            remaining -= fromBonus;
+            seen.took = { tokenBalance: fromBalance, purchasedTokens: fromPurchased, bonusTokens: fromBonus };
+            return {
+              ...cur,
+              tokenBalance: cur.tokenBalance - fromBalance,
+              purchasedTokens: (cur.purchasedTokens ?? 0) - fromPurchased,
+              bonusTokens: (cur.bonusTokens ?? 0) - fromBonus,
+            };
           });
+          if (!spent || seen.short) {
+            return NextResponse.json(
+              { error: "insufficient_tokens", ...(seen.short ?? { tokenBalance: 0, purchasedTokens: 0, bonusTokens: 0 }), tokenCost },
+              { status: 402 },
+            );
+          }
+          // 減算が通ってからアンロックを作る。作成に失敗したら減算を戻す（二重課金にしない）。
+          try {
+            await viewUnlockRepo.upsert(unlock);
+          } catch (err) {
+            const t = seen.took;
+            await userRepo
+              .patch(user.id, (cur) => ({
+                ...cur,
+                tokenBalance: cur.tokenBalance + t.tokenBalance,
+                purchasedTokens: (cur.purchasedTokens ?? 0) + t.purchasedTokens,
+                bonusTokens: (cur.bonusTokens ?? 0) + t.bonusTokens,
+              }))
+              .catch(() => null);
+            throw err;
+          }
+        } else {
+          await viewUnlockRepo.upsert(unlock);
         }
       }
     }
