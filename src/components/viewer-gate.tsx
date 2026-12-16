@@ -102,7 +102,7 @@ interface Props {
   displaySimulation?: boolean;
   /** 表示専用。実際の無料視聴権限は API が検証する。 */
   freeViewer?: boolean;
-  /** 現在未使用。呼び出し側が渡しているため型は残す（外すと呼び出し側が壊れる）。 */
+  /** ログイン中か。無料期間でも 3DGS の配信はログイン必須（viewer-stream M1）なので、未ログインは登録の案内へ。 */
   signedIn?: boolean;
   /** 先方スタジオ共有用の限定プレビュートークン。あればログイン/課金なしで視聴可
    *  （/api/viewer-asset にトークンを渡し、サーバ側で検証して署名URLを発行）。 */
@@ -124,6 +124,7 @@ export default function ViewerGate({
   tokenCost = 1,
   hasSubscription = false,
   freeAccess = false,
+  signedIn = false,
   displaySimulation = false,
   freeViewer = false,
   previewToken,
@@ -150,7 +151,9 @@ export default function ViewerGate({
   const devBypass = !displaySimulation && process.env.NODE_ENV !== "production";
   // 共有プレビュートークンがあれば課金ゲートを外す（サーバ側で検証）。
   const effectiveSubscription =
-    hasSubscription || devBypass || freeAccess || !!previewToken || !!embedToken;
+    hasSubscription || devBypass || (freeAccess && signedIn) || !!previewToken || !!embedToken;
+  // 2026-12-17: 未ログインで無料期間のボタンを押すと、ビューアーが HTTP 401 で何も出なかった（全物件）。
+  // 配信側（/api/viewer-stream）は 12/9 から無料期間もログイン必須なので、ここで登録・ログインの案内を出す。
 
   const proxied = proxySplatUrl(splatUrl);
   // 英語ページから開くビューアーは英語表示で始め、注釈も英訳に差し替える（2026-10-16）。

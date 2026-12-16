@@ -148,7 +148,11 @@ export async function GET(
 
   // 2026-12-09 M1: 無料期間でも未ログインには配らない（viewer-asset は無料期間もログイン必須。
   // ここだけ素通しだったため、物件ページの HTML に出ているキーで元 ZIP を誰でも一括取得できた）。
-  if (!user && !grant) {
+  // 例外: 未ログインの HEAD（中身なし・ETag と長さだけ）は無料期間なら通す。物件ページのカードが
+  // 開始位置の 360° 画像を探すのに使う（pano-preview.tsx）。公開中・一般公開のシーンかどうかは
+  // 下の照合で GET と同じく確かめる（2026-12-17 未ログインで全物件 401・360°プレビューが出なかった）。
+  const anonHead = !user && !grant && req.method === "HEAD" && freeAccess;
+  if (!user && !grant && !anonHead) {
     return NextResponse.json({ error: "認証が必要です" }, { status: 401 });
   }
   const hasAccess = !!grant || freeAccess

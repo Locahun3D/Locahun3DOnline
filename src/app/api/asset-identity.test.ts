@@ -122,7 +122,8 @@ it.each(["GET","HEAD"] as const)("%s preserves login, plan, restricted and NDA c
     [{role:"individual",plan:"individual"},"restricted",false,403],
     [{role:"individual",plan:"individual"},"nda_only",false,403],
     // 無料期間でも未ログインは 401（M1）。restricted / NDA はログインしても無料会員では 403
-    [null,"public",true,401], [null,"restricted",true,401], [null,"nda_only",true,401],
+    // 2026-12-17: 未ログインの HEAD は無料期間なら照合まで進む（カードの 360° 探し）。下書き物件は 404。
+    [null,"public",true,method==="HEAD"?404:401], [null,"restricted",true,method==="HEAD"?404:401], [null,"nda_only",true,method==="HEAD"?404:401],
     [{role:"individual",plan:"free"},"restricted",true,403], [{role:"individual",plan:"free"},"nda_only",true,403],
   ] as const) {
     mocks.user.mockResolvedValue(user); mocks.free.mockReturnValue(free);
@@ -132,6 +133,18 @@ it.each(["GET","HEAD"] as const)("%s preserves login, plan, restricted and NDA c
     if (method === "HEAD") expect(await res.text()).toBe("");
   }
   expect(mocks.get).not.toHaveBeenCalled(); expect(mocks.head).not.toHaveBeenCalled();
+});
+it("anonymous HEAD during the free period reaches published public scenes only (no body)",async()=>{
+  for (const [accessLevel,status] of [["public",200],["restricted",403],["nda_only",403]] as const) {
+    mocks.user.mockResolvedValue(null); mocks.free.mockReturnValue(true);
+    mocks.properties.mockResolvedValue([{status:"published",splatItems:[{splatUrl:"/api/r2/uploads/scan.rad",accessLevel}]}]);
+    const res=await viewer.HEAD(request("viewer-stream","uploads/scan.rad","HEAD"),context("uploads/scan.rad"));
+    expect(res.status).toBe(status); expect(await res.text()).toBe("");
+  }
+  mocks.user.mockResolvedValue(null); mocks.free.mockReturnValue(false);
+  const off=await viewer.HEAD(request("viewer-stream","uploads/scan.rad","HEAD"),context("uploads/scan.rad"));
+  expect(off.status).toBe(401);
+  expect(mocks.get).not.toHaveBeenCalled();
 });
 it("HEAD bypasses stale GET Cache API entries and never writes a bodyless cache entry",async()=>{
   expect(r2.HEAD).toBeTypeOf("function");
