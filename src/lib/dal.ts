@@ -84,10 +84,12 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
         } catch {
           // Clerk API 障害でログイン自体をブロックしない。
         }
-        return userRepo.upsert({
-          ...existing,
-          deviceLimitCheckedAt: new Date().toISOString(),
-        });
+        // Clerk への問い合わせ中に webhook・管理者がプランや状態を変えていても、
+        // 古い existing で上書きしない（この項目だけを最新行に当てる。監査 A3/B3）。
+        const checkedAt = new Date().toISOString();
+        const fresh = await userRepo.patch(existing.id, (cur) => ({ ...cur, deviceLimitCheckedAt: checkedAt }));
+        if (fresh && fresh.status === "suspended") return null;
+        return fresh ?? existing;
       }
     }
 

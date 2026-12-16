@@ -30,7 +30,7 @@ export async function toggleBookmarkAction(
     set.add(propertyId);
     bookmarked = true;
   }
-  await userRepo.upsert({ ...u, bookmarks: [...set] });
+  await userRepo.patch(u.id, (cur) => ({ ...cur, bookmarks: [...set] }));
 
   revalidatePath("/dashboard/bookmarks");
   revalidatePath("/account");
@@ -62,7 +62,7 @@ export async function createBookmarkFolderAction(
 
   const folder = { id: nanoid(10), name: trimmed };
   const folders = [...(u.bookmarkFolders ?? []), folder];
-  await userRepo.upsert({ ...u, bookmarkFolders: folders });
+  await userRepo.patch(u.id, (cur) => ({ ...cur, bookmarkFolders: folders }));
 
   revalidatePath(BOOKMARKS_PATH);
   return { ok: true, folder };
@@ -86,7 +86,7 @@ export async function renameBookmarkFolderAction(
   const folders = (u.bookmarkFolders ?? []).map((f) =>
     f.id === folderId ? { ...f, name: trimmed } : f,
   );
-  await userRepo.upsert({ ...u, bookmarkFolders: folders });
+  await userRepo.patch(u.id, (cur) => ({ ...cur, bookmarkFolders: folders }));
 
   revalidatePath(BOOKMARKS_PATH);
   return { ok: true };
@@ -111,11 +111,11 @@ export async function deleteBookmarkFolderAction(
   for (const propertyId of Object.keys(assignments)) {
     if (assignments[propertyId] === folderId) delete assignments[propertyId];
   }
-  await userRepo.upsert({
-    ...u,
+  await userRepo.patch(u.id, (cur) => ({
+    ...cur,
     bookmarkFolders: folders,
     bookmarkFolderAssignments: assignments,
-  });
+  }));
 
   revalidatePath(BOOKMARKS_PATH);
   return { ok: true };
@@ -141,7 +141,7 @@ export async function assignBookmarkFolderAction(
   } else {
     delete assignments[propertyId];
   }
-  await userRepo.upsert({ ...u, bookmarkFolderAssignments: assignments });
+  await userRepo.patch(u.id, (cur) => ({ ...cur, bookmarkFolderAssignments: assignments }));
 
   revalidatePath(BOOKMARKS_PATH);
   return { ok: true };
@@ -176,7 +176,7 @@ export async function setBookmarkTagsAction(
   } else {
     delete bookmarkTags[propertyId];
   }
-  await userRepo.upsert({ ...u, bookmarkTags });
+  await userRepo.patch(u.id, (cur) => ({ ...cur, bookmarkTags }));
 
   revalidatePath(BOOKMARKS_PATH);
   return { ok: true, tags: cleaned };
@@ -238,12 +238,12 @@ export async function saveBookmarkToFolderAction(
   if (targetFolder) assignments[propertyId] = targetFolder;
   else delete assignments[propertyId];
 
-  await userRepo.upsert({
-    ...u,
+  await userRepo.patch(u.id, (cur) => ({
+    ...cur,
     bookmarks: [...bookmarks],
     bookmarkFolders: folders,
     bookmarkFolderAssignments: assignments,
-  });
+  }));
 
   revalidatePath(BOOKMARKS_PATH);
   revalidatePath("/account");

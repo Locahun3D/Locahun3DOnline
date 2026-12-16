@@ -70,6 +70,7 @@ export interface UserRepo {
    * と一致する行だけ更新、競合時は再読込して再試行）で真に安全に加算する。
    */
   grantTokens(userId: string, patch: (u: User) => User): Promise<User | null>;
+  patch(userId: string, fn: (u: User) => User): Promise<User | null>;
 }
 
 async function readStore(): Promise<StoreShape> {
@@ -298,6 +299,15 @@ class UserRepoImpl implements UserRepo {
       // 競合で負けた → 次ループで最新行を読み直して再試行。
     }
     return null;
+  }
+
+  /**
+   * 最新の行に差分を当てて条件付き更新する（grantTokens と同じ CAS）。
+   * 読んでから書くまでに webhook や管理者がプラン・状態を変えても、古い値で上書きしない
+   * （2026-12-16 監査 A3/B3/MONEY-4）。利用者の操作で変わる項目はこちらで書く。
+   */
+  async patch(userId: string, fn: (u: User) => User): Promise<User | null> {
+    return this.grantTokens(userId, fn);
   }
 
   async remove(id: string): Promise<void> {

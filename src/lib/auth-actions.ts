@@ -81,8 +81,8 @@ export async function onboardingAction(
   }
 
   const status = requiresApproval(d.role) ? "pending" : "active";
-  await userRepo.upsert({
-    ...u,
+  await userRepo.patch(u.id, (cur) => ({
+    ...cur,
     role: d.role,
     company: d.company ?? "",
     phone: d.phone ?? "",
@@ -92,7 +92,7 @@ export async function onboardingAction(
     marketingConsent,
     marketingConsentAt: marketingConsent ? new Date().toISOString() : null,
     unsubscribeToken: marketingConsent && !u.unsubscribeToken ? crypto.randomUUID() : u.unsubscribeToken,
-  });
+  }));
 
   redirect(status === "pending" ? "/account?welcome=pending" : "/account?welcome=1");
 }
@@ -127,7 +127,7 @@ export async function updateDisplayNameAction(
 
   const u = await userRepo.get(current.id);
   if (!u) return { ok: false, error: "アカウントが見つかりませんでした。" };
-  await userRepo.upsert({ ...u, displayName: cleaned });
+  await userRepo.patch(u.id, (cur) => ({ ...cur, displayName: cleaned }));
   revalidatePath("/account");
   return { ok: true, displayName: cleaned };
 }
@@ -168,7 +168,7 @@ export async function acceptNdaAction(): Promise<void> {
   if (isFreeEmailDomain(u.email)) {
     redirect("/account?nda=blocked");
   }
-  await userRepo.upsert({ ...u, ndaAcceptedAt: new Date().toISOString() });
+  await userRepo.patch(u.id, (cur) => ({ ...cur, ndaAcceptedAt: new Date().toISOString() }));
   redirect("/account?nda=1");
 }
 
@@ -220,14 +220,14 @@ export async function requestProductionUpgradeAction(
 
   const u = await userRepo.get(current.id);
   if (!u) redirect("/sign-in");
-  await userRepo.upsert({
-    ...u,
+  await userRepo.patch(u.id, (cur) => ({
+    ...cur,
     role: "production",
     status: "pending",
     company,
     phone: phone || u.phone,
     ndaAcceptedAt: new Date().toISOString(),
-  });
+  }));
 
   // 全adminへアプリ内通知（ヘッダーのベルで新着申請に気づけるように）。
   // 通知作成に失敗しても申請自体は成立させる。
@@ -276,7 +276,7 @@ export async function convertToStudioAction(): Promise<void> {
 
   const u = await userRepo.get(current.id);
   if (!u) redirect("/sign-in");
-  await userRepo.upsert({ ...u, role: "studio", status: "active" });
+  await userRepo.patch(u.id, (cur) => ({ ...cur, role: "studio", status: "active" }));
 
   revalidatePath("/contact/listing");
   revalidatePath("/account");
