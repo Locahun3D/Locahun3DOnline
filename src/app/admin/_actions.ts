@@ -346,7 +346,8 @@ export async function saveDraftAction(
     user.role,
   );
   // 公開中の物件は、スタジオの保存で公開条件（タイトル・紹介文・カバー等）を割らせない（監査 S4）。
-  if (user.role !== "admin" && existing?.status === "published") {
+  // 以前から条件を満たしていない公開物件（要件追加前の公開など）は、関係ない編集まで止めない（12/17 レビュー M4）。
+  if (user.role !== "admin" && existing?.status === "published" && publishablePropertySchema.safeParse(existing).success) {
     const check = publishablePropertySchema.safeParse(mergeManaged(guarded, existing));
     if (!check.success) {
       return { ok: false as const, error: "公開中の物件は必須項目を空にできません。" + check.error.issues.slice(0, 3).map((i) => i.path.join(".")).join("、") };

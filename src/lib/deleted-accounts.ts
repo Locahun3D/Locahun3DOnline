@@ -86,7 +86,8 @@ export const deletedAccountRepo = {
     if (canAccessLocalFs()) return (await fileReadAll()).some((x) => x.id === id);
     const db = await getD1();
     if (!db) return false;
-    const row = await db.prepare(`SELECT 1 AS x FROM ${TABLE} WHERE id = ?`).bind(id).first();
+    // 読めないときはログインを止めない（12/17 レビュー L2: D1 の一時障害で初回サインインが 500 になる）。
+    const row = await db.prepare(`SELECT 1 AS x FROM ${TABLE} WHERE id = ?`).bind(id).first().catch(() => null);
     return !!row;
   },
 
