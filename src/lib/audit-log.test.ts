@@ -7,7 +7,8 @@ const sqlite = new DatabaseSync(":memory:");
 const db = { prepare: (sql: string) => { const st = sqlite.prepare(sql) as { run: (...a: never[]) => unknown; all: (...a: never[]) => unknown[]; get: (...a: never[]) => unknown }; let args: unknown[] = [];
   const o = { bind: (...a: unknown[]) => { args = a; return o; }, run: async () => st.run(...(args as never[])), all: async () => ({ results: st.all(...(args as never[])) }), first: async () => st.get(...(args as never[])) }; return o; } };
 vi.mock("./d1", () => ({ getD1: async () => db }));
-vi.mock("./dal", () => ({ getCurrentUser: async () => ({ id: "u1", email: "a@kwi.jp", role: "admin" }) }));
+vi.mock("@clerk/nextjs/server", () => ({ auth: async () => ({ userId: "u1" }) }));
+vi.mock("./users", () => ({ userRepo: { get: async () => ({ id: "u1", email: "a@kwi.jp", role: "admin" }) } }));
 
 const { recordAudit, listAudit, changedFields } = await import("./audit-log");
 
