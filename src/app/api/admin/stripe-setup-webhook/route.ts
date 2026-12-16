@@ -11,6 +11,8 @@ const EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
   "customer.subscription.updated",
   "customer.subscription.deleted",
   "invoice.paid",
+  "charge.refunded",
+  "charge.dispute.created",
 ];
 
 const ENDPOINT_URL = appUrl("/api/stripe/webhook");
@@ -38,6 +40,14 @@ export async function POST(req: Request) {
     const match = existing.data.find((e) => e.url === ENDPOINT_URL) ?? null;
 
     if (match && !rotate) {
+      // 購読イベントが足りなければ足す（署名シークレットは変わらない）。2026-12-17 返金・チャージバック追加。
+      const missing = EVENTS.filter((e) => !match.enabled_events.includes(e) && !match.enabled_events.includes("*"));
+      if (missing.length) {
+        const updated = await stripe.webhookEndpoints.update(match.id, {
+          enabled_events: [...new Set([...match.enabled_events, ...EVENTS])] as Stripe.WebhookEndpointUpdateParams.EnabledEvent[],
+        });
+        return NextResponse.json({ ok: true, exists: true, updated: true, id: updated.id, url: updated.url, events: updated.enabled_events });
+      }
       return NextResponse.json({
         ok: true,
         exists: true,

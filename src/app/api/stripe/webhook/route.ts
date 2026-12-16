@@ -5,7 +5,7 @@ import { userRepo } from "@/lib/users";
 import { purchaseRepo } from "@/lib/purchases";
 import { track } from "@/lib/analytics";
 import { notifyPurchase } from "@/lib/email";
-import { recordPayoutAccruals } from "@/lib/payouts";
+import { recordPayoutAccruals, voidPayoutAccrualsForPurchase } from "@/lib/payouts";
 import { PLAN_TOKEN_BUDGET, TOKEN_PACK } from "@/lib/schemas";
 import { grantTokenPack } from "@/lib/token-pack-grant";
 import { oneYearFrom, oneMonthFrom, type AccountPlan } from "@/lib/account-schema";
@@ -208,6 +208,35 @@ export async function POST(req: Request) {
         if (customerId) {
           const u = await findByCustomer(customerId);
           if (u) await applyPlan(u.id, "free", customerId);
+        }
+        break;
+      }
+      // Stripe 側（ダッシュボード）での全額返金・チャージバック → データ購入を refunded にし、
+      // ダウンロードを止めて未精算の分配を取り消す（監査 MONEY-5）。部分返金はどの商品か
+      // 決められないため記録だけ残す（管理画面の返金は商品ごとに金額指定で行う）。
+      case "charge.refunded":
+      case "charge.dispute.created": {
+        const obj = event.data.object as Stripe.Charge | Stripe.Dispute;
+        const pi = typeof obj.payment_intent === "string" ? obj.payment_intent : obj.payment_intent?.id;
+        if (!pi) break;
+        if (event.type === "charge.refunded") {
+          const ch = obj as Stripe.Charge;
+          if (!ch.refunded) {
+            console.log("[webhook] partial refund", pi, ch.amount_refunded, "/", ch.amount);
+            break;
+          }
+        }
+        const sessions = await getStripe().checkout.sessions.list({ payment_intent: pi, limit: 5 });
+        const ids = new Set(sessions.data.map((s) => s.id));
+        if (!ids.size) break;
+        const targets = (await purchaseRepo.list()).filter(
+          (p) => ids.has(p.stripeSessionId) && p.status === "completed",
+        );
+        const reason = event.type === "charge.refunded" ? "Stripe で返金" : "チャージバック（異議申し立て）";
+        for (const p of targets) {
+          await purchaseRepo.upsert({ ...p, status: "refunded", refundedAt: new Date().toISOString(), refundReason: reason });
+          await voidPayoutAccrualsForPurchase(p.id);
+          await track(p.propertyId, "refund", "", jstDayKey(), "desktop", p.priceYen);
         }
         break;
       }
