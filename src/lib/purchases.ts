@@ -74,14 +74,16 @@ interface SplatItemLike {
  * 優先し、旧購入レコード（splatItemId が空）は記録当時の splatItemIndex に
  * フォールバックする。並び替え/追加削除で index がズレても、新しい購入は
  * 正しいアイテムを指し続ける（ダウンロード誤配布・領収書の内容相違を防ぐ）。
+ * id のアイテムが無くなった購入は null（呼び出し側は「データが見つかりません」）。
  */
 export function resolvePurchasedItem<T extends SplatItemLike>(
   splatItems: T[],
   purchase: Pick<Purchase, "splatItemId" | "splatItemIndex">,
 ): T | null {
   if (purchase.splatItemId) {
-    const byId = splatItems.find((it) => it.id === purchase.splatItemId);
-    if (byId) return byId;
+    // id 付きの購入で、その id のアイテムが消えていたら index へ落とさない。落とすと
+    // 削除・並び替え後に別のアイテム（販売不可・限定のものを含む）を渡してしまう（監査 MONEY-11）。
+    return splatItems.find((it) => it.id === purchase.splatItemId) ?? null;
   }
   return splatItems[purchase.splatItemIndex] ?? null;
 }
