@@ -61,16 +61,21 @@
     evicting = true;
     try { for (const p of paths.slice(0, paths.length - MAX_SCENES)) await dropPath(p); } finally { evicting = false; }
   }
+  // 結果: true=保存分を使ってよい / false=使わない（権限切れ・公開停止・差し替え）。
+  // 2026-12-17 監査 V5: 401/403/404/410 でも保存分を捨てる（ログアウト後・共有PCで有料シーンが見え続けた）。
   function verifyOnce(url, cachedEtag) {
     const path = url.pathname;
-    if (checked.has(path)) return;
+    if (checked.has(path)) return checked.get(path);
     const p = origFetch(url.href, { method: "HEAD", cache: "no-store", credentials: "same-origin" })
-      .then((r) => {
+      .then(async (r) => {
+        if (r.status === 401 || r.status === 403 || r.status === 404 || r.status === 410) { await dropPath(path); return false; }
         const live = r.ok ? r.headers.get("ETag") : null;
-        if (live && cachedEtag && live !== cachedEtag) return dropPath(path);
+        if (live && cachedEtag && live !== cachedEtag) { await dropPath(path); return false; }
+        return true;
       })
-      .catch(() => {});
+      .catch(() => true);
     checked.set(path, p);
+    return p;
   }
   function cacheKey(url, range) {
     return "https://l3d-rad-cache.invalid" + url.pathname + "?ref=" + (url.searchParams.get("ref") || "") + "&r=" + encodeURIComponent(range);
@@ -113,9 +118,7 @@
     try {
       const c = await openCache();
       const hit = await c.match(key);
-      if (hit) {
-        const etag = hit.headers.get("ETag");
-        verifyOnce(url, etag);
+      if (hit && (await verifyOnce(url, hit.headers.get("ETag")))) {
         touch(url.pathname);
         const body = await hit.arrayBuffer();
         stats.hit++; stats.bytesHit += body.byteLength;
@@ -132,7 +135,7 @@
       try {
         const copy = res.clone();
         const etag = res.headers.get("ETag");
-        if (etag) checked.set(url.pathname, Promise.resolve());
+        if (etag) checked.set(url.pathname, Promise.resolve(true));
         copy.arrayBuffer().then(async (buf) => {
           const headers = new Headers(copy.headers);
           headers.set("Content-Length", String(buf.byteLength));
