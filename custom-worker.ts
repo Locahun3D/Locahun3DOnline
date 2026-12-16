@@ -33,6 +33,8 @@ const str = (v: unknown): string | undefined => (typeof v === "string" && v ? v 
 export default {
   fetch: handler.fetch,
   async scheduled(_event: unknown, env: Env, ctx: Ctx) {
+    // 検証用環境では定期処理を一切動かさない（R2 は本番と共用のため。wrangler.jsonc env.staging）。
+    if (str(env.STAGING) === "1") return;
     const db = env.DB as (EnglishFillDb & DeemedApprovalDb & SceneSizeDb) | undefined;
     if (!db) return;
 

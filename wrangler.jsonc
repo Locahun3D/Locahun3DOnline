@@ -69,4 +69,36 @@
     { "pattern": "www.locahun3d.com", "custom_domain": true },
     { "pattern": "web.locahun3d.com", "custom_domain": true }
   ]
+
+  // 検証用（本番そっくり）環境 2026-12-17。staging.locahun3d.com。
+  // DB は本番のコピー（locahun3d-db-staging）。R2・KV は本番と共用なので、staging で
+  // アップロード・削除の操作はしない。定期処理は動かさない（crons 空＋STAGING で即return）。
+  // メールは送らない（RESEND 鍵なし・MAIL_DRY_RUN）。決済は STRIPE 鍵なしで 503。
+  ,"env": {
+    "staging": {
+      "name": "locahun3d-staging",
+      "triggers": { "crons": [] },
+      "workers_dev": false,
+      "preview_urls": false,
+      "ratelimits": [
+        { "name": "RL_FORMS", "namespace_id": "2310231", "simple": { "limit": 3, "period": 60 } },
+        { "name": "RL_UPLOADS", "namespace_id": "2310232", "simple": { "limit": 20, "period": 60 } }
+      ],
+      "kv_namespaces": [{ "binding": "WORKS_KV", "id": "d864f7aaf51c481a8feff5078d2f33f4" }],
+      "r2_buckets": [{ "binding": "R2_ASSETS", "bucket_name": "locahun3d-assets" }],
+      "ai": { "binding": "AI" },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "locahun3d-db-staging", "database_id": "56929304-06ee-487e-8f25-220024da10c4" }
+      ],
+      "vars": {
+        "STAGING": "1",
+        "MAIL_DRY_RUN": "1",
+        "NEXT_PUBLIC_APP_URL": "https://locahun3d.com",
+        "R2_BUCKET": "locahun3d-assets",
+        "R2_PUBLIC_URL": "https://pub-6fe11fc6301a424ba739695a7c4d2dd9.r2.dev",
+        "UPLOAD_MODE": "r2"
+      },
+      "routes": [{ "pattern": "staging.locahun3d.com", "custom_domain": true }]
+    }
+  }
 }
