@@ -153,6 +153,14 @@ export async function deleteAccountAction(formData: FormData): Promise<void> {
     deletedByEmail: admin.email ?? "",
   });
   await userRepo.remove(id);
+  // Clerk 側も止めないと、残ったセッションや再ログインで記録が作り直される（監査 A4）。
+  // 削除ではなく停止（ban）にする: セッションは全て失効し、誤操作なら Clerk で戻せる。
+  try {
+    const client = await clerkClient();
+    await client.users.banUser(id);
+  } catch (e) {
+    console.log("[deleteAccount] clerk ban failed", String(e).slice(0, 200));
+  }
   revalidatePath("/admin/accounts");
 }
 

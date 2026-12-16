@@ -18,6 +18,7 @@ import { SIGNUP_BONUS_TOKENS } from "./schemas";
 import { deviceLimitForPlan, enforceDeviceLimit } from "./device-limit";
 import { localizedHref } from "./i18n/dictionaries";
 import { adoptDevKeyRecords } from "./dev-key-recovery";
+import { deletedAccountRepo } from "./deleted-accounts";
 import { getLocale } from "./i18n/server";
 
 /**
@@ -92,6 +93,9 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
 
     return existing;
   }
+
+  // 管理者が削除したアカウントは作り直さない（監査 A4）。
+  if (await deletedAccountRepo.has(userId)) return null;
 
   // First authenticated visit — create the app record from the Clerk profile.
   const cu = await currentUser();

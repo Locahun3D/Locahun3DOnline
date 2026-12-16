@@ -80,6 +80,16 @@ export const deletedAccountRepo = {
     return out.sort((a, b) => (b.deletedAt ?? "").localeCompare(a.deletedAt ?? ""));
   },
 
+  /** 管理者が削除したアカウントか（再ログインで記録を作り直さないための判定。監査 A4）。 */
+  async has(id: string): Promise<boolean> {
+    if (!id) return false;
+    if (canAccessLocalFs()) return (await fileReadAll()).some((x) => x.id === id);
+    const db = await getD1();
+    if (!db) return false;
+    const row = await db.prepare(`SELECT 1 AS x FROM ${TABLE} WHERE id = ?`).bind(id).first();
+    return !!row;
+  },
+
   /** 削除直前のユーザーをアーカイブする。理由が空なら zod が弾く。 */
   async archive(input: {
     user: User;
