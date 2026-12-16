@@ -63,6 +63,12 @@ const GONE = /^\/api\/(contact|works)(?:\/|$)/;
 const WORKS_PATH = /^\/(?:en\/)?works(?:\/|$)/;
 
 /**
+ * works の目次。/works・/works/（EN も）にはページが無く 404 だったので、目次の正典URL
+ * /works/index.html へ送る。記事URL（/works/<slug>.html）には一致しない。
+ */
+const WORKS_ROOT = /^\/(en\/)?works\/?$/;
+
+/**
  * web.locahun3d.com でも素通しが要るパス（Next のランタイム資産・Clerk・クローラ向け）。
  * /api/csp-report: CSP の report-uri は相対（next.config.ts）なので works ホストのページの
  * 違反報告はそのホストへ POST される。301 にすると報告が捨てられるため素通しする
@@ -81,6 +87,12 @@ function hostOf(req: NextRequest): string {
 function hostRouting(req: NextRequest): NextResponse | null {
   const host = hostOf(req);
   const { pathname } = req.nextUrl;
+
+  // 両ホスト共通（どちらも works を配る）。同じホストの目次へ。
+  const worksRoot = pathname.match(WORKS_ROOT);
+  if (worksRoot && (host === WORKS_HOST || host === ONLINE_HOST || host === `www.${ONLINE_HOST}`)) {
+    return NextResponse.redirect(new URL(`/${worksRoot[1] ?? ""}works/index.html`, req.url), 301);
+  }
 
   if (host === WORKS_HOST) {
     if (WORKS_PATH.test(pathname) || pathname.startsWith("/assets/") || PASSTHROUGH.test(pathname)) {

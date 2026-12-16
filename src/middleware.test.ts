@@ -241,3 +241,37 @@ describe("works host routing (web.locahun3d.com)", () => {
     expect(res.headers.get("location")).toBe("https://locahun3d.com/");
   });
 });
+
+describe("works index redirect", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockClerkHandler.mockResolvedValue(NextResponse.next());
+  });
+
+  function req(host: string, pathname: string) {
+    return new NextRequest(`https://${host}${pathname}`, { headers: new Headers({ host }) });
+  }
+
+  it.each([
+    ["/works", "/works/index.html"],
+    ["/works/", "/works/index.html"],
+    ["/en/works", "/en/works/index.html"],
+    ["/en/works/", "/en/works/index.html"],
+  ])("web host %s -> %s", async (from, to) => {
+    const res = await run(req("web.locahun3d.com", from));
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe(`https://web.locahun3d.com${to}`);
+  });
+
+  it("does the same on locahun3d.com", async () => {
+    const res = await run(req("locahun3d.com", "/en/works"));
+    expect(res.headers.get("location")).toBe("https://locahun3d.com/en/works/index.html");
+  });
+
+  it("leaves article URLs alone", async () => {
+    for (const p of ["/works/index.html", "/works/3dgs-blender-workflow.html", "/en/works/3dgs-blender-workflow.html"]) {
+      const res = await run(req("web.locahun3d.com", p));
+      expect(res.status, p).toBe(200);
+    }
+  });
+});
