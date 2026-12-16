@@ -217,6 +217,12 @@ export async function GET(
   if (grant?.requirePublished && matchedProperty?.status !== "published") {
     return NextResponse.json({ error: "閲覧権限がありません" }, { status: 403 });
   }
+  // 2026-12-16: トークン無しで来た人は、公開中でない物件（下書き・アーカイブ）を管理者と持ち主しか読めない。
+  // （プレビュー・共有・埋め込みはトークン側で物件と公開状態を確かめている）
+  if (!grant && matchedProperty && matchedProperty.status !== "published" && user?.role !== "admin" &&
+      !(user && (matchedProperty.ownerId === user.id || (user.linkedPropertyIds ?? []).includes(matchedProperty.id)))) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
   if (matchedItem) {
     if (matchedItem.accessLevel === "restricted" && !canViewBackyard(user)) {
       return NextResponse.json({ error: "制限付きデータです" }, { status: 403 });

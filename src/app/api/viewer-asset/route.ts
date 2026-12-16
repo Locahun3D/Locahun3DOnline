@@ -211,6 +211,12 @@ export async function GET(req: Request) {
     // 決まる（残高不足なら 402）。プラン階層で差が出るのは月額料金とトークン
     // 付与量、および Team の NDA/制限あり閲覧バイパスのみ。
 
+    // 2026-12-16: 公開中でない物件（下書き・アーカイブ）は、管理者と持ち主だけ。
+    // 以前はログインさえしていれば、アーカイブ済み（掲載をやめた）物件の元データも署名URLで取れた。
+    if (matchedProperty.status !== "published" && user.role !== "admin" &&
+        !ownsProperty(user, { id: matchedProperty.id, ownerId: matchedProperty.ownerId })) {
+      return NextResponse.json({ error: "公開されていないデータです" }, { status: 404 });
+    }
     if (matchedItem.accessLevel === "restricted" && !canViewBackyard(user)) {
       return NextResponse.json({ error: "制限付きデータです" }, { status: 403 });
     }

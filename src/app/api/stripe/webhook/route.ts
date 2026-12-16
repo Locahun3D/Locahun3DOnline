@@ -169,6 +169,11 @@ export async function POST(req: Request) {
         if (customerId && plan && sub.status === "active") {
           const u = await findByCustomer(customerId);
           if (u) await applyPlan(u.id, plan, customerId);
+        } else if (customerId && ["unpaid", "paused", "incomplete_expired"].includes(sub.status)) {
+          // 2026-12-16 監査: 未払いのまま有料プランが続かないよう、支払いが止まった時点で Free に戻す。
+          // past_due（再請求中）は猶予として残す。払われれば active で上の分岐が戻す。
+          const u = await findByCustomer(customerId);
+          if (u) await applyPlan(u.id, "free", customerId);
         }
         break;
       }

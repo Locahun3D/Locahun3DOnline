@@ -42,7 +42,7 @@ it.each([
 });
 
 it("returns current included files and the resolved license without storage URLs", async () => {
-  getProperty.mockResolvedValue(propertySchema.parse({ id: "test", category: "warehouse", cover: { src: "", alt: "" }, splatItems: [{ id: "floor", forSale: true, downloadFileUrl: "/private/scan.rad", downloadFileFormat: "RAD", downloadFileSizeMb: 125, license: "extended", salePrice: 1500 }] }));
+  getProperty.mockResolvedValue(propertySchema.parse({ id: "test", category: "warehouse", status: "published", cover: { src: "", alt: "" }, splatItems: [{ id: "floor", forSale: true, downloadFileUrl: "/private/scan.rad", downloadFileFormat: "RAD", downloadFileSizeMb: 125, license: "extended", salePrice: 1500 }] }));
   const response = await POST(new Request("http://localhost/api/cart/prices", { method: "POST", body: JSON.stringify({ items: [{ propertyId: "test", splatItemIndex: 0 }] }) }));
   const data = await response.json();
   expect(data.items[0]).toMatchObject({ available: true, license: "extended", purchaseContents: [{ format: "RAD", sizeMb: 125, date: "", kind: "file" }] });

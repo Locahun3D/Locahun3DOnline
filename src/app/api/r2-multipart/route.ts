@@ -61,7 +61,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ partNumber: part.partNumber, etag: part.etag });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? `${e.message}\n${e.stack}` : String(e);
+    const msg = e instanceof Error ? e.message : String(e);
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

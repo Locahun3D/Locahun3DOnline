@@ -25,6 +25,11 @@ function fmtDate(iso: string, en: boolean) {
   return en ? fmtDateLongJST(iso, "en-US") : fmtDateJa(iso);
 }
 
+/** HTML に差し込む値のエスケープ（2026-12-16: 物件名などはスタジオが書けるので、そのままだと領収書・購入メールにスクリプトを仕込める）。 */
+export function esc(v: unknown): string {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
 export function generateReceiptHtml(p: ReceiptInput, opts?: { forEmail?: boolean }): string {
   const en = p.en ?? false;
   const date = fmtDate(p.completedAt || p.createdAt, en);
@@ -101,7 +106,7 @@ export function generateReceiptHtml(p: ReceiptInput, opts?: { forEmail?: boolean
     </div>
     <div class="receipt-meta mono">
       <div class="label">Receipt No.</div>
-      <div>${shortId}</div>
+      <div>${esc(shortId)}</div>
       <div class="label" style="margin-top:8px">Date</div>
       <div>${date}</div>
     </div>
@@ -121,7 +126,7 @@ export function generateReceiptHtml(p: ReceiptInput, opts?: { forEmail?: boolean
       <tr>
         <td>${t.dataItem}</td>
         <td>
-          ${p.propertyTitle}${p.itemLabel ? ` (${p.itemLabel})` : ""}
+          ${esc(p.propertyTitle)}${p.itemLabel ? ` (${esc(p.itemLabel)})` : ""}
         </td>
         <td class="right mono">${fmtPrice(p.priceYen)}</td>
       </tr>
@@ -136,13 +141,13 @@ export function generateReceiptHtml(p: ReceiptInput, opts?: { forEmail?: boolean
 
   ${p.licenseLabel ? `<div style="margin-bottom: 24px; border: 1px solid #ddd; padding: 12px 16px;">
     <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.2em; opacity:0.4; margin-bottom:4px;">${t.license}</div>
-    <div style="font-size:13px; font-weight:700;">${p.licenseLabel}</div>
-    ${p.licenseDesc ? `<div style="font-size:11px; opacity:0.6; margin-top:4px;">${p.licenseDesc}</div>` : ""}
+    <div style="font-size:13px; font-weight:700;">${esc(p.licenseLabel)}</div>
+    ${p.licenseDesc ? `<div style="font-size:11px; opacity:0.6; margin-top:4px;">${esc(p.licenseDesc)}</div>` : ""}
   </div>` : ""}
 
   <div style="margin-bottom: 32px;">
     <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.2em; opacity:0.4; margin-bottom:8px;">${t.purchaser}</div>
-    <div class="mono" style="font-size:13px;">${p.userEmail}</div>
+    <div class="mono" style="font-size:13px;">${esc(p.userEmail)}</div>
   </div>
 
   <footer>

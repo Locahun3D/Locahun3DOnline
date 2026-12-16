@@ -26,7 +26,8 @@ interface CartLine {
  */
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
-  const rawItems: CartLine[] = Array.isArray(body?.items) ? body.items : [];
+  // 2026-12-16: 1回の照会は50件まで（無制限だと1リクエストで数千回の DB 読み出しになる）。
+  const rawItems: CartLine[] = Array.isArray(body?.items) ? body.items.slice(0, 50) : [];
   if (rawItems.length === 0) {
     return NextResponse.json({ items: [] });
   }
@@ -54,8 +55,11 @@ export async function POST(req: Request) {
         : null;
 
       // 限定無料期間/販売停止はアイテム単位(item.freePeriod)で判定する。
+      // 公開中・閲覧範囲内の物件だけ価格と中身を返す（下書きや制限付きの販売内容が見えないように）。
       let available =
-        !!property && !!item && item.forSale &&
+        !!property && !!item && item.forSale && property.status === "published" &&
+        (item.accessLevel !== "restricted" || canViewBackyard(user)) &&
+        (item.accessLevel !== "nda_only" || canViewNdaOnly(user)) &&
         !isDataSaleDisabled(item.freePeriod, nowIso) &&
         resolveDownloadFiles(item).length > 0;
 

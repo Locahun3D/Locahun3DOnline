@@ -31,5 +31,16 @@ export function protectStudioManagedFields<T extends Property>(
     publishRequestedAt: existing?.publishRequestedAt ?? null,
     // 公開ワークフローの監査記録（2026-09-20）も運営管理。studio に「確認済み」等を書かせない。
     publishFlow: existing?.publishFlow ?? EMPTY_PUBLISH_FLOW,
+    // 2026-12-16 監査: 閲覧のポイント単価・データ販売の同意記録・掲載日・持ち主・空間の難度も運営管理。
+    // （同意記録を studio が「承諾済み・運営経由」に書き換えられた／持ち主の無い物件で ownerId を好きな会員にできた）
+    tokenCost: existing ? existing.tokenCost : incoming.tokenCost,
+    dataSaleConsent: existing ? existing.dataSaleConsent : incoming.dataSaleConsent,
+    publishedAt: existing?.publishedAt,
+    ownerId: existing?.ownerId ?? "",
+    spatialComplexity: existing ? existing.spatialComplexity : incoming.spatialComplexity,
+    // 問い合わせの転送先。メールの形でないものは保存しない（前の値に戻す）
+    contactEmail: !incoming.contactEmail || /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[A-Za-z]{2,}$/.test(incoming.contactEmail.trim())
+      ? incoming.contactEmail
+      : existing?.contactEmail ?? "",
   };
 }

@@ -22,7 +22,8 @@ const ALLOWED_HOSTS = [
 export async function GET(req: NextRequest) {
   const [user, settings] = await Promise.all([getCurrentUser(), getSettings()]);
   const freeAccess = isFreePeriodActive(settings.freePeriod, new Date().toISOString());
-  if (!user && !freeAccess) {
+  // 2026-12-16: 無料期間でもログインは必須（viewer-stream の M1 と同じ穴がここだけ残っていた）。
+  if (!user) {
     return NextResponse.json({ error: "認証が必要です" }, { status: 401 });
   }
   const hasAccess = freeAccess || (!!user && (user.role === "admin" || (!!user.plan && user.plan !== "free")));
@@ -57,7 +58,7 @@ export async function GET(req: NextRequest) {
     const v = upstream.headers.get(key);
     if (v) responseHeaders.set(key, v);
   }
-  responseHeaders.set("cache-control", "public, max-age=86400, immutable");
+  responseHeaders.set("cache-control", "private, max-age=86400");
 
   return new Response(upstream.body, {
     status: upstream.status,

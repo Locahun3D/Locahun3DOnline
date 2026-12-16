@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getD1 } from "@/lib/d1";
 import { parseCspReports, CSP_DDL } from "@/lib/csp-report";
 import { allowByRate } from "@/lib/inquiry-guard";
+import { allowByEdgeRate } from "@/lib/edge-rate";
 
 /**
  * CSP 違反の受け口（2026-12-16 ISMS T6）。next.config.ts の CSP（Report-Only）の report-uri / report-to。
@@ -13,6 +14,9 @@ let ready: Promise<unknown> | null = null;
 export async function POST(req: Request) {
   const ip = req.headers.get("cf-connecting-ip") ?? "";
   if (!allowByRate(ip, "csp-report", 60)) return new NextResponse(null, { status: 204 });
+  // 2026-12-16 監査: 大きい本文は読む前に捨てる（16KB）。全体のレートも Cloudflare 側で見る。
+  if (Number(req.headers.get("content-length") ?? "0") > 16_384) return new NextResponse(null, { status: 204 });
+  if (!(await allowByEdgeRate("RL_FORMS", ip, "csp"))) return new NextResponse(null, { status: 204 });
   const text = (await req.text().catch(() => "")).slice(0, 16_384);
   let body: unknown = null;
   try { body = JSON.parse(text); } catch { return new NextResponse(null, { status: 204 }); }

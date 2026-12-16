@@ -49,6 +49,10 @@ export async function GET(
   return new Response(html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      // 領収書は外部の読み込みも JS も要らない（印刷ボタンの onclick だけ）。万一の注入でも外へ送れない・読み込めない。
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+      "Cache-Control": "private, no-store",
     },
   });
 }

@@ -128,7 +128,9 @@ export async function submitInquiryAction(
   // 1) 先方メールへ転送（キー未設定なら false）。
   const emailed = await notifyInquiry({
     propertyTitle: property.title,
-    studioEmail: property.contactEmail,
+    // 2026-12-16: 先方へ転送するのは公開中の物件だけ。下書きは運営宛てのみ
+    // （スタジオ登録→下書きの連絡先に他人のアドレス→問い合わせ、で当社の差出人から任意の相手へ送れた）。
+    studioEmail: property.status === "published" ? property.contactEmail : "",
     name: d.name,
     company: d.company,
     fromEmail: d.email,

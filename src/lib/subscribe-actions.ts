@@ -66,10 +66,20 @@ export async function subscribeAction(
     redirect("/account?plan=free");
   }
 
+  // 2026-12-16 セキュリティ: interval は実行時に検査する（Server Action は誰でも任意の引数で呼べる）。
+  // 以前は "x" などを渡すと Price が見つからず、下のスタブ（支払いなしで有料プラン＋ポイント満タン）に落ちていた。
+  if (interval !== "monthly" && interval !== "annual") redirect("/pricing?checkout=error");
+
   const priceId = stripeEnabled() ? priceIdFor(plan, interval) : undefined;
 
-  // Stripe 未配線、または Price 未設定 → スタブで即時反映。
+  // Stripe が有効なのに Price が無い＝設定漏れ。支払いなしで有料にしない。
+  if (stripeEnabled() && !priceId) {
+    console.error("[subscribe] price not configured", plan, interval);
+    redirect("/pricing?checkout=error");
+  }
+  // Stripe 未配線（手元の開発環境）だけスタブで即時反映。本番ビルドでは使わない。
   if (!priceId) {
+    if (process.env.NODE_ENV === "production") redirect("/pricing?checkout=error");
     await applyPlanStub(user.id, plan, user.email);
     revalidatePath("/account");
     redirect(`/account?plan=${plan}`);

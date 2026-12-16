@@ -71,3 +71,21 @@ describe("protectStudioManagedFields", () => {
     expect(out.splatSizeMb).toBe(0);
   });
 });
+
+describe("protectStudioManagedFields (2026-12-16 監査)", () => {
+  it("studio は ポイント単価・同意記録・持ち主・掲載日を書き換えられない", () => {
+    const existing = prop({ tokenCost: 1, ownerId: "", publishedAt: undefined, dataSaleConsent: undefined, contactEmail: "a@studio.jp" } as Partial<Property>);
+    const incoming = prop({ tokenCost: 20, ownerId: "user_evil", publishedAt: "2030-01-01T00:00:00.000Z",
+      dataSaleConsent: { status: "granted" } as unknown as Property["dataSaleConsent"], contactEmail: "<x>" } as unknown as Partial<Property>);
+    const out = protectStudioManagedFields(incoming, existing, "studio");
+    expect(out.tokenCost).toBe(1);
+    expect(out.ownerId).toBe("");
+    expect(out.publishedAt).toBeUndefined();
+    expect(out.dataSaleConsent).toBeUndefined();
+    expect(out.contactEmail).toBe("a@studio.jp");
+  });
+  it("正しいメールアドレスへの変更は通す", () => {
+    const out = protectStudioManagedFields(prop({ contactEmail: "new@studio.jp" } as Partial<Property>), prop({ contactEmail: "a@studio.jp" } as Partial<Property>), "studio");
+    expect(out.contactEmail).toBe("new@studio.jp");
+  });
+});
