@@ -98,8 +98,8 @@ interface StoreShape {
  *  - dev (local fs): single JSON file at data/purchases.json
  *  - deployed (Workers): D1 テーブル `purchases`（R2 から移行）。
  *    getByStripeSession / hasPurchased が index 参照になり O(n) 全スキャンを解消。
- *    UNIQUE(stripe_session_id) で同一セッションの二重購入行を防止（空=NULLに写して
- *    pending 同士の衝突は回避）。
+ *    stripe_session_id は普通の索引（カートは1セッションに商品ごとの行を持つので UNIQUE に
+ *    できない。0022 で UNIQUE を外した。監査 MONEY-9）。
  * ------------------------------------------------------------------ */
 
 const TABLE = "purchases";
@@ -119,7 +119,7 @@ async function fileWriteAll(purchases: Purchase[]): Promise<void> {
   await safeWriteFile(DATA_FILE, JSON.stringify({ version: 1, purchases }, null, 2));
 }
 
-/** D1 の実カラム抽出（id 含む）。空の session は NULL に写して UNIQUE 衝突を避ける。 */
+/** D1 の実カラム抽出（id 含む）。空の session は NULL に写す。 */
 function purchaseCols(p: Purchase): Record<string, string | number | null> {
   return {
     id: p.id,
