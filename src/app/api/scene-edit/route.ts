@@ -13,6 +13,15 @@ export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const conflict=(code:string):never=>{throw new SceneEditError(409,code);};
+// 管理者以外の1日あたりの上限（監査 B10）。target は開くたびに1行、reserve は保存ごとに
+// 最大2GiBの署名付きPUTを出すので、件数と合計バイトで止める。数えるのは期限内（24時間）の行。
+const SCENE_EDIT_DAILY={target:100,reserve:30,reserveBytes:20*1024**3};
+async function assertSceneEditQuota(db:{prepare(sql:string):{bind(...v:(string|number)[]):{first():Promise<Record<string,unknown>|null>}}},actor:{id:string;role?:string},kind:'target'|'reserve',addBytes=0){
+ if(actor.role==='admin')return;
+ const row=await db.prepare("SELECT count(*) n,coalesce(sum(json_extract(binding,'$.digest.archiveBytes')),0) b FROM workflow_uploads WHERE json_extract(binding,'$.purpose')=? AND json_extract(binding,'$.actorId')=? AND json_extract(binding,'$.target.expiresAt')>? AND "+(kind==='target'?"json_extract(binding,'$.kind')='target'":"json_extract(binding,'$.digest') IS NOT NULL")).bind(SCENE_EDIT_PURPOSE,actor.id,new Date().toISOString()).first();
+ const n=Number(row?.n??0),b=Number(row?.b??0);
+ if(n>=SCENE_EDIT_DAILY[kind]||(kind==='reserve'&&b+addBytes>SCENE_EDIT_DAILY.reserveBytes))throw new SceneEditError(429,'quota');
+}
 
 export async function POST(req:Request){
  const origin=req.headers.get('origin');
@@ -33,6 +42,7 @@ export async function POST(req:Request){
    const user=await sceneEditAccess(input.propertyId);
    const snapshot=await sceneEditSnapshot(db,input.propertyId,input.sceneId);
    sceneEditPublishPolicy(user,snapshot.row.status);
+   await assertSceneEditQuota(db,actor,'target');
    const sourceKey=sceneEditSourceKey(snapshot.scene.splatUrl)!;
    const source=await statWorkflowUpload(sourceKey);
    if(!source)conflict('source_missing');
@@ -87,6 +97,8 @@ export async function POST(req:Request){
    const saved=await loadSceneEditSession(db,target.sessionKey,actor.id);
    if(JSON.stringify(saved)!==JSON.stringify(target))conflict('target_changed');
    binding=JSON.stringify({purpose:SCENE_EDIT_PURPOSE,actorId:actor.id,target,digest});key=sceneEditHash(binding);
+   // 同じ予約のやり直し（中断した保存の再試行）は数えない。
+   if(!await db.prepare('SELECT job_key FROM workflow_uploads WHERE job_key=?').bind(key).first())await assertSceneEditQuota(db,actor,'reserve',digest.archiveBytes);
   }else{
    key=input.key;
    const reservation=await db.prepare('SELECT binding,asset_id FROM workflow_uploads WHERE job_key=?').bind(key).first();

@@ -120,3 +120,10 @@ it('lets only admins open archived listings',async()=>{
  mocks.access.mockResolvedValue({id:'owner',role:'studio'});
  expect((await POST(request({action:'target',propertyId:'p',sceneId:'s'}))).status).toBe(403);
 });
+it('caps target sessions and reservations per non-admin actor per day (audit B10)',async()=>{
+ const future=new Date(Date.now()+60*60*1000).toISOString(),ins=sqlite.prepare('INSERT INTO workflow_uploads(job_key,binding,asset_id) VALUES(?,?,?)');
+ for(let i=0;i<100;i++)ins.run('t'+i,JSON.stringify({purpose:'scene-edit-v1',kind:'target',actorId:'owner',target:{expiresAt:future}}),'se_target_t'+i);
+ expect((await POST(request({action:'target',propertyId:'p',sceneId:'s'}))).status).toBe(429);
+ mocks.user.mockResolvedValue({id:'owner',role:'admin'});
+ expect((await POST(request({action:'target',propertyId:'p',sceneId:'s'}))).status).toBe(200);
+});
