@@ -196,6 +196,10 @@ export async function cleanupReplacedFileAction(
   // 呼び出し側（エディター）は保存成功後に呼ぶので、正常時はここで 0 件になる。
   const usages = await countOtherUrlUsages(oldUrl);
   if (usages > 0) return;
+  // URLの書き方（絶対URL・エンコード違い）で参照数を0に見せかけられないよう、
+  // 正規化した R2 キーがどの物件のJSONにも現れないことも確かめる（2026-12-16 監査 S1/A1）。
+  const all = await repo.list();
+  if (all.some((p) => JSON.stringify(p).includes(key))) return;
   await deleteFileAsset(oldUrl);
 }
 
@@ -276,7 +280,8 @@ const CATEGORY_ID_PREFIX: Record<string, string> = {
 async function nextPropertyId(category: string): Promise<string> {
   const prefix = CATEGORY_ID_PREFIX[category] ?? "lc";
   const all = await repo.list();
-  const re = new RegExp(`^${prefix}-(\\d+)$`);
+  // 桁数を絞る: 巨大な番号の物件があると連番が浮動小数になり採番が無限ループする（監査 S2）。
+  const re = new RegExp(`^${prefix}-(\\d{1,6})$`);
   let max = 0;
   for (const p of all) {
     const m = p.id.match(re);
@@ -285,7 +290,8 @@ async function nextPropertyId(category: string): Promise<string> {
   // 念のため重複を最終チェックし、被っていれば繰り上げる。
   let n = max + 1;
   let id = `${prefix}-${String(n).padStart(3, "0")}`;
-  while (await repo.get(id)) {
+  for (let guard = 0; await repo.get(id); guard++) {
+    if (guard > 1000) throw new Error("物件IDを採番できませんでした。");
     n += 1;
     id = `${prefix}-${String(n).padStart(3, "0")}`;
   }
@@ -915,7 +921,18 @@ export async function renamePropertyAction(
 ): Promise<RenameState> {
   const oldId = String(formData.get("oldId") ?? "");
   const newId = normalizeSlug(String(formData.get("newId") ?? ""));
-  await assertPropertyAccess(oldId);
+  const actor = await assertPropertyAccess(oldId);
+  // 非adminは「審査に出す前の下書き」だけ・連番形式のIDには変えられない（2026-12-16 監査 S1/S2/S3）。
+  // 公開済みのURL変更や、空いた旧IDの乗っ取り（旧ID配下のファイル・プレビュー/埋め込みトークンの継承）を防ぐ。
+  if (actor.role !== "admin") {
+    const cur = await repo.get(oldId);
+    if (!cur || cur.status !== "draft" || cur.publishRequestedAt || cur.publishFlow?.studioNotifiedAt) {
+      return { ok: false, error: "公開申請後のURL変更は運営にご依頼ください。" };
+    }
+    if (/^[a-z]{2}-\d+$/.test(newId)) {
+      return { ok: false, error: "このURLの形式は使えません。物件名などの英字にしてください。" };
+    }
+  }
 
   if (!newId) {
     return { ok: false, error: "URLは英小文字・数字・ハイフンで入力してください。" };

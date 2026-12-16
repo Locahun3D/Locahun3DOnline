@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { repo } from "@/lib/store";
 import { getCurrentUser } from "@/lib/dal";
 import { createDraftAction } from "../_actions";
@@ -13,10 +14,12 @@ export const metadata = { title: "物件管理" };
 
 export default async function AdminPropertiesList() {
   const user = await getCurrentUser();
-  const isAdmin = user?.role === "admin";
+  // layout だけに頼らない（レイアウトはナビゲーション時に再評価されない。監査 A5）。
+  if (!user) redirect("/sign-in");
+  const isAdmin = user.role === "admin";
   let all = await repo.list();
 
-  if (!isAdmin && user) {
+  if (!isAdmin) {
     const linked = user.linkedPropertyIds ?? [];
     all = all.filter(
       (p) => p.ownerId === user.id || linked.includes(p.id),
