@@ -109,7 +109,7 @@ export function marketingShell(title: string, bodyHtml: string, unsubscribeUrl: 
       Locahun 3D <span style="opacity:.5;font-size:11px;font-weight:400;">locahun3d.com</span>
     </div>
     <div style="padding:28px;">
-      <h1 style="font-size:18px;margin:0 0 16px;">${title}</h1>
+      <h1 style="font-size:18px;margin:0 0 16px;">${esc(title)}</h1>
       ${bodyHtml}
     </div>
     <div style="padding:16px 28px;border-top:1px solid #eee;font-size:11px;color:#999;line-height:1.8;">
@@ -147,7 +147,7 @@ export async function notifyPurchase(p: Purchase): Promise<void> {
     const body = `
       <p style="font-size:14px;line-height:1.8;">3DGSデータをご購入いただきありがとうございます。下記の通りお手続きが完了しました。</p>
       <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
-        <tr><td style="padding:6px 0;color:#666;">商品</td><td style="padding:6px 0;text-align:right;">${p.propertyTitle}${p.itemLabel ? ` (${p.itemLabel})` : ""}</td></tr>
+        <tr><td style="padding:6px 0;color:#666;">商品</td><td style="padding:6px 0;text-align:right;">${esc(p.propertyTitle)}${p.itemLabel ? ` (${esc(p.itemLabel)})` : ""}</td></tr>
         <tr><td style="padding:6px 0;color:#666;">金額（税込）</td><td style="padding:6px 0;text-align:right;font-weight:700;">${yen(p.priceYen)}</td></tr>
         <tr><td style="padding:6px 0;color:#666;">ライセンス</td><td style="padding:6px 0;text-align:right;">${DATA_LICENSE_LABEL[license]}</td></tr>
       </table>
@@ -182,9 +182,9 @@ export async function notifyRefund(p: Purchase): Promise<void> {
     const body = `
       <p style="font-size:14px;line-height:1.8;">下記ご購入分の返金手続きが完了しました。</p>
       <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
-        <tr><td style="padding:6px 0;color:#666;">商品</td><td style="padding:6px 0;text-align:right;">${p.propertyTitle}${p.itemLabel ? ` (${p.itemLabel})` : ""}</td></tr>
+        <tr><td style="padding:6px 0;color:#666;">商品</td><td style="padding:6px 0;text-align:right;">${esc(p.propertyTitle)}${p.itemLabel ? ` (${esc(p.itemLabel)})` : ""}</td></tr>
         <tr><td style="padding:6px 0;color:#666;">返金額</td><td style="padding:6px 0;text-align:right;font-weight:700;">${yen(p.priceYen)}</td></tr>
-        ${p.refundReason ? `<tr><td style="padding:6px 0;color:#666;">理由</td><td style="padding:6px 0;text-align:right;">${p.refundReason}</td></tr>` : ""}
+        ${p.refundReason ? `<tr><td style="padding:6px 0;color:#666;">理由</td><td style="padding:6px 0;text-align:right;">${esc(p.refundReason)}</td></tr>` : ""}
       </table>
       <p style="font-size:12px;color:#999;">※ 実決済の場合、口座/カードへの返金反映には数営業日かかることがあります。ご不明点は contact@locahun3d.com までご連絡ください。</p>
     `;
@@ -198,11 +198,15 @@ export async function notifyRefund(p: Purchase): Promise<void> {
   }
 }
 
-const esc = (s: string) =>
-  String(s ?? "")
+// 2026-12-16: 属性値にも使うので " と ' も無害化する。物件名・返金理由・件名見出しもこれを通す。
+function esc(s: string | null | undefined): string {
+  return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 /**
  * スタジオへの問い合わせを「先方メール」へ直接転送する。

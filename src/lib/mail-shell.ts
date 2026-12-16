@@ -17,7 +17,7 @@ export function mailShell(title: string, bodyHtml: string): string {
       Locahun 3D <span style="opacity:.5;font-size:11px;font-weight:400;">locahun3d.com</span>
     </div>
     <div style="padding:28px;">
-      <h1 style="font-size:18px;margin:0 0 16px;">${title}</h1>
+      <h1 style="font-size:18px;margin:0 0 16px;">${String(title ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</h1>
       ${bodyHtml}
     </div>
     <div style="padding:16px 28px;border-top:1px solid #eee;font-size:11px;color:#999;">
