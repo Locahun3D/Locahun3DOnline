@@ -53,14 +53,14 @@ describe("media-english-job", () => {
   });
 
   it("次に訳すのは、まだ訳していない図面、次に保存し直したシーン", () => {
-    expect(nextMediaTask({ blueprints: [{ url: "/api/r2/plan.png", textEnFor: "/api/r2/plan.png" }, { url: "/api/r2/plan2.jpg" }] })).toEqual({ kind: "plan", index: 1 });
-    expect(nextMediaTask({ blueprints: [{ url: "/api/r2/a.pdf" }], splatItems: [{ splatUrl: "/api/r2/s-project.zip", sceneTextEn: { source: "/api/r2/old.zip", texts: {}, images: {} } }] }))
+    expect(nextMediaTask({ blueprints: [{ url: "/api/r2/assets/x/plan.png", textEnFor: "/api/r2/assets/x/plan.png" }, { url: "/api/r2/assets/x/plan2.jpg" }] })).toEqual({ kind: "plan", index: 1 });
+    expect(nextMediaTask({ blueprints: [{ url: "/api/r2/assets/x/a.pdf" }], splatItems: [{ splatUrl: "/api/r2/assets/x/s-project.zip", sceneTextEn: { source: "/api/r2/assets/x/old.zip", texts: {}, images: {} } }] }))
       .toEqual({ kind: "scene", index: 0 });
-    expect(nextMediaTask({ splatItems: [{ splatUrl: "/api/r2/s.rad" }] })).toBeNull();
+    expect(nextMediaTask({ splatItems: [{ splatUrl: "/api/r2/assets/x/s.rad" }] })).toBeNull();
   });
 
   it("図面を訳して英語欄だけを足す（更新日時は進めない）", async () => {
-    const row = { id: "p1", updated_at: "2026-01-01T00:00:00.000Z", data: JSON.stringify({ title: "x", blueprints: [{ label: "1F", url: "/api/r2/plan.png" }] }) };
+    const row = { id: "p1", updated_at: "2026-01-01T00:00:00.000Z", data: JSON.stringify({ title: "x", blueprints: [{ label: "1F", url: "/api/r2/assets/x/plan.png" }] }) };
     const writes: unknown[][] = [];
     const db = {
       prepare(sql: string) {
@@ -79,7 +79,7 @@ describe("media-english-job", () => {
       const r = await runMediaEnglish(db, bucket, { apiKey: "k" }, Date.parse("2026-02-01"));
       expect(r.report).toEqual([{ id: "p1", kind: "plan", index: 0, pairs: 1 }]);
       const saved = JSON.parse(writes[0][0] as string);
-      expect(saved.blueprints[0]).toMatchObject({ textEn: [{ ja: "控室", en: "Green room" }], textEnFor: "/api/r2/plan.png" });
+      expect(saved.blueprints[0]).toMatchObject({ textEn: [{ ja: "控室", en: "Green room" }], textEnFor: "/api/r2/assets/x/plan.png" });
       expect(writes[0].slice(1)).toEqual(["p1", row.updated_at, row.data]);
     } finally {
       globalThis.fetch = origFetch;
@@ -88,8 +88,8 @@ describe("media-english-job", () => {
   it("鍵が 401 のときは、図面を飛ばし、注釈の文字は Workers AI で訳して画像は後回しにする", async () => {
     const zip = zipOf("project.json", JSON.stringify(project));
     const rows = [
-      { id: "a", updated_at: "2026-01-02T00:00:00.000Z", data: JSON.stringify({ blueprints: [{ url: "/api/r2/plan.png" }] }) },
-      { id: "b", updated_at: "2026-01-01T00:00:00.000Z", data: JSON.stringify({ splatItems: [{ splatUrl: "/api/r2/s-project.zip" }] }) },
+      { id: "a", updated_at: "2026-01-02T00:00:00.000Z", data: JSON.stringify({ blueprints: [{ url: "/api/r2/assets/x/plan.png" }] }) },
+      { id: "b", updated_at: "2026-01-01T00:00:00.000Z", data: JSON.stringify({ splatItems: [{ splatUrl: "/api/r2/assets/x/s-project.zip" }] }) },
     ];
     const writes: unknown[][] = [];
     const db = {
@@ -121,7 +121,7 @@ describe("media-english-job", () => {
       expect(r.report[0]).toMatchObject({ id: "a", kind: "plan", error: "Error: anthropic 401" });
       expect(r.report[1]).toMatchObject({ id: "b", kind: "scene" });
       const saved = JSON.parse(writes[0][0] as string);
-      expect(saved.splatItems[0].sceneTextEn).toMatchObject({ source: "/api/r2/s-project.zip", texts: { "搬入口": "Loading entrance", "控室": "Green room" }, imagesPending: true });
+      expect(saved.splatItems[0].sceneTextEn).toMatchObject({ source: "/api/r2/assets/x/s-project.zip", texts: { "搬入口": "Loading entrance", "控室": "Green room" }, imagesPending: true });
     } finally {
       globalThis.fetch = origFetch;
     }
