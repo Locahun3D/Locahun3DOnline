@@ -215,3 +215,21 @@ export function propertyTitleLines(title: string): { name: string; lines: string
   const [name, ...rest] = parts;
   return { name, lines: rest.flatMap((r) => r.split(/[\s　]+/).filter(Boolean)) };
 }
+
+/**
+ * 「撮影許可が必要」物件の日本語の一文。permitType は自由入力で、許可の**名前**
+ * （道路使用許可・公園使用許可）のほかに「要申請」「事前申請」「要相談」のような
+ * **状態**も入る。名前前提で「${permitType}の申請が必要です」とすると
+ * 「要申請の申請が必要です」になるため、値の形で言い回しを変える。
+ */
+export function permitRequiredJa(permitType: string): string {
+  const t = permitType.trim();
+  if (!t) return "撮影許可の申請が必要です";
+  if (/相談|制$/.test(t)) return `撮影は${t}です`; // 要相談 / 申請制 / 許可制
+  const need = t.match(/^(.+?)が?必要(です)?$/); // 申請が必要 / 許可必要
+  if (need) return `撮影には${need[1]}が必要です`;
+  if (t.startsWith("要") && t.length > 1) return `撮影には${t.slice(1)}が必要です`; // 要申請 / 要事前申請 / 要許可
+  if (/申請$/.test(t)) return `撮影には${t}が必要です`; // 事前申請
+  if (/届(出)?$/.test(t)) return `${t}の提出が必要です`; // ロケ届
+  return `${t}の申請が必要です`; // 道路使用許可 / 公園使用許可
+}

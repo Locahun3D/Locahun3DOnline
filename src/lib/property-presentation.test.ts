@@ -186,3 +186,18 @@ describe("propertyTitleSegments (2026-10-04)", () => {
     expect(propertyTitleSegments(t).join("")).toBe(t);
   });
 });
+
+import { permitRequiredJa } from "./property-presentation";
+describe("permitRequiredJa", () => {
+  it("reads naturally for permit names and status values", () => {
+    expect(permitRequiredJa("")).toBe("撮影許可の申請が必要です");
+    expect(permitRequiredJa("道路使用許可")).toBe("道路使用許可の申請が必要です");
+    expect(permitRequiredJa("要申請")).toBe("撮影には申請が必要です");
+    expect(permitRequiredJa("要事前申請")).toBe("撮影には事前申請が必要です");
+    expect(permitRequiredJa("事前申請")).toBe("撮影には事前申請が必要です");
+    expect(permitRequiredJa("申請が必要")).toBe("撮影には申請が必要です");
+    expect(permitRequiredJa("要相談")).toBe("撮影は要相談です");
+    expect(permitRequiredJa("許可制")).toBe("撮影は許可制です");
+    expect(permitRequiredJa("ロケ届")).toBe("ロケ届の提出が必要です");
+  });
+});

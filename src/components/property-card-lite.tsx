@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { permitRequiredJa } from "@/lib/property-presentation";
 import { VIEWING_IS_FREE } from "@/lib/view-pricing";
 import { categoryLabel, tokenCostLabel, isNewProperty, type Property } from "@/lib/schemas";
 import { formatKm } from "@/lib/distance";
@@ -140,7 +141,7 @@ export default function PropertyCardLite({
               <span className="serif text-[13px] text-accent">
                 {en
                   ? "Filming permit required"
-                  : `${property.permitType || "撮影許可"}の申請が必要です`}
+                  : permitRequiredJa(property.permitType)}
               </span>
             )
           ) : property.hourlyPrice > 0 ? (

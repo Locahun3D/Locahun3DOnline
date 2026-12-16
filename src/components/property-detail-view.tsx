@@ -30,7 +30,7 @@ import PriceEstimator from "@/components/price-estimator";
 import FloorPlanViewer from "@/components/floor-plan-viewer";
 import PhotoMap from "@/components/photo-map";
 import PropertyAmenities from "@/components/property-amenities";
-import { googleMapsEmbedUrl, googleMapsUrl, publicPropertyEmail, propertyTitleLines, propertyTitleSegments } from "@/lib/property-presentation";
+import { googleMapsEmbedUrl, googleMapsUrl, permitRequiredJa, publicPropertyEmail, propertyTitleLines, propertyTitleSegments } from "@/lib/property-presentation";
 
 /**
  * Eyebrow header — mono tracked "OVERVIEW —— 概要" style with a flexing
@@ -486,7 +486,7 @@ export default function PropertyDetailView({
                       <small className="text-[13px] text-white/55 tracking-[0.1em]">
                         {en
                           ? `${property.permitType || "Filming permit"} required`
-                          : `${property.permitType || "撮影許可"}の申請が必要です`}
+                          : permitRequiredJa(property.permitType)}
                       </small>
                     )
                   ) : property.hourlyPrice > 0 ? (
@@ -514,7 +514,7 @@ export default function PropertyDetailView({
                     {property.permitRequired
                       ? en
                         ? `${property.permitType || "Filming permit"} required`
-                        : `${property.permitType || "撮影許可"}の申請が必要です`
+                        : permitRequiredJa(property.permitType)
                       : en
                         ? "Contact us"
                         : "お問い合わせ"}

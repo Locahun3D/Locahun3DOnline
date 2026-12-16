@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { permitRequiredJa } from "@/lib/property-presentation";
 import type { Property } from "@/lib/schemas";
 import { categoryLabel, tokenCostLabel, isNewProperty } from "@/lib/schemas";
 import { localizedHref, type Locale } from "@/lib/i18n/dictionaries";
@@ -130,7 +131,7 @@ export default function PropertyCard({
                 </div>
               ) : (
                 <span className="serif text-[15px] text-accent">
-                  {en ? "Filming permit required" : `${property.permitType || "撮影許可"}の申請が必要です`}
+                  {en ? "Filming permit required" : permitRequiredJa(property.permitType)}
                 </span>
               )
             ) : property.hourlyPrice > 0 ? (
