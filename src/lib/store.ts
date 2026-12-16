@@ -11,6 +11,7 @@ import path from "node:path";
 import { safeWriteFile, canAccessLocalFs } from "./fs-safe";
 import { getR2Bucket, r2ColList } from "./r2-store";
 import {sceneEditAssetProtection} from './scene-edit-asset-protection';
+import { recordAudit } from "./audit-log";
 import {
   getD1,
   d1GetData,
@@ -224,7 +225,10 @@ class PropertyRepoImpl implements PropertyRepo {
       const db = await getD1();
       if (!db) throw new Error("D1 が利用できません");
       await ensurePropsSeeded(db);
+      const prev = (await db.prepare(`SELECT status FROM ${PROP_TABLE} WHERE id = ?`).bind(validated.id).first().catch(() => null)) as { status?: string } | null;
       await d1Upsert(db, PROP_TABLE, "id", propertyCols(validated), validated);
+      await recordAudit(prev ? "property.save" : "property.create", validated.id,
+        prev && prev.status !== validated.status ? { status: [prev.status, validated.status] } : { status: validated.status });
     }
     return validated;
   }
@@ -237,6 +241,7 @@ class PropertyRepoImpl implements PropertyRepo {
     } else {
       const db = await getD1();
       if (db) await d1Delete(db, PROP_TABLE, "id", id);
+      await recordAudit("property.delete", id);
     }
   }
 }
@@ -364,6 +369,7 @@ export class AssetRepoImpl implements AssetRepo {
       try {
         const bucket = await getR2Bucket();
         if (bucket) await bucket.delete(a.r2Key);
+        await recordAudit("asset.delete", id, { url: a.url, r2Key: a.r2Key });
       } catch {
         /* blob 削除失敗はメタ削除を妨げない */
       }

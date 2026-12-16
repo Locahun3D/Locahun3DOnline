@@ -30,11 +30,9 @@ jobs:
       - name: Install
         run: npm ci
 
-      # 品質ゲート（当面は非ブロッキング＝結果は見えるがデプロイは止めない）。
-      # 安定したら continue-on-error を外して必須化する。
+      # 品質ゲート（2026-12-16 ISMS T5 で必須化）: lint のエラー・テストの失敗があればデプロイしない。警告は止めない。
       - name: Lint
         run: npm run lint
-        continue-on-error: true
 
       - name: Test
         run: npm test -- --passWithNoTests
@@ -59,6 +57,10 @@ jobs:
           echo "NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/dashboard" >> .env.production.local
           echo "NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/dashboard" >> .env.production.local
           echo "NEXT_PUBLIC_MAPBOX_TOKEN=${{ secrets.NEXT_PUBLIC_MAPBOX_TOKEN }}" >> .env.production.local
+
+      # 本番の Clerk 鍵（pk_live）で組むことを確かめる（2026-11-27 の開発キー事故の再発防止）
+      - name: Predeploy check
+        run: node scripts/predeploy-check.mjs
 
       # ここが本番デプロイの実ゲート: 型エラー/ビルド失敗ならデプロイしない。
       - name: Build (OpenNext for Cloudflare)

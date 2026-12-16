@@ -4,6 +4,7 @@
  * Dev impl writes `data/users.json` (gitignored); migrates to D1 later.
  */
 import "server-only";
+import { recordAudit, changedFields } from "./audit-log";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { safeWriteFile, canAccessLocalFs } from "./fs-safe";
@@ -241,7 +242,12 @@ class UserRepoImpl implements UserRepo {
     const db = await getD1();
     if (!db) throw new Error("D1 が利用できません");
     await ensureSeeded(db);
+    const prev = await this.get(validated.id).catch(() => null);
     await d1Upsert(db, TABLE, "id", userCols(validated), validated);
+    // 権限・状態・プラン・紐づく物件が変わったときだけ記録（ログインのたびの更新は残さない）
+    const diff = changedFields(prev as Record<string, unknown> | null, validated as unknown as Record<string, unknown>, ["role", "status", "plan", "linkedPropertyIds"]);
+    if (!prev) await recordAudit("user.create", validated.id, { role: validated.role, plan: validated.plan });
+    else if (Object.keys(diff).length) await recordAudit("user.update", validated.id, diff);
     return validated;
   }
 
@@ -303,6 +309,7 @@ class UserRepoImpl implements UserRepo {
     }
     const db = await getD1();
     if (db) await d1Delete(db, TABLE, "id", id);
+    await recordAudit("user.delete", id);
   }
 }
 

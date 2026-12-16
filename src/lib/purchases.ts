@@ -1,5 +1,6 @@
 import "server-only";
 import { promises as fs } from "node:fs";
+import { recordAudit } from "./audit-log";
 import path from "node:path";
 import { safeWriteFile, canAccessLocalFs } from "./fs-safe";
 import { getD1, d1GetData, d1ListData, d1Upsert, d1Delete } from "./d1";
@@ -225,7 +226,9 @@ export const purchaseRepo = {
     }
     const db = await getD1();
     if (!db) throw new Error("購入データの保存先 (D1) が利用できません");
+    const prev = await purchaseRepo.get(validated.id).catch(() => null);
     await d1Upsert(db, TABLE, "id", purchaseCols(validated), validated);
+    if (prev && prev.status !== validated.status) await recordAudit("purchase.status", validated.id, { status: [prev.status, validated.status] });
     return validated;
   },
 
@@ -288,5 +291,6 @@ export const purchaseRepo = {
     }
     const db = await getD1();
     if (db) await d1Delete(db, TABLE, "id", id);
+    await recordAudit("purchase.delete", id);
   },
 };

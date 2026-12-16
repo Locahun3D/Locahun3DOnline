@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     // Build artifacts — must not be linted.
     ".open-next/**",
     ".wrangler/**",
+    // 外部配布の物理エンジン（rapier）の同梱ファイル。自分で書いたコードではない（2026-12-16）
+    "public/vendor/rapier-*.mjs",
+    "public/viewer/figures/rapier-*.mjs",
     // ベンダーしたサードパーティ配布物。自分で書いたコードではないので
     // lint 対象にしない（Spark 本体を毎回30件近い指摘で汚さない）。
     // 更新手順は public/viewer/vendor/README.md。
