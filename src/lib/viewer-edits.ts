@@ -21,6 +21,9 @@ import { toR2Key } from "./asset-keys";
 
 export const VIEWER_EDIT_MAX_BYTES = 30 * 1024 * 1024;
 export const VIEWER_EDIT_MAX_PER_SCENE = 20;
+/** 1アカウントの合計（全シーン）。管理者以外に掛ける（監査 B10/S6: シーン数×600MB を無料で置けた）。 */
+export const VIEWER_EDIT_MAX_USER_BYTES = 500 * 1024 * 1024;
+export const VIEWER_EDIT_MAX_USER_COUNT = 200;
 const ROOT = "viewer-edits";
 const LOCAL_ROOT = path.join(process.cwd(), ".viewer-edits-local");
 
@@ -82,6 +85,40 @@ export async function listViewerEdits(userId: string, assetKey: string): Promise
     } while (cursor);
   }
   return out.sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1));
+}
+
+/** そのアカウントが全シーンに保存している編集の件数と合計バイト。 */
+export async function viewerEditUsage(userId: string): Promise<{ count: number; bytes: number }> {
+  const prefix = `${ROOT}/${safeSeg(userId)}/`;
+  let count = 0;
+  let bytes = 0;
+  if (canAccessLocalFs()) {
+    const dir = path.join(LOCAL_ROOT, prefix);
+    const scenes = await fs.readdir(dir).catch(() => [] as string[]);
+    for (const scene of scenes) {
+      const names = await fs.readdir(path.join(dir, scene)).catch(() => [] as string[]);
+      for (const n of names) {
+        if (!n.endsWith(".zip")) continue;
+        const st = await fs.stat(path.join(dir, scene, n)).catch(() => null);
+        if (!st) continue;
+        count += 1;
+        bytes += st.size;
+      }
+    }
+    return { count, bytes };
+  }
+  const bucket = await getR2Bucket();
+  if (!bucket) throw new Error("storage_unavailable");
+  let cursor: string | undefined;
+  do {
+    const listing = await bucket.list({ prefix, cursor });
+    for (const o of listing.objects as { key: string; size: number }[]) {
+      count += 1;
+      bytes += o.size;
+    }
+    cursor = listing.truncated ? listing.cursor : undefined;
+  } while (cursor);
+  return { count, bytes };
 }
 
 export async function saveViewerEdit(userId: string, assetKey: string, name: string, bytes: Uint8Array): Promise<ViewerEditMeta> {
