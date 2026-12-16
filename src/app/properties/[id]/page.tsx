@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { toCardProperty } from "@/lib/card-property";
 import {
   getPublishedProperty,
   getPublishedProperties,
@@ -78,7 +79,7 @@ export default async function PropertyDetailPage({
 
   // 関連判定は原文（タグ等）ベースで行い、表示直前にロケール変換する。
   const others = findRelatedProperties(rawProperty, allPublished, 3).map((p) =>
-    localizeProperty(p, locale),
+    toCardProperty(localizeProperty(p, locale)),
   );
   const nowIso = new Date().toISOString();
   const freeAccess = isFreePeriodActive(settings.freePeriod, nowIso);

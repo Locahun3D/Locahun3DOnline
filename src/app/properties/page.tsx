@@ -1,6 +1,7 @@
 import { getPublishedProperties } from "@/lib/properties";
 import { getCurrentUser } from "@/lib/dal";
 import { localizeProperty } from "@/lib/schemas";
+import { toCardProperty } from "@/lib/card-property";
 import { getLocale } from "@/lib/i18n/server";
 import CatalogClient from "@/components/properties/catalog-client";
 import SimilarPropertySearch from "@/components/properties/similar-property-search";
@@ -22,7 +23,7 @@ export async function generateMetadata() {
 
 export default async function PropertiesPage() {
   const locale = await getLocale();
-  const items = (await getPublishedProperties()).map((p) => localizeProperty(p, locale));
+  const items = (await getPublishedProperties()).map((p) => toCardProperty(localizeProperty(p, locale)));
   const areas = Array.from(new Set(items.map((p) => p.area))).sort();
   const studioTypes = Array.from(
     new Set(items.map((p) => p.studioType).filter((s) => s)),
