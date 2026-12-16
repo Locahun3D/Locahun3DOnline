@@ -62,8 +62,13 @@ const GONE = /^\/api\/(contact|works)(?:\/|$)/;
 /** works として web.locahun3d.com で配り続けるパス。 */
 const WORKS_PATH = /^\/(?:en\/)?works(?:\/|$)/;
 
-/** web.locahun3d.com でも素通しが要るパス（Next のランタイム資産・Clerk・クローラ向け）。 */
-const PASSTHROUGH = /^\/(?:_next|__clerk)(?:\/|$)|^\/(?:robots\.txt|sitemap\.xml)$/;
+/**
+ * web.locahun3d.com でも素通しが要るパス（Next のランタイム資産・Clerk・クローラ向け）。
+ * /api/csp-report: CSP の report-uri は相対（next.config.ts）なので works ホストのページの
+ * 違反報告はそのホストへ POST される。301 にすると報告が捨てられるため素通しする
+ * （受け口はホストを見ない）。
+ */
+const PASSTHROUGH = /^\/(?:_next|__clerk)(?:\/|$)|^\/(?:robots\.txt|sitemap\.xml|api\/csp-report)$/;
 
 function hostOf(req: NextRequest): string {
   return (req.headers.get("host") ?? "").split(":")[0].toLowerCase();

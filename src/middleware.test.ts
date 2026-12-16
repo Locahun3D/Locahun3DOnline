@@ -217,3 +217,27 @@ describe("middleware graceful degradation for invalid Clerk session cookies", ()
     expect(res.headers.getSetCookie()).toHaveLength(0);
   });
 });
+
+describe("works host routing (web.locahun3d.com)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockClerkHandler.mockResolvedValue(NextResponse.next());
+  });
+
+  function worksRequest(pathname: string, method = "GET") {
+    const headers = new Headers({ host: "web.locahun3d.com" });
+    return new NextRequest(`https://web.locahun3d.com${pathname}`, { method, headers });
+  }
+
+  it("passes CSP reports through instead of 301-ing them to locahun3d.com", async () => {
+    const res = await run(worksRequest("/api/csp-report", "POST"));
+    expect(res.status).toBe(200);
+    expect(mockClerkHandler).toHaveBeenCalled();
+  });
+
+  it("still 301s other non-works paths to locahun3d.com", async () => {
+    const res = await run(worksRequest("/pricing"));
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://locahun3d.com/");
+  });
+});
