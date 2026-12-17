@@ -48,6 +48,8 @@ export default async function PropertiesPage() {
 
   return (
     <div className="theme-online">
+      {/* 見出しは画面には出さず、読み上げ・検索向けに1つだけ置く（12/17 動作確認: h1 が無かった） */}
+      <h1 className="sr-only">{locale === "en" ? "Browse locations" : "物件を探す"}</h1>
       <div className="frame-wide pt-2">
         <SimilarPropertySearch />
       </div>
