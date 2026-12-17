@@ -74,7 +74,7 @@ const WORKS_ROOT = /^\/(en\/)?works\/?$/;
  * 違反報告はそのホストへ POST される。301 にすると報告が捨てられるため素通しする
  * （受け口はホストを見ない）。
  */
-const PASSTHROUGH = /^\/(?:_next|__clerk)(?:\/|$)|^\/(?:robots\.txt|sitemap\.xml|api\/csp-report)$/;
+const PASSTHROUGH = /^\/(?:_next|__clerk)(?:\/|$)|^\/vendor\/budoux-[\w.-]+\.mjs$|^\/(?:robots\.txt|sitemap\.xml|api\/csp-report)$/;
 
 function hostOf(req: NextRequest): string {
   return (req.headers.get("host") ?? "").split(":")[0].toLowerCase();

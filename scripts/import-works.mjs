@@ -166,6 +166,8 @@ function scopeCss(css) {
 // ── 相対メディアパスの正規化 ─────────────────────────────────────────
 /** `images/…` `videos/…` → `/works/…`。引用符・url() の直後だけを対象にする。 */
 function normalizeMedia(html) {
+  // BudouX は外部CDN（jsDelivr）ではなく自前の /vendor から読む（2026-12-17 ISMS: CSP・SRI 不可の外部スクリプトを無くす）。
+  html = html.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/budoux@[\d.]+\/\+esm/g, "/vendor/budoux-ja-0.8.4.mjs");
   return html.replace(/(["'(])(?:\.\/)?(images|videos)\//g, "$1/works/$2/");
 }
 
