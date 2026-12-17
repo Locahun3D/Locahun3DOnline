@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { webhookSecrets } from "@/lib/stripe-webhook-secret";
 import type Stripe from "stripe";
 import { getStripe, stripeEnabled, planForPriceId } from "@/lib/stripe";
 import { userRepo } from "@/lib/users";
@@ -61,8 +62,8 @@ async function applyPlan(
 }
 
 export async function POST(req: Request) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!stripeEnabled() || !secret) {
+  const secrets = await webhookSecrets();
+  if (!stripeEnabled() || secrets.length === 0) {
     return NextResponse.json({ ok: false, reason: "stripe disabled" }, { status: 503 });
   }
 
@@ -70,10 +71,16 @@ export async function POST(req: Request) {
   const sig = req.headers.get("stripe-signature") ?? "";
   const raw = await req.text();
 
-  let event: Stripe.Event;
-  try {
-    event = stripe.webhooks.constructEvent(raw, sig, secret);
-  } catch {
+  let event: Stripe.Event | null = null;
+  for (const secret of secrets) {
+    try {
+      event = stripe.webhooks.constructEvent(raw, sig, secret);
+      break;
+    } catch {
+      /* 次の鍵を試す */
+    }
+  }
+  if (!event) {
     return NextResponse.json({ ok: false, reason: "bad signature" }, { status: 400 });
   }
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/dal";
 import { stripeEnabled, getStripe, appUrl } from "@/lib/stripe";
+import { storeWebhookSecret } from "@/lib/stripe-webhook-secret";
 import type Stripe from "stripe";
 
 export const runtime = "nodejs";
@@ -76,9 +77,8 @@ export async function POST(req: Request) {
       id: created.id,
       url: created.url,
       events: created.enabled_events,
-      // whsec_… は作成時のみ取得可能。管理者が wrangler secret put で投入する。
-      webhookSecret: created.secret,
-      command: "npx wrangler secret put STRIPE_WEBHOOK_SECRET",
+      // whsec_… は作成時のみ取得可能。画面には出さず、サーバー側（KV）に保存して webhook の検証に使う。
+      secretStored: created.secret ? await storeWebhookSecret(created.secret) : false,
     });
   } catch (e: unknown) {
     const err = e as Stripe.StripeRawError;
