@@ -88,3 +88,34 @@ export async function POST(req: Request) {
     );
   }
 }
+
+/** 管理者専用: 登録済み webhook の一覧（署名鍵は返さない）。重複登録の確認用。 */
+export async function GET() {
+  await requireAdmin();
+  if (!stripeEnabled()) {
+    return NextResponse.json({ ok: false, error: "STRIPE_SECRET_KEY 未設定" }, { status: 503 });
+  }
+  const list = await getStripe().webhookEndpoints.list({ limit: 100 });
+  return NextResponse.json({
+    ok: true,
+    expectedUrl: ENDPOINT_URL,
+    endpoints: list.data.map((e) => ({
+      id: e.id, url: e.url, status: e.status, created: e.created,
+      events: e.enabled_events, description: e.description,
+    })),
+  });
+}
+
+/** 管理者専用: ?id=we_… の webhook を削除（重複を片付ける用）。 */
+export async function DELETE(req: Request) {
+  await requireAdmin();
+  if (!stripeEnabled()) {
+    return NextResponse.json({ ok: false, error: "STRIPE_SECRET_KEY 未設定" }, { status: 503 });
+  }
+  const id = new URL(req.url).searchParams.get("id") || "";
+  if (!/^we_[A-Za-z0-9]+$/.test(id)) {
+    return NextResponse.json({ ok: false, error: "id が不正" }, { status: 400 });
+  }
+  const r = await getStripe().webhookEndpoints.del(id);
+  return NextResponse.json({ ok: true, id: r.id, deleted: r.deleted });
+}
