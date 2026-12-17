@@ -257,7 +257,7 @@ export default function ViewerGate({
                   </li>
                   <li className="flex gap-2.5">
                     <span className="text-accent font-bold shrink-0">✓</span>
-                    {en ? "Reviews & location boards" : "レビュー・掲示板の閲覧"}
+                    {en ? "Location boards" : "ロケ地掲示板の閲覧"}
                   </li>
                   <li className="flex gap-2.5">
                     <span className="text-accent font-bold shrink-0">✓</span>

@@ -395,7 +395,8 @@ export default function CatalogClient({
 
     const filtered = withDist.filter((p) => {
       if (category !== "all" && p.category !== category) return false;
-      if (area !== "all" && !p.area.toLowerCase().includes(area.toLowerCase())) return false;
+      // エリアは地域区分のほか都道府県・市区町村の打ち込みも拾う（12/17 動作確認: 「渋谷」で0件だった）。
+      if (area !== "all" && !`${p.area} ${p.prefecture} ${p.city}`.toLowerCase().includes(area.toLowerCase())) return false;
       if (studioType !== "all" && !p.studioType.toLowerCase().includes(studioType.toLowerCase())) return false;
 
       if (rangeOk(minPrice, maxPrice)) {
@@ -425,7 +426,8 @@ export default function CatalogClient({
         if (sells !== (dataSale === "yes")) return false;
       }
       if (facilities.length) {
-        const hay = `${p.title} ${p.summary} ${p.studioType} ${p.tags.join(" ")}`.toLowerCase();
+        // 設備の語は日本語で照合する。英語版は訳した題名・概要しか無いので、日本語の元文も持たせている（_searchJa）。
+        const hay = `${p.title} ${p.summary} ${p.studioType} ${p.tags.join(" ")} ${(p as { _searchJa?: string })._searchJa ?? ""}`.toLowerCase();
         if (!facilities.every((f) => hay.includes(f.toLowerCase()))) return false;
       }
       if (hoursFrom || hoursTo) {
@@ -583,7 +585,7 @@ export default function CatalogClient({
             hoveredId={hoveredId}
             reference={reference}
             onMarkerHover={(id) => setHoveredId(id)}
-            onMarkerClick={(id) => router.push(`/properties/${id}`)}
+            onMarkerClick={(id) => router.push(`${en ? "/en" : ""}/properties/${id}`)}
           />
         </div>}
       </div>
@@ -795,7 +797,7 @@ function FiltersPanel(p: FiltersProps) {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
           <ChoiceSelect
             value={p.category}
-            onChange={(v) => p.setCategory(v as PropertyCategory | "all")}
+            onChange={(v) => p.setCategory(v === "" ? "all" : (v as PropertyCategory))}
             options={Object.keys(CATEGORY_LABEL) as PropertyCategory[]}
             format={(v) => categoryLabel(v as PropertyCategory, en ? "en" : "ja")}
             emptyLabel={en ? "Category — all" : "カテゴリ すべて"}

@@ -23,7 +23,13 @@ export async function generateMetadata() {
 
 export default async function PropertiesPage() {
   const locale = await getLocale();
-  const items = (await getPublishedProperties()).map((p) => toCardProperty(localizeProperty(p, locale)));
+  const items = (await getPublishedProperties()).map((p) => {
+    const card = toCardProperty(localizeProperty(p, locale));
+    // 英語版でも設備チップ（日本語の語）で絞れるよう、日本語の元文を検索用に添える（12/17 動作確認: EN で常に0件）。
+    return locale === "en"
+      ? (Object.assign(card, { _searchJa: `${p.title} ${p.summary} ${p.studioType} ${p.tags.join(" ")}` }) as typeof card)
+      : card;
+  });
   const areas = Array.from(new Set(items.map((p) => p.area))).sort();
   const studioTypes = Array.from(
     new Set(items.map((p) => p.studioType).filter((s) => s)),
