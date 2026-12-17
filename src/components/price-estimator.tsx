@@ -36,6 +36,26 @@ function jpSentences(text: string) {
   ));
 }
 
+
+/** 英訳が未入力の料金ラベルを、決まった語だけ英語に置き換える（12/17 全物件確認: EN で「土日祝」「深夜」等が残っていた）。 */
+const JA_RATE_WORDS: [RegExp, string][] = [
+  [/深夜早朝/g, "Late night / early morning"],
+  [/土日祝日?/g, "Weekends & holidays"],
+  [/早朝/g, "Early morning"],
+  [/深夜/g, "Late night"],
+  [/平日/g, "Weekdays"],
+  [/スチール/g, "Stills"],
+  [/ムービー/g, "Movie"],
+  [/動画/g, "Video"],
+  [/撮影/g, "Shoot"],
+];
+function enRateLabel(labelEn: string | undefined | null, label: string): string {
+  if (labelEn) return labelEn;
+  let out = label;
+  for (const [re, en] of JA_RATE_WORDS) out = out.replace(re, en);
+  return out;
+}
+
 export default function PriceEstimator({
   hourlyPrice, minUsageHours, dailyPrice, priceType, ratePlans = [], rateSurcharges = [], taxIncluded = false, openHours = ["", ""],
   estimates = [], hideSimulator = false, dailyCap = 0, en,
@@ -96,7 +116,7 @@ export default function PriceEstimator({
   const capped = !daily && dailyCap > 0 && rawSim.total > dailyCap;
   const sim = capped ? { ...rawSim, total: dailyCap } : rawSim;
   const hasHolidayRule = surcharges.some((s) => s.holidays);
-  const surchargeLabel = (label: string) => (en && surcharges.find((s) => s.label === label)?.labelEn) || label;
+  const surchargeLabel = (label: string) => en ? enRateLabel(surcharges.find((s) => s.label === label)?.labelEn, label) : label;
   /**
    * 2026-09-21: 「N時間以上なら割増なし」の割増が、いま選んでいる日付・時間で免除されているか。
    * 合計が安くなる理由を曜日の行で説明するため（例: 「土曜 — 4時間以上のため通常料金」）。
@@ -150,7 +170,7 @@ export default function PriceEstimator({
           return (
             <button key={c.key} type="button" aria-pressed={on} onClick={() => setChoiceIdx(i)}
               className={`${chip} ${on ? "bg-ink text-white border-ink" : "border-line hover:border-ink"}`}>
-              {(en && c.labelEn) || c.label}
+              {en ? enRateLabel(c.labelEn, c.label) : c.label}
               <span className={`ml-2 text-[12px] whitespace-nowrap ${on ? "text-white/70" : "text-muted"}`}>{yen(c.price)}{c.kind === "daily" ? (en ? "/day" : "/日") : en ? "/h" : "/時間"}</span>
             </button>
           );
@@ -172,7 +192,7 @@ export default function PriceEstimator({
           return (
             <button key={i} type="button" role="radio" aria-checked={on} onClick={() => { setPickedFixed(i); setHours(r.hours); }} className={`${rowGrid} ${rowBtn} ${on ? rowOn : rowOff}`}>
               <span aria-hidden className={`${dot} max-[480px]:row-span-2 ${on ? "border-accent" : "border-line"}`}>{on && <span className="w-2 h-2 rounded-full bg-accent" />}</span>
-              <span className="min-w-0">{(en && r.labelEn) || r.label}</span>
+              <span className="min-w-0">{en ? enRateLabel(r.labelEn, r.label) : r.label}</span>
               <span className={rowHours}>{en ? `${r.hours} h` : `${r.hours}時間`}</span>
               <span className={`${rowTotal} ${on ? "text-accent" : ""}`}>{yen(r.total)}</span>
             </button>
@@ -249,7 +269,7 @@ export default function PriceEstimator({
               ? <span className="text-accent font-bold">{holidayName ? (en ? `Holiday (${holidayName})` : `祝日（${holidayName}）`) : jpDayKind(date) === "saturday" ? (en ? "Saturday" : "土曜") : en ? "Sunday" : "日曜"}{hasHolidayRule && sim.lines.some((l) => l.label !== "通常") ? (en ? " — surcharge applies" : " — 割増料金で計算") : ""}</span>
               : date ? <span className="text-muted">{en ? "Weekday" : "平日"}</span> : null}
             {waivedNow && (
-              <span className="text-muted">{date ? (en ? " — " : " — ") : ""}{en ? `${waivedNow.waiveFromHours} h or more: standard rate (${(en && waivedNow.labelEn) || waivedNow.label} waived)` : `${waivedNow.waiveFromHours}時間以上のため通常料金（${waivedNow.label}なし）`}</span>
+              <span className="text-muted">{date ? (en ? " — " : " — ") : ""}{en ? `${waivedNow.waiveFromHours} h or more: standard rate (${enRateLabel(waivedNow.labelEn, waivedNow.label)} waived)` : `${waivedNow.waiveFromHours}時間以上のため通常料金（${waivedNow.label}なし）`}</span>
             )}
           </p>
         )}
