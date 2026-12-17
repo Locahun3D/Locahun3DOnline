@@ -241,6 +241,21 @@ export default async function middleware(
     if (req.nextUrl.pathname === "/robots.txt") {
       return new NextResponse("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain", "x-robots-tag": "noindex, nofollow" } });
     }
+    // 2026-12-17 検証環境の入口（Cloudflare Access の代わり）。合言葉は Worker シークレット
+    // STAGING_GATE_TOKEN。/__staging-gate?k=<合言葉> で 30 日の Cookie を置き、無ければ 404。
+    // シークレット未設定なら全部閉じる（fail-closed）。
+    const gate = process.env.STAGING_GATE_TOKEN || "";
+    const noindex = { "x-robots-tag": "noindex, nofollow", "cache-control": "no-store" };
+    if (req.nextUrl.pathname === "/__staging-gate") {
+      const k = req.nextUrl.searchParams.get("k") || "";
+      if (!gate || k !== gate) return new NextResponse("Not found", { status: 404, headers: noindex });
+      const res = NextResponse.redirect(new URL("/", req.url), 303);
+      res.cookies.set("l3d_stg", gate, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+      return res;
+    }
+    if (!gate || req.cookies.get("l3d_stg")?.value !== gate) {
+      return new NextResponse("Not found", { status: 404, headers: noindex });
+    }
   }
   const visitor = req.headers.get("cf-visitor") ?? "";
   if (/"scheme"\s*:\s*"http"/.test(visitor) && /(^|\.)locahun3d\.com$/i.test(req.nextUrl.hostname)) {
