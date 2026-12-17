@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
 import { findSimilarProperties } from "@/lib/find-similar";
 import { allowByRate } from "@/lib/inquiry-guard";
 import { allowByEdgeRate } from "@/lib/edge-rate";
@@ -31,8 +30,10 @@ export async function POST(req: Request) {
   // なっていた。ログインを必須にし、回数制限もユーザー単位にする。
   let source = "";
   try {
-    const { userId } = await auth();
-    if (userId) source = `u:${userId}`;
+    // 削除・停止したアカウントは使えないよう、利用者の記録まで確かめる（12/17 認可監査 R2-8）。
+    const { getCurrentUser } = await import("@/lib/dal");
+    const u = await getCurrentUser();
+    if (u && u.status === "active") source = `u:${u.id}`;
   } catch {
     /* 認証が取れない＝未ログイン扱い */
   }
