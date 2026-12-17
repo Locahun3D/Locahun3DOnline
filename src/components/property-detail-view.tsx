@@ -521,7 +521,7 @@ export default function PropertyDetailView({
                   </a>
                   {property.contactPhone && !property.permitRequired && (
                     <a
-                      href={`tel:${property.contactPhone}`}
+                      href={`tel:${property.contactPhone.normalize("NFKC").replace(/[^\d+]/g, "")}`}
                       className="inline-flex items-center gap-2 font-bold text-[13.5px] px-5 py-3 border border-white/40 text-[#fafaf6] hover:border-accent hover:text-accent transition"
                     >
                       {en ? "Call" : "電話する"}{" "}
@@ -984,7 +984,7 @@ export default function PropertyDetailView({
                         TEL
                       </span>
                       <a
-                        href={`tel:${property.contactPhone}`}
+                        href={`tel:${property.contactPhone.normalize("NFKC").replace(/[^\d+]/g, "")}`}
                         className="font-bold border-b border-ink/30 max-[720px]:inline-flex max-[720px]:items-center max-[720px]:min-h-[44px] hover:text-accent hover:border-accent transition"
                       >
                         {property.contactPhone}
