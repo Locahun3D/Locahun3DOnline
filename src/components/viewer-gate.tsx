@@ -142,6 +142,13 @@ export default function ViewerGate({
     } | null
   >(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  // 登録モーダルは Esc でも閉じる（12/17 動作確認: ✕ でしか閉じられなかった）。
+  useEffect(() => {
+    if (!showAuthModal) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setShowAuthModal(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showAuthModal]);
   // 500MB超のシーンをタッチ端末（スマホ/タブレット）で開こうとした時の事前警告。
   // 幅ではなく pointer:coarse で判定する（PCのウィンドウを狭くしただけの誤爆を防ぐ）。
   // 「続行する」を押した後の再クリックは popup-blocker 回避のため必要
@@ -224,6 +231,9 @@ export default function ViewerGate({
           >
             <div
               className="relative bg-white border border-line shadow-2xl max-w-[560px] w-full grid sm:grid-cols-[1.2fr_1fr] text-left"
+              role="dialog"
+              aria-modal="true"
+              aria-label={en ? "Sign up to view in 3D" : "無料登録で3Dを見る"}
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -231,6 +241,7 @@ export default function ViewerGate({
                 onClick={() => setShowAuthModal(false)}
                 className="absolute top-1.5 right-2.5 text-muted hover:text-ink text-lg leading-none p-2 z-10"
                 aria-label={en ? "Close" : "閉じる"}
+                autoFocus
               >
                 ✕
               </button>
