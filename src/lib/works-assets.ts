@@ -140,7 +140,15 @@ export async function serveWorksAsset(key: string, req: Request): Promise<Respon
       if (rangeHeader) {
         const r2range = toR2Range(rangeHeader);
         if (!r2range) return new Response("Bad Range", { status: 416 });
-        const obj = await bucket.get(key, { range: r2range });
+        let obj;
+        try {
+          obj = await bucket.get(key, { range: r2range });
+        } catch {
+          // 終端より先の範囲は R2 が例外を投げる。502 ではなく 416 を返す（12/17 サイト全体クロール）。
+          const head = await bucket.head(key).catch(() => null);
+          if (!head) return new Response("Not found", { status: 404 });
+          return new Response("Range Not Satisfiable", { status: 416, headers: { "content-range": `bytes */${head.size}` } });
+        }
         if (!obj) return new Response("Not found", { status: 404 });
         const total = obj.size as number;
         const offset = (obj.range?.offset as number | undefined) ?? 0;
