@@ -126,9 +126,12 @@ export async function GET(
   } catch {
     cache = undefined;
   }
+  // キャッシュのキーは素の Request（URL だけ）。NextRequest をそのまま渡すと Workers の Cache API が
+  // "Invalid URL: [object Request]" で毎回失敗し、全画像が R2 直読みになっていた（2026-12-17 本番ログ）。
+  const cacheKey = new Request(req.url, { method: "GET" });
   if (cache && !rangeHeader && req.method !== "HEAD") {
     try {
-      const hit = await cache.match(req);
+      const hit = await cache.match(cacheKey);
       if (hit) return hit;
     } catch (e) {
       console.warn("[r2] cache match failed, falling through to R2:", e);
@@ -203,7 +206,7 @@ export async function GET(
       // ではない）に対して行い、失敗してもこのリクエストの応答には影響しない。
       try {
         const cacheEntry = new Response(buf, { status: 200, headers: new Headers(headers) });
-        await cache!.put(req, cacheEntry);
+        await cache!.put(cacheKey, cacheEntry);
       } catch (e) {
         console.warn("[r2] cache put failed (non-fatal):", e);
       }
