@@ -113,7 +113,7 @@ export default function ContactRequestRow({
             {c.url && (
               <div>
                 <span className="text-muted mr-2">対象URL</span>
-                <a href={c.url} target="_blank" className="text-accent hover:underline break-all">
+                <a href={/^https?:\/\//i.test(c.url) ? c.url : undefined} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline break-all">
                   {c.url}
                 </a>
               </div>

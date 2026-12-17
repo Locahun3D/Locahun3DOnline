@@ -9,7 +9,7 @@ import { purchaseRepo } from "@/lib/purchases";
 import { inquiryRepo } from "@/lib/inquiries";
 import { deleteR2Object, getUploadMode } from "@/lib/uploads";
 import { toR2Key } from "@/lib/asset-keys";
-import { requireAdmin, requireAdminOrStudioOwner, getCurrentUser } from "@/lib/dal";
+import { requireAdmin, requireAdminOrStudioOwner, getCurrentUser, assertPropertyAccess } from "@/lib/dal";
 import { protectStudioManagedFields, restrictStudioUrlsWhenLive } from "@/lib/studio-guard";
 import { createNotification } from "@/lib/notifications";
 import { renamePayoutRecordsForProperty, autoCreateStudioVenueSplit } from "@/lib/payouts";
@@ -69,15 +69,7 @@ function photoAsk(p: Property): { missing: number } {
 import { sendStudioReviewMail } from "@/lib/email";
 import {sceneEditAssetProtection} from '@/lib/scene-edit-asset-protection';
 
-async function assertPropertyAccess(propertyId: string) {
-  const user = await getCurrentUser();
-  if (!user) throw new Error("unauthorized");
-  if (user.role === "admin") return user;
-  const linked = user.linkedPropertyIds ?? [];
-  const prop = await repo.get(propertyId);
-  if (prop && (prop.ownerId === user.id || linked.includes(propertyId))) return user;
-  throw new Error("forbidden");
-}
+// 編集権の判定は dal の assertPropertyAccess に一本化（12/17 認可監査 R2-1: ここの複製に S8 の役割・状態チェックが入っていなかった）。
 
 /** 物件オブジェクト内の url/src っぽい全フィールドの値を再帰的に集める（重複除去）。 */
 function collectPropertyFileUrls(p: Property): string[] {
@@ -1022,7 +1014,7 @@ export async function confirmPropertySlugAction(id: string): Promise<{ ok: boole
 
 /** Save the studio page builder blocks for a property. */
 export async function saveStudioPageAction(id: string, blocks: unknown) {
-  await assertPropertyAccess(id);
+  const actor = await assertPropertyAccess(id);
   const existing = await repo.get(id);
   if (!existing) return { ok: false as const, reason: "not_found" as const };
   const pageBlocks = z.array(pageBlockSchema).max(60).parse(blocks);
@@ -1035,7 +1027,10 @@ export async function saveStudioPageAction(id: string, blocks: unknown) {
     }
     if (b.kind === "image" && !okPath(b.src)) return { ok: false as const, reason: "invalid_url" as const };
   }
-  await repo.upsert({ ...existing, pageBlocks });
+  // 公開中・審査中の物件では、スタジオの画像は当サイトの置き場か登録済みのものだけ（12/17 認可監査 R2-2:
+  // 外部の追跡用画像を審査なしで公開ページに出せた）。ボタンのリンク先は自社予約ページへの導線なので https を許す。
+  const guarded = restrictStudioUrlsWhenLive({ ...existing, pageBlocks }, existing, actor.role);
+  await repo.upsert({ ...existing, pageBlocks: guarded.pageBlocks });
   revalidatePath(`/admin/properties/${id}/page`);
   revalidatePath(`/properties/${id}`);
   return { ok: true as const };

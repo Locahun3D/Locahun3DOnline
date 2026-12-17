@@ -40,7 +40,7 @@ async function applyPlan(
   // プラン未変更 → 残高はそのまま。顧客IDの補完だけ行う（必要な時のみ書込）。
   if (u.plan === plan) {
     if (nextCustomer !== u.stripeCustomerId) {
-      await userRepo.upsert({ ...u, stripeCustomerId: nextCustomer });
+      await userRepo.patch(u.id, (cur) => ({ ...cur, stripeCustomerId: nextCustomer }));
     }
     return;
   }
@@ -50,14 +50,14 @@ async function applyPlan(
   // これが無いと年払い会員だけ月次補充を受けられない（users.ts 側で毎月精算）。
   const budget = PLAN_TOKEN_BUDGET[plan];
   const now = new Date().toISOString();
-  await userRepo.upsert({
-    ...u,
+  await userRepo.patch(u.id, (cur) => ({
+    ...cur,
     plan,
     tokenBalance: budget,
     tokenExpiresAt: budget > 0 ? oneYearFrom(now) : null,
     tokenRefillAt: budget > 0 ? oneMonthFrom(now) : null,
     stripeCustomerId: nextCustomer,
-  });
+  }));
 }
 
 export async function POST(req: Request) {
@@ -193,12 +193,12 @@ export async function POST(req: Request) {
         // budget へ「セット」（加算でない）なので Stripe の再送でも冪等。
         // tokenRefillAt もここで1ヶ月後に更新し、実際の請求と内部クロックを
         // 揃える（次の自動補充は users.ts 側の月次クロックに委ねる）。
-        await userRepo.upsert({
-          ...u,
+        await userRepo.patch(u.id, (cur) => ({
+          ...cur,
           tokenBalance: budget,
           tokenExpiresAt: budget > 0 ? oneYearFrom(now) : null,
           tokenRefillAt: budget > 0 ? oneMonthFrom(now) : null,
-        });
+        }));
         break;
       }
       case "customer.subscription.deleted": {

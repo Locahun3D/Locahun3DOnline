@@ -64,7 +64,7 @@ export default async function AdminScanSubmissionDetailPage({
         <Field label="同意日時">{fmtDateTimeLocaleJST(submission.agreedAt)}</Field>
         {submission.dataLink && (
           <Field label="データ共有リンク">
-            <a href={submission.dataLink} target="_blank" rel="noreferrer" className="text-accent hover:underline break-all">
+            <a href={/^https?:\/\//i.test(submission.dataLink) ? submission.dataLink : undefined} target="_blank" rel="noreferrer" className="text-accent hover:underline break-all">
               {submission.dataLink}
             </a>
           </Field>

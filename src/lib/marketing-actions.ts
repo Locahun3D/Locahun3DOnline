@@ -14,12 +14,13 @@ export async function updateMarketingConsentAction(consent: boolean): Promise<vo
   if (!current) return;
   const u = await userRepo.get(current.id);
   if (!u) return;
-  await userRepo.upsert({
-    ...u,
+  // 最新行に差分だけ当てる（12/17 認可監査 R2-6: 古い残高・状態で上書きしない）。
+  await userRepo.patch(u.id, (cur) => ({
+    ...cur,
     marketingConsent: consent,
     marketingConsentAt: consent ? new Date().toISOString() : null,
-    unsubscribeToken: consent && !u.unsubscribeToken ? crypto.randomUUID() : u.unsubscribeToken,
-  });
+    unsubscribeToken: consent && !cur.unsubscribeToken ? crypto.randomUUID() : cur.unsubscribeToken,
+  }));
   revalidatePath("/account");
 }
 

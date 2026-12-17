@@ -12,7 +12,8 @@ export const runtime = "nodejs";
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string; scene: string }> }) {
   const { id, scene } = await params;
   const property = await propertyRepo.get(id);
-  if (!property || property.status !== "published") return NextResponse.json({ texts: {}, images: {} }, { status: 404 });
+  // 機密物件の注釈は出さない（12/17 認可監査 R2-4）。
+  if (!property || property.status !== "published" || property.visibility === "confidential") return NextResponse.json({ texts: {}, images: {} }, { status: 404 });
   const item = property.splatItems.find((s) => s.id === scene) ?? property.splatItems[Number(scene)];
   if (!item || item.accessLevel !== "public" || !item.sceneTextEn) {
     return NextResponse.json({ texts: {}, images: {}, imagesEn: {} });

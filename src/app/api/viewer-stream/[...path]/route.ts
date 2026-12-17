@@ -2,7 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/dal";
 import { repo as propertyRepo } from "@/lib/store";
-import { canViewBackyard, canViewNdaOnly } from "@/lib/account-schema";
+import { canViewBackyard, canViewConfidential, canViewNdaOnly } from "@/lib/account-schema";
 import { getSettings } from "@/lib/site-settings";
 import { isFreePeriodActive } from "@/lib/settings-schema";
 import { viewerStreamTokenGrant } from "@/lib/viewer-stream-grant";
@@ -226,6 +226,12 @@ export async function GET(
   if (!grant && matchedProperty && matchedProperty.status !== "published" && user?.role !== "admin" &&
       !(user && (matchedProperty.ownerId === user.id || (user.linkedPropertyIds ?? []).includes(matchedProperty.id)))) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  // 機密物件（visibility=confidential）: 確認用プレビュー以外のトークン（共有・埋め込み）と、資格の無い人には出さない（12/17 認可監査 R2-3）。
+  if (matchedProperty?.visibility === "confidential" && !(grant && !grant.requirePublished) && user?.role !== "admin" &&
+      !canViewConfidential(user) &&
+      !(user && (matchedProperty.ownerId === user.id || (user.linkedPropertyIds ?? []).includes(matchedProperty.id)))) {
+    return NextResponse.json({ error: "閲覧権限がありません" }, { status: 403 });
   }
   if (matchedItem) {
     if (matchedItem.accessLevel === "restricted" && !canViewBackyard(user)) {

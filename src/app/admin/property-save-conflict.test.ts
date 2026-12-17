@@ -14,7 +14,7 @@ vi.mock("@/lib/store", () => ({
   assetRepo: {},
 }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
-vi.mock("@/lib/dal", () => ({ getCurrentUser: async () => ({ id: "admin", role: "admin" }), requireAdmin: async () => {}, requireAdminOrStudioOwner: async () => {} }));
+vi.mock("@/lib/dal", () => ({ getCurrentUser: async () => ({ id: "admin", role: "admin" }), requireAdmin: async () => {}, requireAdminOrStudioOwner: async () => {}, assertPropertyAccess: async () => ({ id: "admin", role: "admin" }) }));
 vi.mock("@/lib/users", () => ({ userRepo: {} }));
 vi.mock("@/lib/purchases", () => ({ purchaseRepo: {} }));
 vi.mock("@/lib/inquiries", () => ({ inquiryRepo: {} }));

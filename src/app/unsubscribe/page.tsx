@@ -29,7 +29,7 @@ export default async function UnsubscribePage({
     const user = await userRepo.get(u);
     if (user && user.unsubscribeToken && user.unsubscribeToken === t) {
       if (user.marketingConsent) {
-        await userRepo.upsert({ ...user, marketingConsent: false, marketingConsentAt: null });
+        await userRepo.patch(user.id, (cur) => ({ ...cur, marketingConsent: false, marketingConsentAt: null }));
         result = "done";
       } else {
         result = "already";

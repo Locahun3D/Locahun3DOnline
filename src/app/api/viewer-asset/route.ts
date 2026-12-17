@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/dal";
 import { repo as propertyRepo } from "@/lib/store";
-import { canViewBackyard, canViewNdaOnly, totalTokens, isStudioPurchaseRestricted } from "@/lib/account-schema";
+import { canViewBackyard, canViewConfidential, canViewNdaOnly, totalTokens, isStudioPurchaseRestricted } from "@/lib/account-schema";
 import { ownsProperty } from "@/lib/listing-funnel";
 import { userRepo } from "@/lib/users";
 import {
@@ -153,6 +153,7 @@ export async function GET(req: Request) {
         embed.enabled &&
         embed.propertyId === matchedProperty.id &&
         matchedProperty.status === "published" &&
+        matchedProperty.visibility !== "confidential" && // 12/17 認可監査 R2-3
         // 2026-12-09 M3: 制限付き／NDA限定のシーンは埋め込みでも出さない（通常経路の判定へ回す）。
         matchedItem.accessLevel !== "restricted" &&
         matchedItem.accessLevel !== "nda_only"
@@ -219,6 +220,11 @@ export async function GET(req: Request) {
     if (matchedProperty.status !== "published" && user.role !== "admin" &&
         !ownsProperty(user, { id: matchedProperty.id, ownerId: matchedProperty.ownerId })) {
       return NextResponse.json({ error: "公開されていないデータです" }, { status: 404 });
+    }
+    // 機密物件（visibility=confidential）は閲覧資格のある人・持ち主だけ（12/17 認可監査 R2-3）。
+    if (matchedProperty.visibility === "confidential" && user.role !== "admin" && !canViewConfidential(user) &&
+        !ownsProperty(user, { id: matchedProperty.id, ownerId: matchedProperty.ownerId })) {
+      return NextResponse.json({ error: "機密物件のデータです" }, { status: 403 });
     }
     if (matchedItem.accessLevel === "restricted" && !canViewBackyard(user)) {
       return NextResponse.json({ error: "制限付きデータです" }, { status: 403 });
