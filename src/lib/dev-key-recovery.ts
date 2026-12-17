@@ -16,9 +16,12 @@ import { canAccessLocalFs } from "./fs-safe";
 
 const WINDOW_FROM = "2026-11-27T00:00:00.000Z";
 const WINDOW_TO = "2026-11-30T02:10:00.000Z"; // 本番キーへ戻したデプロイ 732b9e9d
+/** 引き継ぎの受付終了（監査 MONEY-10、2026-12-17 決定）。これ以降は付け替えない。 */
+const ADOPT_UNTIL = "2027-01-31T15:00:00.000Z"; // 2027-02-01 00:00 JST
 
 export async function adoptDevKeyRecords(userId: string, email: string): Promise<number> {
   if (canAccessLocalFs() || !email || email.endsWith("@clerk.local")) return 0;
+  if (Date.now() >= Date.parse(ADOPT_UNTIL)) return 0;
   const db = await getD1();
   if (!db) return 0;
   const olds = (

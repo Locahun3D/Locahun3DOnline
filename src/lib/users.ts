@@ -39,8 +39,10 @@ const SEED_USERS: User[] = [];
  * 管理者権限を再取得できず自己ロックアウトする。事業用 admin@ で実際にサインイン
  * して管理者になれたことを確認できるまでは、両方を残す。
  */
+// 2026-12-17: 実在する管理者2つに絞った（未登録の admin@・l3dtools@gmail は外した。
+// 本番・staging は Worker シークレット ADMIN_BOOTSTRAP_EMAILS で同じ値を設定済み）。
 const DEFAULT_ADMIN_EMAILS =
-  "admin@locahun3d.com,nakamurakou1108@gmail.com,l3dtools@gmail.com";
+  "nakamurakou1108@gmail.com,l3dtools@locahun3d.com";
 
 // Workers では process.env がリクエスト中にしか入らない（uploads.ts 参照）ので、
 // モジュール先頭で固定せず呼び出しのたびに読む。先頭で読むと

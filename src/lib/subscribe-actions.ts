@@ -96,6 +96,21 @@ export async function subscribeAction(
   const u = await userRepo.get(user.id);
   const origin = await requestOrigin();
   const stripe = getStripe();
+
+  // 監査 MONEY-11（2026-12-17 本人「ぜんぶやって」）: 契約中のサブスクがある人に
+  // 2本目を契約させない（二重課金になる）。プラン変更・解約は請求ポータルで行う。
+  if (u?.stripeCustomerId) {
+    let hasLive = false;
+    try {
+      const subs = await stripe.subscriptions.list({ customer: u.stripeCustomerId, status: "all", limit: 20 });
+      hasLive = subs.data.some((s) => ["active", "trialing", "past_due", "unpaid", "incomplete"].includes(s.status));
+    } catch (e) {
+      console.error("[subscribe] subscription lookup failed", e);
+      redirect("/pricing?checkout=error");
+    }
+    if (hasLive) await openBillingPortalAction();
+  }
+
   let session: Awaited<
     ReturnType<typeof stripe.checkout.sessions.create>
   >;
