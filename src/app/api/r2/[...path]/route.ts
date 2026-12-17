@@ -132,7 +132,11 @@ export async function GET(
   if (cache && !rangeHeader && req.method !== "HEAD") {
     try {
       const hit = await cache.match(cacheKey);
-      if (hit) return hit;
+      if (hit) {
+        const h = new Headers(hit.headers);
+        h.set("X-L3D-Cache", "hit");
+        return new Response(hit.body, { status: hit.status, headers: h });
+      }
     } catch (e) {
       console.warn("[r2] cache match failed, falling through to R2:", e);
     }
