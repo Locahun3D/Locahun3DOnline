@@ -611,7 +611,9 @@ export const propertySchema = z.object({
       /** 別のシーンの地点を同じ図面に載せるとき、その地点の写真の photoBase（2026-11-26。公式図面 1 枚に 2 シーン）。 */
       base: z.string().max(400).optional(),
       /** 最初に見せる向き: 正面(f)から時計回りの度（photomap-bestview.py が見通しと画の情報量で選ぶ）。矢印もこの向き。 */
-      o: z.number().min(-180).max(180).optional(),
+      // 0〜360 で書かれた値（photomap-bestview.py）も -180〜180 に正規化して受ける。範囲外で落とすと
+      // 一覧の救済で photoMaps ごと既定値（空）になり、「位置から見る」が消えていた（2026-12-17 本番ログで26物件）。
+      o: z.preprocess((v) => (typeof v === "number" && Number.isFinite(v) ? ((((v + 180) % 360) + 360) % 360) - 180 : v), z.number().min(-180).max(180)).optional(),
       /** 自動配置ルール v1（2026-11-30）: room = 部屋の代表点（青）、add = 床を新しく見せる追加点（橙） */
       kind: z.enum(["room", "add"]).optional(),
       /** 図の扇形（画角 80°・実寸 2.5m・壁で切る）。図の幅・高さに対する 0〜1 の x,y を交互に並べた多角形 */
