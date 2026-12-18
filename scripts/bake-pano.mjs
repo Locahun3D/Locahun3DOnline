@@ -23,7 +23,7 @@
 //   （床の当たり判定から、歩けて見通せる所を 2.5m 以上離して最大 8 か所）が選ぶ。
 //   R2 は pano/<key>-<地点>-<面>.jpg を先に、最後に pano/<key>.points.json（これがあれば使われる）。開始位置の画像が既にあれば、その位置から選ぶ。
 //   node scripts/bake-pano.mjs --property <slug> --points --local   試し撮り（artifacts/pano/<key先頭16桁>/ に p1-f.jpg … points.json）
-import { routeLocalZips } from './local-zip-route.mjs';
+import { routeLocalZips, routeSceneFile } from './local-zip-route.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -64,8 +64,14 @@ const SIZE = Number(arg('--size', 1536));   // 2026-11-21 本人「360°画像�
 const QUALITY = Number(arg('--quality', 82));
 const SS = Number(arg('--ss', 2));   // 何倍で描いてから縮めるか（2 = 2 倍の解像度で描いて SIZE に縮める。輪郭のギザギザ・ざらつきが減る）
 const OUT = path.resolve(ROOT, arg('--out', 'artifacts/pano'));
-const ZIPDIR = arg('--zipdir', '');   // 登録前のシーンを手元の ZIP で（--local と一緒に）
-const VIEWER = arg('--viewer', path.join(ROOT, 'public/viewer/offline-viewer.html'));
+const ZIPDIR = arg('--zipdir', '');
+// 下書きのシーン: 本番 URL を手元の同じ ZIP で返す（--scene-etag に R2 の ETag）。子プロセス（photomap-centre の --at）にも渡せるよう
+// 環境変数 L3D_SCENE_LOCAL="<URLのパス>|<ZIP>|<ETag>" でも指定できる
+const _envScene = (process.env.L3D_SCENE_LOCAL || '').split('|');
+const SCENE_FILE = arg('--scene-file', '') || (_envScene.length === 3 ? _envScene[1] : '');
+const SCENE_ETAG = arg('--scene-etag', '') || (_envScene.length === 3 ? _envScene[2] : '');
+const SCENE_PATH = _envScene.length === 3 ? _envScene[0] : '';   // 登録前のシーンを手元の ZIP で（--local と一緒に）
+const VIEWER = arg('--viewer', process.env.L3D_BAKE_VIEWER || path.join(ROOT, 'public/viewer/offline-viewer.html'));   // L3D_BAKE_VIEWER: 子プロセス（photomap-centre の --at）にも撮影用ビューアーを渡す
 fs.mkdirSync(OUT, { recursive: true });
 
 const C = { red: (s) => `\x1b[31m${s}\x1b[0m`, green: (s) => `\x1b[32m${s}\x1b[0m`, yellow: (s) => `\x1b[33m${s}\x1b[0m` };
@@ -179,6 +185,7 @@ async function openScene(browser, scene) {
     return route.fulfill({ status: 200, body: html, headers: { 'content-type': 'text/html; charset=utf-8' } });
   });
   // 撮影中は画像を出さない（3D そのものを撮る）
+  if (SCENE_FILE) await routeSceneFile(page, SCENE_PATH || new URL(scene, 'https://locahun3d.com').pathname, SCENE_FILE, SCENE_ETAG);
   await routeLocalZips(page, ZIPDIR);   // --zipdir: 登録前の手元の ZIP（/api/viewer-stream/local/<名前>.zip）
   await page.route((u) => u.host === 'locahun3d.com' && u.pathname.startsWith('/api/pano/'), (route) => route.fulfill({ status: 404, headers: { 'cache-control': 'no-store' }, body: '' }));
   await page.goto(`${ORIGIN}/viewer/offline-viewer.html?autoload=${encodeURIComponent(scene)}&protected=1`, { waitUntil: 'domcontentloaded' });

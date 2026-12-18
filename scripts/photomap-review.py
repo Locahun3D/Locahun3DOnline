@@ -100,6 +100,7 @@ for j, (d, logs) in enumerate(sorted(ai.items())):
         if _rg.get('planDiffers'): rooms_txt.append(f'- {sc} 全体: 現況の間仕切りが図と違う（{_rg.get("planDiffersNote", "")}）。位置合わせは地点の写真で確認済み。この図の部屋は「図の部屋の範囲内に点がある＋写真がその場所（現況の開けた空間で可）」で判定する')
         for v in lg.get('voids', []): rooms_txt.append(f'- {sc} {v}: 吹き抜け（図に × ）なので点なし')
         for v in lg.get('unscanned', []): rooms_txt.append(f'- {sc} {v}: 3D スキャンの範囲の外なので点なし')
+        for v in lg.get('common', []): rooms_txt.append(f'- {sc} {v}: 貸しスペースの外の共用部（エレベーター・共用階段・廊下）なので点なし')   # 2026-12-18 studio-laila: 図にビルの共用部まで描かれている
         for v in lg.get('hatched', []): rooms_txt.append(f'- {sc} {v}: 図で斜線（利用禁止・プライベートゾーン）の範囲なので点なし')
         for v in lg.get('notWalked', []): rooms_txt.append(f'- {sc} {v}: 屋外・床の高さが一定でないシーンで、写真ツアーの撮影者がこの部屋の中を歩いていない（地点から 1.5m 以内が部屋の 15% 未満＝ガラス・開口越しに見えただけ）ので点なし')
         for v in lg.get('thinFloor', []): rooms_txt.append(f'- {sc} {v}: 3D スキャンの床の点が、よく撮れた部屋の 5% 未満（窓・開口越しに床が少し見えただけで、部屋の中は撮っていない）なので点なし')
