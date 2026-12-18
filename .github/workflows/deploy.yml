@@ -20,7 +20,7 @@ jobs:
       # GitHub Secrets に登録する。
       CLOUDFLARE_ACCOUNT_ID: 9ad06a76157fb2f40dfef1f4b7a14a93
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
