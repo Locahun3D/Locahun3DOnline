@@ -22,7 +22,7 @@
     "@opennextjs/cloudflare": "^1.20.13",
     "@smithy/core": "3.25.1",
     "aws4fetch": "^1.0.20",
-    "budoux": "^0.8.4",
+    "budoux": "^0.10.5",
     "leaflet": "^1.9.4",
     "nanoid": "^5.1.11",
     "next": "^16.4.6",
