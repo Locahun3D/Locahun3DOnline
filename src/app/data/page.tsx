@@ -66,13 +66,13 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
         <VfxLine en={en} lh={lh} />
         <section className="mt-16 sm:mt-24">
           <Eyebrow>NEXT / 3DGS LINE</Eyebrow>
-          <h2 className="serif font-bold text-[28px] sm:text-[40px] leading-[1.25] mt-3">
+          <h2 className="font-bold text-[32px] sm:text-[52px] lg:text-[64px] leading-[1.25] mt-5 text-ink">
             3DGS Line
-            <span className="block sm:inline text-[17px] sm:text-[22px] sm:ml-4 text-muted">
+            <span className="block sm:inline font-semibold text-[18px] sm:text-[30px] lg:text-[36px] sm:ml-4">
               {en ? "— scan data of real studios and streets" : "— 実在のスタジオ・街並みのスキャンデータ"}
             </span>
           </h2>
-          <p className="text-[14px] text-muted mt-3 mb-6">
+          <p className="font-medium text-[14px] sm:text-[18px] text-ink mt-3 mb-6 leading-[1.8]">
             {en ? (
               <>Real studios and streets, scanned with 3DGS.<br />PLY / OBJ files under the license you choose.</>
             ) : (
@@ -224,7 +224,7 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
 function Eyebrow({ children, center }: { children: React.ReactNode; center?: boolean }) {
   return (
     <div className={center ? "flex justify-center" : ""}>
-      <span className="mono text-[11px] sm:text-[12px] tracking-[0.28em] uppercase border-b border-ink/40 pb-1.5">{children}</span>
+      <span className="mono text-[12px] sm:text-[15px] tracking-[0.25em] uppercase text-ink border-b border-ink/40 pb-2">{children}</span>
     </div>
   );
 }
@@ -239,8 +239,8 @@ function LineTabs({ line, en, lh }: { line: DataLine; en: boolean; lh: (href: st
     { id: "vfx", href: lh("/data") + "?line=vfx", name: "VFX Line", sub: en ? "Coming soon" : "近日公開 / Coming soon" },
   ];
   return (
-    <nav aria-label={en ? "Data lines" : "データのシリーズ"} className="flex justify-center mb-10 sm:mb-12">
-      <div className="grid grid-cols-2 w-full max-w-[560px] rounded-full border border-ink/70 bg-bg p-1">
+    <nav aria-label={en ? "Data lines" : "データのシリーズ"} className="flex justify-center mt-2 mb-10 sm:mb-12">
+      <div className="grid grid-cols-2 w-full max-w-[770px] rounded-full border-[1.5px] border-ink bg-[#f3f0ea] p-[3px]">
         {tabs.map((t) => {
           const on = t.id === line;
           return (
@@ -248,12 +248,12 @@ function LineTabs({ line, en, lh }: { line: DataLine; en: boolean; lh: (href: st
               key={t.id}
               href={t.href}
               aria-current={on ? "page" : undefined}
-              className={`rounded-full text-center px-3 py-2.5 sm:py-3 transition flex flex-col justify-center min-h-[56px] sm:min-h-[64px] ${
-                on ? "bg-[#ffb454] text-black" : "text-ink/80 hover:bg-ink/[0.05]"
+              className={`rounded-full text-center px-3 transition flex flex-col justify-center min-h-[60px] sm:min-h-[90px] text-ink ${
+                on ? "bg-[#f7b04c]" : "hover:bg-ink/[0.05]"
               }`}
             >
-              <span className="serif font-bold text-[18px] sm:text-[24px] leading-none whitespace-nowrap">{t.name}</span>
-              {t.sub && <span className="text-[10px] sm:text-[12px] mt-1 whitespace-nowrap">{t.sub}</span>}
+              <span className="font-bold text-[20px] sm:text-[31px] leading-none whitespace-nowrap">{t.name}</span>
+              {t.sub && <span className="font-medium text-[10px] sm:text-[15px] mt-1.5 whitespace-nowrap">{t.sub}</span>}
             </Link>
           );
         })}
@@ -284,41 +284,41 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 function FeatureIcon({ id }: { id: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 fill-none stroke-[#ffb454] [stroke-width:2] [stroke-linejoin:round] [stroke-linecap:round]">
+    <svg viewBox="0 0 32 32" aria-hidden className="w-9 h-9 sm:w-[58px] sm:h-[58px] lg:w-[66px] lg:h-[66px] shrink-0 fill-none stroke-[#ffb454] [stroke-width:2] [stroke-linejoin:round] [stroke-linecap:round]">
       {ICONS[id]}
     </svg>
   );
 }
 
 /**
- * VFX Line（2026-12-21 本人の告知文・X 投稿より。レイアウトはデザイン案 A05）。
- * まだ商品が無いので、シリーズの紹介と対応ソフトだけを出す。商品が出たらここに一覧を足す。
- * 大きな画像: 実在の看板・ブランドが写らない（架空に置き換えた）レンダーを VFX_HERO に置く。
- * 未設定のあいだは映画のフレーム風の帯にする（実写の看板入り画像・生成画像は使わない）。
+ * VFX Line（2026-12-21 本人の告知文・X 投稿より。見た目はデザイン案 A05 に合わせる＝本人指示「あわせてくれ」）。
+ * まだ商品が無いので、シリーズの紹介と対応ソフトだけ。商品が出たらここに一覧を足す。
+ * 写真: A05 の生成画像（看板は架空）を「画像はイメージです」付きで仮に置く。架空看板のレンダーができたら VFX_HERO を差し替える。
  */
-const VFX_HERO: { src: string; alt: string } | null = null;
+const VFX_HERO = { src: "/vfx-line-hero.webp", altJa: "VFX Line のイメージ（昼の交差点）", altEn: "VFX Line image (a crossing by day)" };
 
-function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
+function VfxLine({ en }: { en: boolean; lh: (href: string) => string }) {
   const features: [string, string][] = en
     ? [["aces", "ACES ready"], ["night", "Night scenes"], ["mesh", "Wide-area mesh"], ["free", "Free, forever"]]
     : [["aces", "ACES対応"], ["night", "夜景対応"], ["mesh", "広域メッシュ"], ["free", "永久無料"]];
   const tools = ["Blender", "3ds Max", "Unreal Engine", "Unity", "Omniverse"];
   return (
     <>
-      <header className="text-center">
-        <Eyebrow center>LOCAHUN 3D / VFX LINE</Eyebrow>
-        <div className="relative mt-6">
-          <div className="hidden lg:flex absolute inset-x-0 top-1/2 -translate-y-1/2 justify-between mono text-[12px] tracking-[0.2em] text-ink/70 pointer-events-none">
-            <span className="flex items-center gap-3">
-              <span className="inline-block w-5 h-3.5 border border-ink/70" /> SCENE 01 <span className="inline-block w-14 border-t border-ink/40" />
+      <header className="text-center text-ink">
+        <Eyebrow center>LOCAHUN 3D　/　VFX LINE</Eyebrow>
+        <div className="relative mt-6 sm:mt-8">
+          <div className="hidden lg:flex absolute inset-x-0 top-1/2 -translate-y-1/2 justify-between mono text-[15px] tracking-[0.18em] pointer-events-none">
+            <span className="flex items-center gap-4">
+              <svg viewBox="0 0 28 20" aria-hidden className="w-7 h-5 fill-none stroke-ink [stroke-width:1.5]"><rect x="1" y="2" width="26" height="16" /><path d="M5 2v16M23 2v16" /></svg>
+              SCENE 01 <span className="inline-block w-14 border-t border-ink/50" />
             </span>
-            <span className="flex items-center gap-3">
-              <span className="inline-block w-14 border-t border-ink/40" /> 00:00:00:00 ▶
+            <span className="flex items-center gap-4">
+              <span className="inline-block w-20 border-t border-ink/50" /> 00:00:00:00 <span aria-hidden>▶</span>
             </span>
           </div>
-          <h1 className="serif font-bold text-[56px] sm:text-[104px] leading-[1.02] tracking-[-0.01em]">VFX Line</h1>
+          <h1 className="font-bold text-[64px] sm:text-[110px] lg:text-[166px] leading-none tracking-[-0.02em]">VFX Line</h1>
         </div>
-        <p className="serif text-[15px] sm:text-[19px] leading-[1.9] mt-5 mx-auto max-w-[40em]">
+        <p className="font-medium text-[15px] sm:text-[22px] lg:text-[31px] leading-[1.7] mt-5 sm:mt-6 mx-auto">
           {en ? (
             <>
               VFX Line is a new series from Locahun 3D.
@@ -331,7 +331,9 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
             <>
               <Jp>VFX Line は、Locahun 3D の新しいシリーズです。</Jp>
               <br />
-              <Jp>これまで研究してきた3DGSとフォトグラメトリを横断し、VFXと高精度デジタルツインに使えるデータにまとめました。</Jp>
+              <Jp>これまで研究してきた3DGSとフォトグラメトリを横断し、</Jp>
+              <br className="pc" />
+              <Jp>VFXと高精度デジタルツインに使えるデータにまとめました。</Jp>
               <br />
               <Jp>ACES対応・夜景対応の広域メッシュモデルを、永久無料で配布します。</Jp>
             </>
@@ -339,98 +341,63 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         </p>
       </header>
 
-      {/* 画面幅いっぱいの帯。html に zoom が掛かるので vw は --z で割り戻す（globals.css の zoom ルール）。はみ出すスクロールバー分はページ側の overflow-x-clip で切る */}
-      <div className="mx-[calc(50%_-_50vw/var(--z,1))] mt-8 sm:mt-10">
-        {VFX_HERO ? (
-          // eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md）
-          <img src={VFX_HERO.src} alt={VFX_HERO.alt} className="w-full aspect-[21/9] max-sm:aspect-[4/3] object-cover" />
-        ) : (
-          <div className="bg-black text-white aspect-[21/9] max-sm:aspect-[4/3] flex flex-col items-center justify-center gap-4 px-6 relative overflow-hidden">
-            <div className="absolute inset-4 sm:inset-8 border border-white/15 pointer-events-none" />
-            <div className="absolute top-6 left-7 sm:top-10 sm:left-12 mono text-[10px] sm:text-[11px] tracking-[0.24em] text-white/50">REC ● VFX LINE</div>
-            <div className="absolute bottom-6 right-7 sm:bottom-10 sm:right-12 mono text-[10px] sm:text-[11px] tracking-[0.24em] text-white/50">TC 00:00:00:00</div>
-            <div className="mono text-[11px] sm:text-[13px] tracking-[0.32em] text-[#ffb454]">COMING SOON</div>
-            <div className="serif text-[22px] sm:text-[40px] text-center leading-[1.4]">
-              {en ? "Day and night, the whole street." : <>昼も夜も、<br className="sm:hidden" />街ごと。</>}
-            </div>
-          </div>
-        )}
+      {/* 画面幅いっぱいの写真。html に zoom が掛かるので vw は --z で割り戻す（globals.css の zoom ルール）。はみ出すスクロールバー分はページ側の overflow-x-clip で切る */}
+      <div className="mx-[calc(50%_-_50vw/var(--z,1))] mt-8 sm:mt-10 relative">
+        {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
+        <img src={VFX_HERO.src} alt={en ? VFX_HERO.altEn : VFX_HERO.altJa} className="w-full aspect-[1440/542] max-sm:aspect-[4/3] object-cover" />
+        <span className="absolute bottom-2 right-3 text-[10px] text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,.6)]">{en ? "Image for illustration" : "画像はイメージです"}</span>
       </div>
 
-      <section className="grid lg:grid-cols-2 gap-8 lg:gap-0 mt-10 sm:mt-14">
-        <div className="lg:pr-12 lg:border-r border-line">
-          <h2 className="serif font-medium text-[20px] sm:text-[26px] leading-[1.6]">
+      <section className="grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-0 mt-10 sm:mt-12 text-ink">
+        <div className="lg:pr-14 lg:border-r border-ink/25">
+          <h2 className="font-semibold text-[20px] sm:text-[28px] lg:text-[33px] leading-[1.6]">
             {en ? (
-              <>From VFX production to high-precision digital twins:<br />wide-area scene data you can use in real work.</>
+              <>From VFX production to high-precision digital twins:<br />wide-area scene data for real productions.</>
             ) : (
               <><Jp>VFX制作から高精度デジタルツインまで、</Jp><br /><Jp>実制作で使える広域シーンデータ。</Jp></>
             )}
           </h2>
-          <div className="w-12 border-t-2 border-[#ffb454] my-5" />
-          <p className="text-[14px] sm:text-[15px] leading-[1.9]">
+          <div className="w-[70px] border-t-[3px] border-[#f7b04c] mt-4 mb-6" />
+          <p className="font-medium text-[15px] sm:text-[21px] lg:text-[26px] leading-[1.65]">
             {en ? (
-              <>
-                HDR ready, with exposure matched exactly to the real photography.
-                <br />
-                Built as assets that anticipate AI-driven control.
-                <br />
-                Real advertising and brands are replaced with fictional ones.
-                <br />
-                The real signage is included as separate assets, so you can choose per use.
-              </>
+              <>HDR ready, exposure matched to the real photography,<br />built as assets that anticipate AI-driven control.</>
             ) : (
-              <>
-                <Jp>HDR対応で、露出を実写と完全に合わせています。</Jp>
-                <br />
-                <Jp>AIでの制御も見越したアセット群です。</Jp>
-                <br />
-                <Jp>広告・既存ブランドは架空のものに置き換えています。</Jp>
-                <br />
-                <Jp>実在の広告物のアセットも同梱しているので、用途に応じて使い分けられます。</Jp>
-              </>
+              <><Jp>HDR対応、露出を実写と完全整合、</Jp><br /><Jp>AI制御も見越したアセット群です。</Jp></>
+            )}
+          </p>
+          <p className="font-medium text-[15px] sm:text-[21px] lg:text-[26px] leading-[1.65] mt-3">
+            {en ? (
+              <>Real ads and brands are replaced with fictional ones.<br />The real signage is included too, so you can choose per use.</>
+            ) : (
+              <><Jp>広告・既存ブランドは架空に置き換え済み。</Jp><br /><Jp>実在の広告物アセットも同梱して使い分け可能。</Jp></>
             )}
           </p>
         </div>
-        <ul className="grid grid-cols-2 lg:pl-12 self-center">
+        <ul className="grid grid-cols-2 lg:pl-10 self-center">
           {features.map(([id, label], i) => (
             <li
               key={id}
-              className={`flex items-center gap-3 sm:gap-4 py-5 sm:py-7 px-2 sm:px-6 ${i < 2 ? "border-b border-line" : ""} ${i % 2 === 0 ? "border-r border-line" : ""}`}
+              className={`flex items-center justify-center gap-4 sm:gap-6 py-6 sm:py-9 px-2 ${i < 2 ? "border-b border-ink/20" : ""} ${i % 2 === 0 ? "border-r border-ink/20" : ""}`}
             >
               <FeatureIcon id={id} />
-              <span className="text-[15px] sm:text-[19px] whitespace-nowrap">{label}</span>
+              <span className="font-semibold text-[16px] sm:text-[25px] lg:text-[27px] whitespace-nowrap">{label}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mt-10 sm:mt-14 bg-ink/[0.04] rounded-xl px-5 sm:px-8 py-5 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-0">
-        <h2 className="text-[16px] sm:text-[18px] lg:pr-8 lg:border-r border-line border-l-[3px] border-l-[#ffb454] pl-3 whitespace-nowrap">
+      <section className="mt-10 sm:mt-12 bg-[#efeeec] rounded-2xl px-6 sm:px-10 py-6 sm:py-9 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-0 text-ink">
+        <h2 className="font-semibold text-[17px] sm:text-[25px] lg:text-[28px] lg:pr-10 lg:border-r border-ink/20 border-l-[3px] border-l-[#f7b04c] pl-4 whitespace-nowrap">
           {en ? "Supported software (first release)" : "第一弾の対応ソフト"}
         </h2>
-        <ul className="flex flex-wrap lg:flex-nowrap lg:flex-1 lg:justify-around gap-x-6 gap-y-2">
-          {tools.map((t) => (
-            <li key={t} className="text-[14px] sm:text-[16px] whitespace-nowrap">
+        <ul className="flex flex-wrap lg:flex-nowrap lg:flex-1 gap-x-6 gap-y-2 lg:gap-0">
+          {tools.map((t, i) => (
+            <li key={t} className={`font-medium text-[15px] sm:text-[21px] lg:text-[23px] whitespace-nowrap lg:flex-1 lg:text-center ${i > 0 ? "lg:border-l border-ink/20" : ""}`}>
               {t}
             </li>
           ))}
         </ul>
       </section>
-
-      <p className="text-[13px] text-muted mt-6">
-        {en ? (
-          <>
-            The first release is being prepared now. For productions that need a location early,{" "}
-            <Link href={lh("/contact/license")} className="text-accent underline underline-offset-2">contact us</Link>.
-          </>
-        ) : (
-          <>
-            第一弾は現在準備中です。先に使いたいロケ地がある制作は、
-            <Link href={lh("/contact/license")} className="text-accent underline underline-offset-2 whitespace-nowrap">データ利用のご相談</Link>
-            からお問い合わせください。
-          </>
-        )}
-      </p>
     </>
   );
 }
