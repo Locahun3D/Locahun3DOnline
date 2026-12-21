@@ -1,0 +1,88 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+
+/**
+ * 実写と CG を斜めの境目で見比べる（2026-12-21 本人指示「つまんでどっちかわかるように」・手描きの斜め分割案）。
+ * 左上＝実写、右下＝CG。境目の中央のつまみを左右にドラッグ（またはキーボードの ←→）で動かす。
+ * clientX と getBoundingClientRect() はどちらも html の zoom 適用後の実画面座標なので、比率で割れば zoom の補正は要らない。
+ */
+export default function CompareDiagonal({
+  photo,
+  cg,
+  photoLabel,
+  cgLabel,
+  handleLabel,
+  className = "",
+}: {
+  photo: { src: string; alt: string };
+  cg: { src: string; alt: string };
+  photoLabel: string;
+  cgLabel: string;
+  handleLabel: string;
+  className?: string;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [p, setP] = useState(50); // 境目の中心（左からの%）
+  const S = 9; // 斜めの傾き（上端と下端の差の半分、%）
+
+  const move = useCallback((clientX: number) => {
+    const r = box.current?.getBoundingClientRect();
+    if (!r || r.width === 0) return;
+    setP(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)));
+  }, []);
+
+  const top = p + S;
+  const bottom = p - S;
+  return (
+    <div
+      ref={box}
+      className={`relative overflow-hidden select-none touch-pan-y ${className}`}
+      onPointerDown={(e) => {
+        (e.target as Element).setPointerCapture?.(e.pointerId);
+        move(e.clientX);
+      }}
+      onPointerMove={(e) => {
+        if (e.buttons === 1 || e.pointerType === "touch") move(e.clientX);
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
+      <img src={cg.src} alt={cg.alt} draggable={false} className="absolute inset-0 w-full h-full object-cover" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
+      <img
+        src={photo.src}
+        alt={photo.alt}
+        draggable={false}
+        className="absolute inset-0 w-full h-full object-cover"
+        style={{ clipPath: `polygon(0 0, ${top}% 0, ${bottom}% 100%, 0 100%)` }}
+      />
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 w-full h-full pointer-events-none">
+        <line x1={top} y1={0} x2={bottom} y2={100} stroke="white" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span className="absolute top-3 left-3 sm:top-5 sm:left-6 bg-black/70 text-white font-bold text-[12px] sm:text-[15px] tracking-[0.12em] px-3 py-1 pointer-events-none">
+        {photoLabel}
+      </span>
+      <span className="absolute bottom-3 right-3 sm:bottom-5 sm:right-6 bg-[#f7b04c] text-black font-bold text-[12px] sm:text-[15px] tracking-[0.12em] px-3 py-1 pointer-events-none">
+        {cgLabel}
+      </span>
+      <button
+        type="button"
+        role="slider"
+        aria-label={handleLabel}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(p)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") setP((v) => Math.max(0, v - 5));
+          if (e.key === "ArrowRight") setP((v) => Math.min(100, v + 5));
+        }}
+        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white text-black shadow-[0_2px_10px_rgba(0,0,0,.35)] flex items-center justify-center cursor-ew-resize focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7b04c]"
+        style={{ left: `${p}%` }}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden className="w-6 h-6 fill-none stroke-current [stroke-width:2]">
+          <path d="M9 6l-6 6 6 6M15 6l6 6-6 6" />
+        </svg>
+      </button>
+    </div>
+  );
+}

@@ -7,6 +7,7 @@ import { listDataSales, summarizeDataSales, type DataSaleEntry } from "@/lib/dat
 import { categoryLabel, dataLicenseLabel } from "@/lib/schemas";
 import TitleText from "@/components/title-text";
 import Jp from "@/components/jp";
+import CompareDiagonal from "@/components/compare-diagonal";
 
 export const dynamic = "force-dynamic";
 
@@ -295,6 +296,8 @@ function FeatureIcon({ id }: { id: string }) {
  * まだ商品が無いので、シリーズの紹介と対応ソフトだけ。商品が出たらここに一覧を足す。
  * 写真: A05 の生成画像（看板は架空）を「画像はイメージです」付きで仮に置く。架空看板のレンダーができたら VFX_HERO を差し替える。
  */
+/** 実写とCGの比較（同じカメラで合わせたペア）。スクランブル交差点シーンのレンダー待ち。揃ったら src を入れる。null の間は VFX_HERO 1枚。 */
+const VFX_COMPARE: { photo: string; cg: string } | null = null;
 const VFX_HERO = { src: "/vfx-line-hero.webp", altJa: "VFX LINE のイメージ（昼の交差点）", altEn: "VFX LINE image (a crossing by day)" };
 
 function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
@@ -353,9 +356,22 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
 
       {/* 画面幅いっぱいの写真。html に zoom が掛かるので vw は --z で割り戻す（globals.css の zoom ルール）。はみ出すスクロールバー分はページ側の overflow-x-clip で切る */}
       <div className="mx-[calc(50%_-_50vw/var(--z,1))] mt-8 sm:mt-10 relative">
-        {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
-        <img src={VFX_HERO.src} alt={en ? VFX_HERO.altEn : VFX_HERO.altJa} className="w-full aspect-[1440/542] max-sm:aspect-[4/3] object-cover" />
-        <span className="absolute bottom-2 right-3 text-[10px] text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,.6)]">{en ? "Image for illustration" : "画像はイメージです"}</span>
+        {VFX_COMPARE ? (
+          <CompareDiagonal
+            className="w-full aspect-[1440/542] max-sm:aspect-[4/3]"
+            photo={{ src: VFX_COMPARE.photo, alt: en ? "Photo of the crossing" : "交差点の実写" }}
+            cg={{ src: VFX_COMPARE.cg, alt: en ? "CG asset of the same crossing, same camera" : "同じカメラで描いた交差点のCGアセット" }}
+            photoLabel={en ? "PHOTO" : "実写"}
+            cgLabel="CG"
+            handleLabel={en ? "Drag to compare photo and CG" : "ドラッグして実写とCGを見比べる"}
+          />
+        ) : (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
+            <img src={VFX_HERO.src} alt={en ? VFX_HERO.altEn : VFX_HERO.altJa} className="w-full aspect-[1440/542] max-sm:aspect-[4/3] object-cover" />
+            <span className="absolute bottom-2 right-3 text-[10px] text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,.6)]">{en ? "Image for illustration" : "画像はイメージです"}</span>
+          </>
+        )}
       </div>
 
       <section className="mt-12 sm:mt-16 text-ink">
