@@ -28,10 +28,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const en = locale === "en";
   if ((await searchParams).line === "vfx") {
     return {
-      title: { absolute: en ? "VFX LINE｜Film & VFX production｜Locahun 3D" : "VFX LINE｜映画・VFX制作の受託｜ロケハン3D" },
+      title: { absolute: en ? "VFX LINE｜Film & VFX assets built from scans, on commission｜Locahun 3D" : "VFX LINE｜映画・VFX向けアセットをスキャンから受託制作｜ロケハン3D" },
       description: en
-        ? "VFX LINE: we take on film and VFX production, digitising real locations with 3D Gaussian Splatting and photogrammetry and building scenes from them. The wide-area mesh models we make (ACES and night-scene ready) are distributed free."
-        : "VFX LINE は、映画・VFX案件の制作を受託するラインです。3DGSとフォトグラメトリで実在のロケーションをデジタル化し、シーン構築まで制作します。制作した広域メッシュモデル（ACES・夜景対応）は永久無料で配布します。",
+        ? "VFX LINE builds high-quality film and VFX assets from scans, on commission: real locations captured with 3D Gaussian Splatting and photogrammetry and finished as production-ready assets. Our own wide-area mesh models (ACES and night-scene ready) are distributed free."
+        : "VFX LINE は、映画・VFX向けの高品質アセットをスキャンから制作する受託ラインです。3DGSとフォトグラメトリで実在のロケーションを取り込み、本番の撮影・合成に使えるアセットに仕上げます。自社制作の広域メッシュモデル（ACES・夜景対応）は永久無料で配布します。",
       alternates: { canonical: `${SITE_URL}${en ? "/en" : ""}/data?line=vfx` },
     };
   }
@@ -50,7 +50,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
-/** 2026-12-21 本人指示: /data を「Locahun LINE」（ロケハン・3DGS）と「VFX LINE」（映画・VFX制作の受託が主、データ無料配布は副）の2本立てにし、ページ上で切り替える。?line=vfx で VFX Line。 */
+/** 2026-12-21 本人指示: /data を「Locahun LINE」（ロケハン・3DGS）と「VFX LINE」（映画・VFX向け高品質アセットをスキャンから作る受託ラインが主、自社データの無料配布は副。本人指示 2026-12-21）の2本立てにし、ページ上で切り替える。?line=vfx で VFX Line。 */
 type DataLine = "3dgs" | "vfx";
 
 export default async function DataSalesPage({ searchParams }: { searchParams: Promise<{ line?: string }> }) {
@@ -140,10 +140,10 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
       )}
 
       <Link href={lh("/data") + "?line=vfx"} className="group mt-14 sm:mt-20 block bg-black text-white px-6 sm:px-12 py-8 sm:py-12">
-        <div className="mono text-[11px] tracking-[0.28em] text-[#ffb454]">NEXT / VFX LINE — {en ? "FILM & VFX PRODUCTION" : "映画・VFX制作"}</div>
+        <div className="mono text-[11px] tracking-[0.28em] text-[#ffb454]">NEXT / VFX LINE — {en ? "COMMISSIONED ASSETS" : "受託制作"}</div>
         <div className="serif font-bold text-[34px] sm:text-[56px] leading-[1.1] mt-3">VFX LINE</div>
         <p className="text-[14px] text-white/75 mt-3">
-          {en ? "We take on film and VFX production built from real locations." : <Jp>実在のロケーションをもとに、映画・VFX案件の制作を受託しています。</Jp>}
+          {en ? "High-quality film and VFX assets, built from scans of real locations on commission." : <Jp>映画・VFX向けの高品質アセットを、スキャンから受託制作しています。</Jp>}
         </p>
         <span className="inline-block mt-5 mono text-[12px] tracking-[0.18em] uppercase text-[#ffb454] group-hover:underline underline-offset-4">
           {en ? "See VFX LINE →" : "VFX LINE を見る →"}
@@ -236,7 +236,7 @@ function Eyebrow({ children, center }: { children: React.ReactNode; center?: boo
 function LineTabs({ line, en, lh }: { line: DataLine; en: boolean; lh: (href: string) => string }) {
   const tabs: { id: DataLine; href: string; name: string; sub?: string }[] = [
     { id: "3dgs", href: lh("/data"), name: "Locahun LINE", sub: en ? "Location scan data" : "ロケハン・3DGSデータ" },
-    { id: "vfx", href: lh("/data") + "?line=vfx", name: "VFX LINE", sub: en ? "Film & VFX production" : "映画・VFX制作" },
+    { id: "vfx", href: lh("/data") + "?line=vfx", name: "VFX LINE", sub: en ? "Film & VFX assets, commissioned" : "映画・VFXアセット受託" },
   ];
   return (
     <nav aria-label={en ? "Data lines" : "データのシリーズ"} className="flex justify-center mt-2 mb-10 sm:mb-12">
@@ -321,27 +321,29 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         <p className="font-medium text-[15px] sm:text-[22px] lg:text-[31px] leading-[1.7] mt-5 sm:mt-6 mx-auto">
           {en ? (
             <>
-              VFX LINE takes on film and VFX production.
+              VFX LINE builds high-quality assets for film and VFX from scans, on commission.
               <br />
-              We digitise real locations with 3D Gaussian Splatting and photogrammetry, and build everything from background assets to full scenes.
+              We capture real locations with 3D Gaussian Splatting and photogrammetry and finish them as assets that hold up in the shoot and the comp.
               <br />
-              The wide-area mesh models we make are distributed free — forever, ACES and night-scene ready.
+              Our own wide-area mesh models are distributed free — forever, ACES and night-scene ready.
             </>
           ) : (
             <>
-              <Jp>VFX LINE は、映画・VFX案件の制作を受託するラインです。</Jp>
-              <br />
-              <Jp>3DGSとフォトグラメトリで実在のロケーションをデジタル化し、</Jp>
+              <Jp>VFX LINE は、映画・VFX向けの高品質アセットを</Jp>
               <br className="pc" />
-              <Jp>背景アセットからシーン構築まで制作します。</Jp>
+              <Jp>スキャンから制作する受託ラインです。</Jp>
               <br />
-              <Jp>制作した広域メッシュモデルは、</Jp><span className="inline-block">ACES・夜景対応</span><Jp>のまま永久無料で配布します。</Jp>
+              <Jp>3DGSとフォトグラメトリで実在のロケーションを取り込み、</Jp>
+              <br className="pc" />
+              <Jp>本番の撮影・合成に使えるアセットに仕上げます。</Jp>
+              <br />
+              <Jp>自社制作の広域メッシュモデルは、</Jp><span className="inline-block">ACES・夜景対応</span><Jp>のまま永久無料で配布します。</Jp>
             </>
           )}
         </p>
         <div className="mt-7 sm:mt-9 flex flex-wrap justify-center gap-3 sm:gap-4">
           <Link href={lh("/contact/scan")} className="rounded-full bg-[#f7b04c] text-black font-bold text-[15px] sm:text-[19px] px-7 sm:px-10 py-3.5 sm:py-4 hover:brightness-95">
-            {en ? "Discuss a production" : "制作を相談する"}
+            {en ? "Commission assets" : "アセット制作を相談する"}
           </Link>
           <a href="#vfx-data" className="rounded-full border-[1.5px] border-ink text-ink font-semibold text-[15px] sm:text-[19px] px-7 sm:px-10 py-3.5 sm:py-4 hover:bg-ink/[0.05]">
             {en ? "Free data ↓" : "無料配布データ ↓"}
@@ -357,9 +359,9 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
       </div>
 
       <section className="mt-12 sm:mt-16 text-ink">
-        <Eyebrow>{en ? "WHAT WE DO / PRODUCTION" : "WHAT WE DO / 制作受託"}</Eyebrow>
+        <Eyebrow>{en ? "WHAT WE DO / COMMISSIONED ASSETS" : "WHAT WE DO / 受託制作の流れ"}</Eyebrow>
         <ol className="grid md:grid-cols-3 gap-px bg-ink/20 border border-ink/20 mt-6">
-          {(en ? [["01","Location scanning","Studios to whole city blocks, digitised with 3D Gaussian Splatting and photogrammetry."],["02","VFX-ready assets","HDR meshes with exposure matched to the plate. Ads and brands swapped for fictional ones, with the real versions kept."],["03","Scene build & delivery","Delivered ready to shoot and comp in Blender, 3ds Max, Unreal Engine, Unity or Omniverse."]] : [["01","ロケ地スキャン","3DGSとフォトグラメトリで、スタジオから街区まで実在の場所を丸ごとデジタル化します。"],["02","VFXアセット化","実写と露出を合わせたHDRのメッシュに仕上げます。広告・ブランドは架空に差し替え、実在版も残します。"],["03","シーン構築・納品","Blender・3ds Max・Unreal Engine・Unity・Omniverse で、そのまま撮影・合成に使える形で納品します。"]]).map(([n, t, d]) => (
+          {(en ? [["01","Scan","Studios to whole city blocks, captured with 3D Gaussian Splatting and photogrammetry."],["02","Asset build","Finished as high-quality HDR meshes with exposure matched to the plate. Ads and brands swapped for fictional ones, with the real versions kept."],["03","Delivery","Delivered ready to shoot and comp in Blender, 3ds Max, Unreal Engine, Unity or Omniverse."]] : [["01","スキャン","3DGSとフォトグラメトリで、スタジオから街区まで実在の場所を取り込みます。"],["02","アセット制作","実写と露出を合わせたHDRの高品質メッシュに仕上げます。広告・ブランドは架空に差し替え、実在版も残します。"],["03","納品","Blender・3ds Max・Unreal Engine・Unity・Omniverse 向けに、そのまま撮影・合成に使える形で納品します。"]]).map(([n, t, d]) => (
             <li key={n} className="bg-bg px-6 sm:px-8 py-7 sm:py-9">
               <div className="mono text-[13px] sm:text-[15px] tracking-[0.2em] text-[#d98a1c]">{n}</div>
               <h3 className="font-bold text-[20px] sm:text-[26px] mt-2">{t}</h3>
@@ -370,7 +372,7 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
       </section>
 
       <div id="vfx-data" className="mt-14 sm:mt-20 scroll-mt-24">
-        <Eyebrow>{en ? "FREE DATA / FIRST RELEASE" : "FREE DATA / 無料配布データ（第一弾準備中）"}</Eyebrow>
+        <Eyebrow>{en ? "FREE DATA / OUR OWN SCANS" : "FREE DATA / 自社制作アセットの無料配布（第一弾準備中）"}</Eyebrow>
       </div>
       <section className="grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-0 mt-8 sm:mt-10 text-ink">
         <div className="lg:pr-14 lg:border-r border-ink/25">
@@ -423,15 +425,15 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         </ul>
       </section>
       <section className="mt-12 sm:mt-16 bg-black text-white px-6 sm:px-12 py-10 sm:py-14 text-center">
-        <div className="mono text-[12px] tracking-[0.28em] text-[#ffb454]">CONTACT / PRODUCTION</div>
+        <div className="mono text-[12px] tracking-[0.28em] text-[#ffb454]">CONTACT / COMMISSION</div>
         <h2 className="font-bold text-[26px] sm:text-[40px] leading-[1.4] mt-3">
-          {en ? "Planning a film or VFX project?" : <Jp>映画・VFXの制作、ご相談ください。</Jp>}
+          {en ? "Need assets of a real location?" : <Jp>スキャンからのアセット制作、ご相談ください。</Jp>}
         </h2>
         <p className="font-medium text-[14px] sm:text-[17px] text-white/80 mt-3 leading-[1.8]">
-          {en ? "Tell us the location and schedule — we'll come back with a plan and an estimate." : <Jp>ロケ地とスケジュールをお知らせいただければ、進め方とお見積りをご案内します。</Jp>}
+          {en ? "Tell us the location and how you'll use it — we'll come back with a plan and an estimate." : <Jp>ロケ地と用途をお知らせいただければ、進め方とお見積りをご案内します。</Jp>}
         </p>
         <Link href={lh("/contact/scan")} className="inline-block mt-6 rounded-full bg-[#f7b04c] text-black font-bold text-[15px] sm:text-[19px] px-8 sm:px-12 py-3.5 sm:py-4 hover:brightness-95">
-          {en ? "Discuss a production" : "制作を相談する"}
+          {en ? "Commission assets" : "アセット制作を相談する"}
         </Link>
       </section>
     </>
