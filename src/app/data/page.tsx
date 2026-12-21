@@ -297,7 +297,7 @@ function FeatureIcon({ id }: { id: string }) {
  * 写真: A05 の生成画像（看板は架空）を「画像はイメージです」付きで仮に置く。架空看板のレンダーができたら VFX_HERO を差し替える。
  */
 /** 実写とCGの比較（同じカメラで合わせたペア）。スクランブル交差点シーンのレンダー待ち。揃ったら src を入れる。null の間は VFX_HERO 1枚。 */
-const VFX_COMPARE: { photo: string; cg: string } | null = null;
+const VFX_COMPARE: { photo: string; cg: string } | null = { photo: "/vfx-line-photo.webp", cg: "/vfx-line-cg.webp" }; // 2026-12-21 仮版（本人「一旦仮で」）。CG は仕上げ途中。仕上げ版が来たら差し替え
 const VFX_HERO = { src: "/vfx-line-hero.webp", altJa: "VFX LINE のイメージ（昼の交差点）", altEn: "VFX LINE image (a crossing by day)" };
 
 function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
@@ -365,6 +365,11 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
             cgLabel="CG"
             handleLabel={en ? "Drag to compare photo and CG" : "ドラッグして実写とCGを見比べる"}
           />
+        ) : null}
+        {VFX_COMPARE ? (
+          <p className="frame mt-2 text-[11px] sm:text-[12px] text-ink/70 text-right">
+            {en ? "Shibuya Scramble Crossing. Same camera for photo and CG; the CG is a work in progress." : <Jp>渋谷スクランブル交差点。実写とCGは同じカメラ位置です（CGは制作途中の版）。</Jp>}
+          </p>
         ) : (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
