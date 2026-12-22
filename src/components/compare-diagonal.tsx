@@ -59,7 +59,7 @@ export default function CompareDiagonal({
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 w-full h-full pointer-events-none">
         <line x1={top} y1={0} x2={bottom} y2={100} stroke="white" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </svg>
-      <span className="absolute top-3 left-3 sm:top-5 sm:left-6 bg-black/70 text-white font-bold text-[12px] sm:text-[15px] tracking-[0.12em] px-3 py-1 pointer-events-none">
+      <span className="absolute top-[84px] left-3 sm:top-5 sm:left-6 bg-black/70 text-white font-bold text-[12px] sm:text-[15px] tracking-[0.12em] px-3 py-1 pointer-events-none">
         {photoLabel}
       </span>
       <span className="absolute bottom-3 right-3 sm:bottom-5 sm:right-6 bg-accent text-white font-bold text-[12px] sm:text-[15px] tracking-[0.12em] px-3 py-1 pointer-events-none">

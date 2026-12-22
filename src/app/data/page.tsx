@@ -63,7 +63,6 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
   if (line === "vfx") {
     return (
       <div className="theme-online frame ui-page-shell pb-12 sm:pb-32 overflow-x-clip">
-        <LineTabs line={line} en={en} lh={lh} />
         <VfxLine en={en} lh={lh} />
         <section className="mt-16 sm:mt-24">
           <Eyebrow>NEXT / LOCAHUN LINE</Eyebrow>
@@ -101,34 +100,38 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd(entries, en)).replace(/</g, "\\u003c") }}
       />
 
-      <LineTabs line={line} en={en} lh={lh} />
+      <LineHero
+        line="3dgs"
+        en={en}
+        lh={lh}
+        title="LOCAHUN LINE"
+        lead={en ? "3D scan data of real studios, streets and locations in Japan." : "実在のスタジオ・街・ロケ地の3Dスキャンデータを販売しています。"}
+        primary={{ href: "#data-list", label: en ? "Browse the data ↓" : "販売データを見る ↓" }}
+        secondary={{ href: "#how", label: en ? "How it works ↓" : "購入の流れ ↓" }}
+        media={
+          // eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md）
+          <img src="/demo-pcloud.webp" alt={en ? "A street captured as 3D scan data" : "3Dスキャンで取り込んだ街並み"} className="absolute inset-0 w-full h-full object-cover" />
+        }
+      />
 
-      <header className="text-center mb-10 sm:mb-14">
-        <Eyebrow center>LOCAHUN 3D / LOCAHUN LINE</Eyebrow>
-        <h1 className="font-bold text-[44px] sm:text-[96px] leading-[1.05] tracking-[-0.01em] mt-6 sm:mt-8">LOCAHUN LINE</h1>
-        <p className="text-[14px] sm:text-[16px] leading-[1.9] mt-5 sm:mt-6 mx-auto">
-          {en ? (
-            <>
-              Studios, streets and locations in Japan, captured on site with 3D Gaussian Splatting.
-              <br />
-              Buy the data as PLY / OBJ files and use it in your own productions.
-              <br />
-              {summary.count > 0 &&
-                `${summary.count} scene${summary.count > 1 ? "s" : ""} available${summary.freeCount > 0 ? `, ${summary.freeCount} free` : ""}.`}
-            </>
-          ) : (
-            <>
-              <Jp>スタジオ・街・ロケ地を現地で3Dスキャンしたデータを販売しています。</Jp>
-              <br />
-              <Jp>PLY・OBJ 形式でダウンロードし、映像・ゲーム・VFX の制作にそのままお使いいただけます。</Jp>
-              <br />
-              {summary.count > 0 &&
-                `現在 ${summary.count}シーン${summary.freeCount > 0 ? `（うち ${summary.freeCount}シーンは無料配布）` : ""}。`}
-              {summary.minPrice > 0 && `価格は ${yen(summary.minPrice)}（税込）から。`}
-            </>
-          )}
-        </p>
-      </header>
+      <p id="data-list" className="scroll-mt-24 text-[14px] sm:text-[16px] leading-[1.9] text-ink mt-10 sm:mt-14 mb-8 sm:mb-10">
+        {en ? (
+          <>
+            Captured on site with 3D Gaussian Splatting. Buy the data as PLY / OBJ files and use it in your own productions.
+            <br />
+            {summary.count > 0 &&
+              `${summary.count} scene${summary.count > 1 ? "s" : ""} available${summary.freeCount > 0 ? `, ${summary.freeCount} free` : ""}.`}
+          </>
+        ) : (
+          <>
+            <Jp>PLY・OBJ 形式でダウンロードし、映像・ゲーム・VFX の制作にそのままお使いいただけます。</Jp>
+            <br />
+            {summary.count > 0 &&
+              `現在 ${summary.count}シーン${summary.freeCount > 0 ? `（うち ${summary.freeCount}シーンは無料配布）` : ""}。`}
+            {summary.minPrice > 0 && `価格は ${yen(summary.minPrice)}（税込）から。`}
+          </>
+        )}
+      </p>
 
       {entries.length === 0 ? (
         <p className="text-[14px] leading-[1.9] text-muted">
@@ -140,18 +143,14 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
         <DataGrid entries={entries} en={en} lh={lh} locale={locale} />
       )}
 
-      <Link href={lh("/data") + "?line=vfx"} className="group mt-14 sm:mt-20 block bg-black text-white px-6 sm:px-12 py-8 sm:py-12">
-        <div className="mono text-[11px] tracking-[0.28em] text-[#5ec8e8]">NEXT / VFX LINE — {en ? "COMMISSIONED ASSETS" : "受託制作"}</div>
-        <div className="font-bold text-[20px] sm:text-[24px] leading-[1.5] mt-3">VFX LINE</div>
-        <p className="text-[14px] leading-[1.9] text-white/75 mt-3">
-          {en ? "High-quality film and VFX assets, built from scans of real locations on commission." : <Jp>映画・VFX向けの高品質アセットを、スキャンから受託制作しています。</Jp>}
-        </p>
-        <span className="inline-block mt-5 mono text-[12px] tracking-[0.18em] uppercase text-[#5ec8e8] group-hover:underline underline-offset-4">
-          {en ? "See VFX LINE →" : "VFX LINE を見る →"}
-        </span>
-      </Link>
+      {/* VFX LINE の黒い紹介枠は 2026-12-22 本人指示で相談フォームへのボタン1つに簡略化 */}
+      <div className="mt-12 sm:mt-16">
+        <Link href={lh("/contact/vfx")} className="inline-block rounded-full bg-accent text-white font-bold text-[14px] sm:text-[15px] px-7 sm:px-10 py-3.5 sm:py-4 hover:brightness-95">
+          {en ? "Book a scan shoot →" : "撮影はこちらから →"}
+        </Link>
+      </div>
 
-      <section className="mt-12 border-t border-line pt-8 max-w-[56em] space-y-4 text-[14px] leading-[1.9]">
+      <section id="how" className="scroll-mt-24 mt-12 border-t border-line pt-8 max-w-[56em] space-y-4 text-[14px] leading-[1.9]">
         <h2 className="font-bold text-[20px] sm:text-[24px] leading-[1.5] text-ink">{en ? "How it works" : "購入の流れと使い道"}</h2>
         <p className="text-muted">
           {en ? (
@@ -231,6 +230,51 @@ function Eyebrow({ children, center }: { children: React.ReactNode; center?: boo
 }
 
 /**
+ * 2ラインで共通の1画面ヒーロー（2026-12-22 本人「見出し1Pでデザインまとめて」）。
+ * 画面幅いっぱいの画像の上に、切り替えトグル（上）と見出し・一言・ボタン（左下）を重ねる。
+ * 高さはヘッダー(56px)を除いた1画面。html の zoom（--z）で vh も縮むので割り戻す。
+ * 重ねた文字は pointer-events-none（比較スライダーのドラッグを邪魔しない）、リンクだけ有効にする。
+ */
+function LineHero({
+  line, en, lh, title, lead, primary, secondary, media, caption,
+}: {
+  line: DataLine; en: boolean; lh: (href: string) => string; title: string; lead: string;
+  primary: { href: string; label: string }; secondary: { href: string; label: string };
+  media: React.ReactNode; caption?: string;
+}) {
+  const btn = "pointer-events-auto rounded-full font-bold text-[14px] sm:text-[15px] px-6 sm:px-9 py-3 sm:py-3.5";
+  return (
+    <>
+      <section className="relative mx-[calc(50%_-_50vw/var(--z,1))] -mt-6 sm:-mt-8 h-[calc(100svh/var(--z,1)-62px)] min-h-[520px] overflow-hidden bg-black text-white">
+        {media}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 top-4 sm:top-6 px-4 pointer-events-none [&_a]:pointer-events-auto">
+          <LineTabs line={line} en={en} lh={lh} />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 pointer-events-none">
+          <div className="frame pb-10 sm:pb-14">
+            <div className="mono text-[11px] sm:text-[13px] tracking-[0.28em] uppercase text-white/80">LOCAHUN 3D / {title}</div>
+            <h1 className="font-bold text-[48px] sm:text-[88px] lg:text-[112px] leading-[0.95] tracking-[-0.02em] mt-3 sm:mt-4">{title}</h1>
+            <p className="text-[15px] sm:text-[19px] font-medium leading-[1.7] mt-4 sm:mt-5 max-w-[34em]">{en ? lead : <Jp>{lead}</Jp>}</p>
+            <div className="mt-6 sm:mt-8 flex flex-wrap gap-3">
+              {primary.href.startsWith("#") ? (
+                <a href={primary.href} className={`${btn} bg-accent text-white hover:brightness-95`}>{primary.label}</a>
+              ) : (
+                <Link href={primary.href} className={`${btn} bg-accent text-white hover:brightness-95`}>{primary.label}</Link>
+              )}
+              <a href={secondary.href} className={`${btn} border-[1.5px] border-white/80 text-white hover:bg-white/10`}>{secondary.label}</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      {caption && (
+        <p className="mt-2 text-[11px] sm:text-[12px] text-ink/70 text-right">{en ? caption : <Jp>{caption}</Jp>}</p>
+      )}
+    </>
+  );
+}
+
+/**
  * 3DGS Line / VFX Line の切り替え（2026-12-21 本人選定のデザイン案 A05「中央トグル」）。
  * リンクなので JS なしで動き、それぞれ URL を持てる（共有・検索用）。
  */
@@ -240,8 +284,8 @@ function LineTabs({ line, en, lh }: { line: DataLine; en: boolean; lh: (href: st
     { id: "vfx", href: lh("/data") + "?line=vfx", name: "VFX LINE", sub: en ? "Film & VFX assets, commissioned" : "映画・VFXアセット受託" },
   ];
   return (
-    <nav aria-label={en ? "Data lines" : "データのシリーズ"} className="flex justify-center mt-2 mb-10 sm:mb-12">
-      <div className="grid grid-cols-2 w-full max-w-[770px] rounded-full border-[1.5px] border-ink bg-[#f3f0ea] p-[3px]">
+    <nav aria-label={en ? "Data lines" : "データのシリーズ"} className="flex justify-center">
+      <div className="grid grid-cols-2 w-full max-w-[520px] rounded-full bg-white/90 backdrop-blur p-1 shadow-[0_2px_16px_rgba(0,0,0,.25)]">
         {tabs.map((t) => {
           const on = t.id === line;
           return (
@@ -249,12 +293,12 @@ function LineTabs({ line, en, lh }: { line: DataLine; en: boolean; lh: (href: st
               key={t.id}
               href={t.href}
               aria-current={on ? "page" : undefined}
-              className={`rounded-full text-center px-3 transition flex flex-col justify-center min-h-[60px] sm:min-h-[90px] ${
+              className={`rounded-full text-center px-3 transition flex flex-col justify-center min-h-[52px] sm:min-h-[64px] ${
                 on ? "bg-accent text-white" : "text-ink hover:bg-ink/[0.05]"
               }`}
             >
-              <span className="font-bold text-[16px] sm:text-[28px] leading-none whitespace-nowrap">{t.name}</span>
-              {t.sub && <span className="font-medium text-[10px] sm:text-[14px] mt-1.5 whitespace-nowrap">{t.sub}</span>}
+              <span className="font-bold text-[15px] sm:text-[20px] leading-none whitespace-nowrap">{t.name}</span>
+              {t.sub && <span className="font-medium text-[10px] sm:text-[12px] mt-1 whitespace-nowrap">{t.sub}</span>}
             </Link>
           );
         })}
@@ -304,71 +348,51 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
   const features: [string, string][] = en
     ? [["aces", "ACES ready"], ["night", "Night scenes"], ["mesh", "Wide-area mesh"], ["free", "Free, forever"]]
     : [["aces", "ACES対応"], ["night", "夜景対応"], ["mesh", "広域メッシュ"], ["free", "永久無料"]];
-  const tools = ["Blender", "3ds Max", "Unreal Engine", "Unity", "Omniverse"];
   return (
     <>
-      <header className="text-center text-ink">
-        <Eyebrow center>LOCAHUN 3D / VFX LINE</Eyebrow>
-        <div className="relative mt-6 sm:mt-8">
-          <h1 className="font-bold text-[44px] sm:text-[96px] leading-[1.05] tracking-[-0.01em]">VFX LINE</h1>
-        </div>
-        <p className="text-[14px] sm:text-[16px] leading-[1.9] mt-5 sm:mt-6 mx-auto">
-          {en ? (
-            <>
-              VFX LINE builds high-quality assets for film and VFX from scans, on commission.
-              <br />
-              We capture real locations with 3D Gaussian Splatting and photogrammetry and finish them as assets that hold up in the shoot and the comp.
-              <br />
-              Our own wide-area mesh models are distributed free — forever, ACES and night-scene ready.
-            </>
+      <LineHero
+        line="vfx"
+        en={en}
+        lh={lh}
+        title="VFX LINE"
+        lead={en ? "Film and VFX assets, built from scans — on commission." : "映画・VFX向けの高品質アセットを、スキャンから受託制作します。"}
+        primary={{ href: lh("/contact/vfx"), label: en ? "Book a scan shoot" : "撮影はこちらから" }}
+        secondary={{ href: "#vfx-data", label: en ? "Free data ↓" : "無料配布データ ↓" }}
+        caption={VFX_COMPARE ? (en ? "Shibuya Scramble Crossing. Photo and CG from the same camera; the CG is a work in progress." : "渋谷スクランブル交差点。実写とCGは同じカメラ位置です（CGは制作途中の版）。") : undefined}
+        media={
+          VFX_COMPARE ? (
+            <div className="absolute inset-0">
+            <CompareDiagonal
+              className="w-full h-full"
+              photo={{ src: VFX_COMPARE.photo, alt: en ? "Photo of the crossing" : "交差点の実写" }}
+              cg={{ src: VFX_COMPARE.cg, alt: en ? "CG asset of the same crossing, same camera" : "同じカメラで描いた交差点のCGアセット" }}
+              photoLabel={en ? "PHOTO" : "実写"}
+              cgLabel="CG"
+              handleLabel={en ? "Drag to compare photo and CG" : "ドラッグして実写とCGを見比べる"}
+            />
+            </div>
           ) : (
-            <>
-              <Jp>VFX LINE は、映画・VFX向けの高品質アセットを</Jp>
-              <br className="pc" />
-              <Jp>スキャンから制作する受託ラインです。</Jp>
-              <br />
-              <Jp>3DGSとフォトグラメトリで実在のロケーションを取り込み、</Jp>
-              <br className="pc" />
-              <Jp>本番の撮影・合成に使えるアセットに仕上げます。</Jp>
-              <br />
-              <Jp>自社制作の広域メッシュモデルは、</Jp><span className="inline-block">ACES・夜景対応</span><Jp>のまま永久無料で配布します。</Jp>
-            </>
-          )}
-        </p>
-        <div className="mt-7 sm:mt-9 flex flex-wrap justify-center gap-3 sm:gap-4">
-          <Link href={lh("/contact/vfx")} className="rounded-full bg-accent text-white font-bold text-[14px] sm:text-[15px] px-7 sm:px-10 py-3.5 sm:py-4 hover:brightness-95">
-            {en ? "Commission assets" : "アセット制作を相談する"}
-          </Link>
-          <a href="#vfx-data" className="rounded-full border-[1.5px] border-ink text-ink font-semibold text-[14px] sm:text-[15px] px-7 sm:px-10 py-3.5 sm:py-4 hover:bg-ink/[0.05]">
-            {en ? "Free data ↓" : "無料配布データ ↓"}
-          </a>
-        </div>
-      </header>
+            // eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md）
+            <img src={VFX_HERO.src} alt={en ? VFX_HERO.altEn : VFX_HERO.altJa} className="absolute inset-0 w-full h-full object-cover" />
+          )
+        }
+      />
 
-      {/* 画面幅いっぱいの写真。html に zoom が掛かるので vw は --z で割り戻す（globals.css の zoom ルール）。はみ出すスクロールバー分はページ側の overflow-x-clip で切る */}
-      <div className="mx-[calc(50%_-_50vw/var(--z,1))] mt-8 sm:mt-10 relative">
-        {VFX_COMPARE ? (
-          <CompareDiagonal
-            className="w-full aspect-[1440/542] max-sm:aspect-[4/3]"
-            photo={{ src: VFX_COMPARE.photo, alt: en ? "Photo of the crossing" : "交差点の実写" }}
-            cg={{ src: VFX_COMPARE.cg, alt: en ? "CG asset of the same crossing, same camera" : "同じカメラで描いた交差点のCGアセット" }}
-            photoLabel={en ? "PHOTO" : "実写"}
-            cgLabel="CG"
-            handleLabel={en ? "Drag to compare photo and CG" : "ドラッグして実写とCGを見比べる"}
-          />
-        ) : null}
-        {VFX_COMPARE ? (
-          <p className="frame mt-2 text-[11px] sm:text-[12px] text-ink/70 text-right">
-            {en ? "Shibuya Scramble Crossing. Same camera for photo and CG; the CG is a work in progress." : <Jp>渋谷スクランブル交差点。実写とCGは同じカメラ位置です（CGは制作途中の版）。</Jp>}
-          </p>
+      <p className="text-[14px] sm:text-[16px] leading-[1.9] text-ink mt-10 sm:mt-14">
+        {en ? (
+          <>
+            We capture real locations with 3D Gaussian Splatting and photogrammetry and finish them as assets that hold up in the shoot and the comp.
+            <br />
+            Our own wide-area mesh models are distributed free — forever, ACES and night-scene ready.
+          </>
         ) : (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
-            <img src={VFX_HERO.src} alt={en ? VFX_HERO.altEn : VFX_HERO.altJa} className="w-full aspect-[1440/542] max-sm:aspect-[4/3] object-cover" />
-            <span className="absolute bottom-2 right-3 text-[10px] text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,.6)]">{en ? "Image for illustration" : "画像はイメージです"}</span>
+            <Jp>3DGSとフォトグラメトリで実在のロケーションを取り込み、本番の撮影・合成に使えるアセットに仕上げます。</Jp>
+            <br />
+            <Jp>自社制作の広域メッシュモデルは、</Jp><span className="inline-block">ACES・夜景対応</span><Jp>のまま永久無料で配布します。</Jp>
           </>
         )}
-      </div>
+      </p>
 
       <section className="mt-12 sm:mt-16 text-ink">
         <Eyebrow>{en ? "WHAT WE DO / COMMISSIONED ASSETS" : "WHAT WE DO / 受託制作の流れ"}</Eyebrow>
@@ -424,18 +448,6 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         </ul>
       </section>
 
-      <section className="mt-10 sm:mt-12 bg-[#efeeec] rounded-2xl px-6 sm:px-10 py-6 sm:py-9 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-0 text-ink">
-        <h2 className="font-medium text-[14px] sm:text-[16px] lg:pr-10 lg:border-r border-ink/20 border-l-[3px] border-l-accent pl-4 whitespace-nowrap">
-          {en ? "Supported software (first release)" : "第一弾の対応ソフト"}
-        </h2>
-        <ul className="flex flex-wrap lg:flex-nowrap lg:flex-1 gap-x-6 gap-y-2 lg:gap-0">
-          {tools.map((t, i) => (
-            <li key={t} className={`text-[14px] sm:text-[15px] whitespace-nowrap lg:flex-1 lg:text-center ${i > 0 ? "lg:border-l border-ink/20" : ""}`}>
-              {t}
-            </li>
-          ))}
-        </ul>
-      </section>
       <section className="mt-12 sm:mt-16 bg-black text-white px-6 sm:px-12 py-8 sm:py-12">
         <div className="mono text-[12px] tracking-[0.28em] text-[#5ec8e8]">CONTACT / COMMISSION</div>
         <h2 className="font-bold text-[20px] sm:text-[24px] leading-[1.5] mt-3">
@@ -445,7 +457,7 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
           {en ? "Tell us the location and how you'll use it — we'll come back with a plan and an estimate." : <Jp>ロケ地と用途をお知らせいただければ、進め方とお見積りをご案内します。</Jp>}
         </p>
         <Link href={lh("/contact/vfx")} className="inline-block mt-6 rounded-full bg-accent text-white font-bold text-[14px] sm:text-[15px] px-8 sm:px-12 py-3.5 sm:py-4 hover:brightness-95">
-          {en ? "Commission assets" : "アセット制作を相談する"}
+          {en ? "Book a scan shoot" : "撮影はこちらから"}
         </Link>
       </section>
     </>
