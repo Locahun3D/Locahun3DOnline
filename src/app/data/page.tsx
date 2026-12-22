@@ -143,12 +143,6 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
         <DataGrid entries={entries} en={en} lh={lh} locale={locale} />
       )}
 
-      {/* VFX LINE の黒い紹介枠は 2026-12-22 本人指示で相談フォームへのボタン1つに簡略化 */}
-      <div className="mt-12 sm:mt-16">
-        <Link href={lh("/contact/vfx")} className="inline-block rounded-full bg-accent text-white font-bold text-[14px] sm:text-[15px] px-7 sm:px-10 py-3.5 sm:py-4 hover:brightness-95">
-          {en ? "Book a scan shoot →" : "撮影はこちらから →"}
-        </Link>
-      </div>
 
       <section id="how" className="scroll-mt-24 mt-12 border-t border-line pt-8 max-w-[56em] space-y-4 text-[14px] leading-[1.9]">
         <h2 className="font-bold text-[20px] sm:text-[24px] leading-[1.5] text-ink">{en ? "How it works" : "購入の流れと使い道"}</h2>
@@ -216,6 +210,14 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
           )}
         </p>
       </section>
+
+      <ShootCta
+        en={en}
+        lh={lh}
+        eyebrow={en ? "SHOOT / SCANS · TRACKING DATA" : "SHOOT / スキャン撮影・トラッキング用データ"}
+        title={en ? ["Need a location scanned,", "or data for camera tracking?"] : ["ロケ地のスキャンも、", "トラッキング用データの撮影も。"]}
+        body={en ? ["Tell us the location and how you'll use it — we'll come back with a plan and an estimate."] : ["ロケ地と用途をお知らせください。", "撮影の進め方とお見積りをご案内します。"]}
+      />
     </div>
   );
 }
@@ -448,48 +450,38 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         </ul>
       </section>
 
-      <section className="mt-12 sm:mt-16 bg-black text-white px-6 sm:px-12 py-8 sm:py-12">
-        {/* 2026-12-22 本人指示「映画アセット、デジタルツインとしてヒアリングするとこをメインで」。
-            受託の入口＝ヒアリングを主役にし、聞く項目を並べる。 */}
-        <div className="mono text-[12px] tracking-[0.28em] text-[#5ec8e8]">{en ? "HEARING / FILM ASSETS · DIGITAL TWINS" : "HEARING / 映画アセット・デジタルツイン"}</div>
-        <h2 className="font-bold text-[24px] sm:text-[34px] leading-[1.45] mt-3">
-          {en ? (
-            "Film assets or a digital twin — it starts with a hearing."
-          ) : (
-            <>
-              <TitleText text="映画アセットも、デジタルツインも。" />
-              <br />
-              <TitleText text="まずはヒアリングから。" />
-            </>
-          )}
-        </h2>
-        <p className="text-[14px] sm:text-[16px] leading-[1.9] text-white/80 mt-4">
-          {en ? (
-            "We ask about the location, the use, the accuracy and the schedule, then come back with how we'll scan it and an estimate."
-          ) : (
-            <>
-              <Jp>ロケ地・用途・必要な精度と範囲・時期をうかがいます。</Jp>
-              <br />
-              <Jp>そのうえで、スキャンの進め方とお見積りをご案内します。</Jp>
-            </>
-          )}
-        </p>
-        <ul className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/15 border border-white/15 max-w-[760px]">
-          {(en
-            ? [["01", "Location"], ["02", "Use (film / VFX / twin)"], ["03", "Accuracy & area"], ["04", "Schedule"]]
-            : [["01", "ロケ地"], ["02", "用途（映画・VFX・デジタルツイン）"], ["03", "精度・範囲"], ["04", "時期"]]
-          ).map(([n, label]) => (
-            <li key={n} className="bg-black px-4 py-3">
-              <div className="mono text-[11px] tracking-[0.2em] text-[#5ec8e8]">{n}</div>
-              <div className="text-[13px] sm:text-[14px] leading-[1.6] mt-1"><TitleText text={label} /></div>
-            </li>
-          ))}
-        </ul>
-        <Link href={lh("/contact/vfx")} className="inline-block mt-6 rounded-full bg-accent text-white font-bold text-[14px] sm:text-[15px] px-8 sm:px-12 py-3.5 sm:py-4 hover:brightness-95">
-          {en ? "Book a scan shoot" : "撮影はこちらから"}
-        </Link>
-      </section>
+      <ShootCta
+        en={en}
+        lh={lh}
+        eyebrow={en ? "HEARING / FILM ASSETS · DIGITAL TWINS" : "HEARING / 映画アセット・デジタルツイン"}
+        title={en ? ["Film assets or a digital twin —", "it starts with a hearing."] : ["映画アセットも、デジタルツインも。", "まずはヒアリングから。"]}
+        body={en ? ["We ask about the location, the use, the accuracy and the schedule, then come back with how we'll scan it and an estimate."] : ["ロケ地・用途・必要な精度と範囲・時期をうかがいます。", "そのうえで、スキャンの進め方とお見積りをご案内します。"]}
+      />
     </>
+  );
+}
+
+/**
+ * 両ラインのページ末尾に置く撮影相談の黒い枠（2026-12-22 本人「UIに統一性がない」）。
+ * LOCAHUN LINE 側だけボタン単体が浮いていたので、両ラインとも同じ枠・同じボタンにする。
+ * 題名・本文は配列1要素＝1行（句点ごとの改行）。
+ */
+function ShootCta({ en, lh, eyebrow, title, body }: {
+  en: boolean; lh: (href: string) => string; eyebrow: string; title: string[]; body: string[];
+}) {
+  return (
+    <section className="mt-12 sm:mt-16 bg-black text-white px-6 sm:px-12 py-8 sm:py-12">
+      <div className="mono text-[12px] tracking-[0.28em] text-[#5ec8e8]">{eyebrow}</div>
+      <h2 className="font-bold text-[24px] sm:text-[34px] leading-[1.45] mt-3">
+        {title.map((t, i) => <span key={i} className="block">{en ? t : <TitleText text={t} />}</span>)}
+      </h2>
+      <p className="text-[14px] sm:text-[16px] leading-[1.9] text-white/80 mt-4">
+        {body.map((t, i) => <span key={i} className="block">{en ? t : <Jp>{t}</Jp>}</span>)}
+      </p>
+      <Link href={lh("/contact/vfx")} className="inline-block mt-6 sm:mt-8 rounded-full bg-accent text-white font-bold text-[14px] sm:text-[15px] px-8 sm:px-12 py-3.5 sm:py-4 hover:brightness-95">
+        {en ? "Book a scan shoot" : "撮影はこちらから"}
+      </Link>
+    </section>
   );
 }
 
