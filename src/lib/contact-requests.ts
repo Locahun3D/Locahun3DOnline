@@ -16,7 +16,7 @@ import { z } from "zod";
  *   読み出しは safeParse なので、enum から外すと**保存済みの問い合わせが
  *   管理画面から黙って消える**（履歴の消失＝復旧不能）。
  */
-export const CONTACT_TYPES = ["request", "listing", "license", "scan"] as const;
+export const CONTACT_TYPES = ["request", "listing", "license", "scan", "vfx"] as const;
 /** 受付終了したが、保存済みレコードのために型として残す種別。 */
 export const LEGACY_CONTACT_TYPES = ["bug", "general"] as const;
 export type ContactType = (typeof CONTACT_TYPES)[number] | (typeof LEGACY_CONTACT_TYPES)[number];
@@ -37,6 +37,8 @@ export const CONTACT_TYPE_LABEL: Record<ContactType, string> = {
   // ⚠ 表記は本人指示どおり「制作側」。社内の他所は「制作」表記が多いので、
   //   統一するかどうかは本人確認事項（勝手に直さない）。
   scan: "制作側スキャン依頼",
+  // VFX LINE（/data?line=vfx）の相談ボタンの行き先（2026-12-22 本人指示「メールフォームに飛ぶように」）。
+  vfx: "VFXアセット制作のご相談",
 };
 
 export const contactStatusSchema = z.enum(["new", "read", "archived"]);

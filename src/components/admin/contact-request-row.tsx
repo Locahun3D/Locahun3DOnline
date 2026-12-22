@@ -20,6 +20,7 @@ const CONTACT_TYPE_LABEL: Record<ContactType, string> = {
   // ⚠ src/lib/contact-requests.ts の CONTACT_TYPE_LABEL と一字一句そろえること
   //   （このファイルは client なので複製している）。
   scan: "制作側スキャン依頼",
+  vfx: "VFXアセット制作のご相談",
 };
 
 function fmtDate(iso: string) {

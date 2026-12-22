@@ -48,9 +48,9 @@ const HUB_CARDS: { type: ContactType; desc: string; descEn: string; go: string; 
   },
   {
     type: "listing",
-    desc: "スタジオ・ロケ地のオーナー様。物件を3Dスキャンして掲載しませんか。掲載費は期限なしで無料、3Dスキャンの計測費も2026年12月31日まで無料です。",
+    desc: "スタジオ・ロケ地のオーナー様。物件を3Dスキャンして掲載しませんか。掲載費は期限なしで無料です。",
     descEn:
-      "Studio and location owners — list your space with a 3D scan. Listing is free with no expiry, and the 3D scan fee is also free through Dec 31, 2026.",
+      "Studio and location owners — list your space with a 3D scan. Listing is free with no expiry.",
     go: "掲載のご案内へ",
     goEn: "Go to listing inquiry",
   },
@@ -69,6 +69,14 @@ const HUB_CARDS: { type: ContactType; desc: string; descEn: string; go: string; 
     descEn: "Request a scan of a location or facility for your shoot. Comes with an estimate simulator.",
     go: "依頼フォームへ",
     goEn: "Go to scan request",
+  },
+  {
+    // 2026-12-22 新設。VFX LINE の受託（スキャンから映画・VFX向けアセットを制作）。
+    type: "vfx",
+    desc: "映画・VFX向けの高品質アセットを、スキャンから制作するご相談。",
+    descEn: "Commission high-quality film and VFX assets built from scans.",
+    go: "相談フォームへ",
+    goEn: "Go to consultation form",
   },
 ];
 
@@ -119,7 +127,7 @@ export default async function ContactHubPage() {
       {/* ⚠ 列数は残っている窓口の数に合わせる。「ご相談」を廃止した際に
           sm:grid-cols-3 のままだったので、2枚が細いまま右1枠が空いていた。
           2026-08-16 に「制作側スキャン依頼」を追加して3枚になったので3列へ戻した。 */}
-      <div data-contact-options className="grid sm:grid-cols-3 gap-4 max-w-[1040px] mx-auto">
+      <div data-contact-options className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-[1040px] mx-auto">
         {CONTACT_TYPES.filter((type) => type !== "listing").map((type) => {
           const card = HUB_CARDS.find((c) => c.type === type)!;
           return (
@@ -213,8 +221,7 @@ export default async function ContactHubPage() {
               q: ["自分の物件も掲載できますか？", "Can I list my own space?"],
               a: [
                 <>
-                  できます。約 20 分のスキャン 1 回で掲載でき、現在はキャンペーンにより掲載費は無料です
-                  （2026年12月31日まで）。
+                  できます。約 20 分のスキャン 1 回で掲載でき、現在はキャンペーンにより掲載費は無料です。
                   <br />
                   ロケハン3Dでは、今後もスキャン以降の掲載費は無料です。
                   <Link href={lh("/contact/listing")} className="text-accent hover:underline">
@@ -224,7 +231,7 @@ export default async function ContactHubPage() {
                 </>,
                 <>
                   Yes. One ~20-minute scan gets you listed, and listing is currently free
-                  during our launch campaign (through Dec 31, 2026).
+                  during our launch campaign.
                   <br />
                   At Locahun 3D, listing stays free going forward once you&apos;ve completed a
                   scan. Apply via the{" "}
@@ -319,4 +326,5 @@ const CONTACT_TYPE_LABEL_EN: Record<(typeof CONTACT_TYPES)[number], string> = {
   listing: "List your space",
   license: "Data use & partnerships",
   scan: "Scan request",
+  vfx: "VFX asset production",
 };

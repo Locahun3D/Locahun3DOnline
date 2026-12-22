@@ -68,7 +68,7 @@ export default function ContactForm({
   const renderedAtRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   /** 返信が前提の窓口（担当者名・メール必須）。サーバー側の検証と対。 */
-  const needsReply = type === "listing" || type === "scan";
+  const needsReply = type === "listing" || type === "scan" || type === "vfx";
 
   // ⚠ ボット判定用のレンダー時刻。これが無いと送信が「速すぎる」扱いで
   //    弾かれ得るので、フォームの種別に関係なく必ず入れる。
@@ -304,6 +304,30 @@ ${licenseTarget.targetUrl}
           </>
         )}
 
+        {type === "vfx" && (
+          <>
+            <Field en={en} label={en ? "Company (optional)" : "会社名・屋号（任意）"}>
+              <input name="company" type="text" placeholder={en ? "Acme Pictures" : "株式会社〇〇"} className={inputClass} />
+            </Field>
+            <Field
+              en={en}
+              label={en ? "What would you like made?" : "ご相談の内容"}
+              required
+              note={en ? "location, use (film / VFX / VP), deadline" : "ロケ地・用途（映画・VFX・VPなど）・時期"}
+            >
+              <textarea
+                name="message"
+                rows={6}
+                required
+                placeholder={en
+                  ? "e.g. We need a night-ready asset of a shopping street in Tokyo for a feature film, for UE5. Shooting in April."
+                  : "例: 映画の背景として、都内の商店街を夜景込みでアセット化したい。UE5で使用。4月撮影予定。"}
+                className={`${inputClass} leading-relaxed resize-y`}
+              />
+            </Field>
+          </>
+        )}
+
         {/* ⚠ 連絡先の要否は type ごとに変える。掲載依頼(listing)とスキャン依頼(scan)は
             こちらから見積・日程を返す前提なので担当者名とメールを必須にする
             （サーバー側 contact-actions の requiredContactSchema と対にすること）。 */}
@@ -312,7 +336,7 @@ ${licenseTarget.targetUrl}
             <Field
               en={en}
               label={
-                type === "listing" || type === "scan"
+                type === "listing" || type === "scan" || type === "vfx"
                   ? en
                     ? "Contact person"
                     : "ご担当者名"

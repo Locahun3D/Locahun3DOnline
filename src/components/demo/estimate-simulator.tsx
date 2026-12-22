@@ -302,9 +302,6 @@ export default function EstimateSimulator({
             <span className="text-[12.5px] text-ink">
               {en ? "Discount applied " : "割引適用 "}
               <strong className="font-black text-accent">50% OFF</strong>
-              <span className="block sm:inline sm:ml-2.5 sm:pl-2.5 sm:border-l sm:border-accent/35 text-muted">
-                {en ? "Until Dec 31, 2026" : "2026年12月31日まで"}
-              </span>
             </span>
           </div>
 
@@ -334,14 +331,13 @@ export default function EstimateSimulator({
               <>
                 * Excl. tax, approximate. The final quote is provided after we discuss your
                 requirements.
-                <br />* Launch campaign pricing, valid until December 31, 2026. Standard rates apply
-                afterwards.
+                <br />* Launch campaign pricing. Standard rates apply afterwards.
               </>
             ) : (
               <>
                 ※ 税抜・概算。最終見積は内容ヒアリング後にご提示します。
                 <br />※
-                ローンチキャンペーン（2026年12月31日まで）の特別価格です。期間終了後は通常価格に戻ります。
+                ローンチキャンペーンの特別価格です。期間終了後は通常価格に戻ります。
               </>
             )}
           </p>

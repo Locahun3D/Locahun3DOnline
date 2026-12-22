@@ -126,7 +126,7 @@ export async function submitContactRequestAction(
     raw.message = `${estimate}\n\n${raw.message}`.slice(0, 4000);
   }
   const parsed =
-    raw.type === "listing" || raw.type === "scan"
+    raw.type === "listing" || raw.type === "scan" || raw.type === "vfx"
       ? requiredContactSchema.safeParse(raw)
       : inputSchema.safeParse(raw);
   if (!parsed.success) {

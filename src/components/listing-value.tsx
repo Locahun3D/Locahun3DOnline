@@ -42,7 +42,6 @@ function sentenceBreaks(text: string) {
   );
 }
 
-const FREE_UNTIL = "2026年12月31日";
 /** データ販売分配率。/terms/listing-revenue-share と必ず一致させること。 */
 const DATA_SALE_SHARE = "20%";
 
@@ -60,7 +59,7 @@ export default function ListingValue({ en }: { en: boolean }) {
     },
     {
       label: en ? "3D scan" : "3Dスキャン計測",
-      term: en ? `Free through Dec 31, ${FREE_UNTIL.slice(0, 4)}` : `${FREE_UNTIL}まで`,
+      term: en ? "During the campaign" : "キャンペーン中",
       termAccent: false,
       body: en
         ? "One visit of about 20 minutes. Only this part is tied to the campaign period."

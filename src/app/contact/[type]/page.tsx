@@ -64,6 +64,12 @@ const COPY: Partial<
     lede: "データの再配布・AI学習データとしての利用・APIやデータ連携のご相談など。案件ごとに条件が異なるため、まずは気軽にご相談ください。",
     ledeEn: "Redistribution, use as AI training data, API or data-partnership ideas — terms vary by case, so just reach out and let's talk.",
   },
+  vfx: {
+    title: "VFXアセット制作のご相談",
+    titleEn: "VFX asset production",
+    lede: "映画・VFX向けの高品質アセットを、ロケ地のスキャンから制作します。ロケ地・用途・時期をお知らせいただければ、進め方とお見積りをご案内します。",
+    ledeEn: "We build high-quality film and VFX assets from scans of real locations. Tell us the location, how you'll use it and when — we'll come back with a plan and an estimate.",
+  },
 };
 
 export async function generateMetadata({

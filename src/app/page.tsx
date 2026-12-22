@@ -200,8 +200,8 @@ const SERVICE_SEGMENTS: Array<{
       ["内覧対応を削減", "Fewer walk-in viewings"],
       ["問い合わせが直接届く", "Inquiries reach you directly"],
       [
-        "現在キャンペーンで掲載無料（2026年12月31日まで）",
-        "Free listing during our launch campaign (through Dec 31, 2026)",
+        "現在キャンペーンで掲載無料",
+        "Free listing during our launch campaign",
       ],
     ],
     actions: [
