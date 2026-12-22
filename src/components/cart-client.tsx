@@ -172,7 +172,7 @@ export default function CartClient() {
   );
 
   const usageLink = (
-    <a href={`https://web.locahun3d.com/${en ? "en/" : ""}works/index.html#blog`} className="inline-flex items-center min-h-[44px] text-[13px] text-accent underline underline-offset-4">
+    <a href={`/${en ? "en/" : ""}works/index.html#blog`} className="inline-flex items-center min-h-[44px] text-[13px] text-accent underline underline-offset-4">
       {en ? "How to use the data →" : "データの活用方法について →"}
     </a>
   );

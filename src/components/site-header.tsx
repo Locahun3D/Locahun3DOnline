@@ -14,10 +14,10 @@ import { getLocale } from "@/lib/i18n/server";
 import { localizedHref, translate, type DictKey } from "@/lib/i18n/dictionaries";
 
 /**
- * ナビ。`external` は別ドメイン（works）へのリンク。`<Link>` ではなく素の `<a>` に
+ * ナビ。`external` は works（取り込みHTML）へのリンク。`<Link>` ではなく素の `<a>` に
  * するためのフラグで、**同一タブで開く**（2026-08-27 本人指示）。
- * ⚠ works の URL は不変（本人指示 2026-08-16）。X で共有済みのリンクを全部生かすため、
- *   web.locahun3d.com/works/ のまま。EN は /en/works/。
+ * 2026-12-23 本人指示: 行き先は locahun3d.com/works/（EN は /en/works/）。
+ * 共有済みの web.locahun3d.com/works/** も今までどおり開ける（middleware は変えない）。
  */
 const NAV: { href: string; key: DictKey; code: string; external?: boolean }[] = [
   { href: "/properties", key: "nav.properties", code: "0.1" },
@@ -214,7 +214,7 @@ export default async function SiteHeader() {
                     //    「別タブになる・別サイトへ飛ばされる感じが良くない」）。
                     //    works 側もヘッダー/フッターをこのページと同じ見た目に揃えたので、
                     //    同一タブで遷移してもサイトを離れた感じにならない。
-                    href={`https://web.locahun3d.com${locale === "en" ? "/en" : ""}${n.href}`}
+                    href={onlineHref(`${locale === "en" ? "/en" : ""}${n.href}`, onWorksHost)}
                     className={cls}
                   >
                     {code}

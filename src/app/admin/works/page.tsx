@@ -19,7 +19,7 @@ const LABEL: Record<WorksStatus, string> = {
   removed: "削除",
 };
 
-const WORKS_ORIGIN = "https://web.locahun3d.com";
+const WORKS_ORIGIN = "https://locahun3d.com";
 
 /** 2026-09-20: 一覧では全記事に付く「｜ロケハン3D 技術ブログ」等のサイト名の尾を省く（見分けに不要）。 */
 function shortTitle(title: string) {

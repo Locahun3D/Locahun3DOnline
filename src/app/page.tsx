@@ -397,10 +397,10 @@ const DETAILS: Array<{
       "The data also supports uses beyond previz — AI model training sets, digital twins for factories and commercial facilities, and disaster-prevention or training simulations. AI-training use needs prior consultation and a separate agreement, but it's an area we're genuinely excited about — reach out and let's talk.",
     ],
     link: { href: "/contact/license", text: ["活用について相談する →", "Ask about use cases →"] },
-    // 2026-08-16 本人指示「技術ブログにも誘導して」。works は外部(URL不変)なので extLink。
+    // 2026-08-16 本人指示「技術ブログにも誘導して」。works は素の <a> で開くので extLink。
     extLink: {
-      href: "https://web.locahun3d.com/works/index.html",
-      hrefEn: "https://web.locahun3d.com/en/works/index.html",
+      href: "/works/index.html",
+      hrefEn: "/en/works/index.html",
       text: ["技術ブログで事例を見る →", "See examples on the tech blog →"],
     },
   },

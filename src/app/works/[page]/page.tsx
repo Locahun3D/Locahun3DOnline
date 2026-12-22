@@ -75,7 +75,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       siteName: page.og.siteName ?? undefined,
       title: page.og.title ?? page.title,
       description: page.og.description ?? page.description ?? undefined,
-      url: page.og.url ?? undefined,
+      url: locale === "en" ? enUrl : jaUrl,
       images: page.og.image ? [{ url: page.og.image, width: 1200, height: 630 }] : undefined,
     },
     twitter: {
