@@ -41,7 +41,7 @@ const ja = {
   "nav.works": "実績＆ブログ",
   "nav.contact": "お問い合わせ",
   // 3Dスキャンデータのダウンロード販売一覧（/data・2026-09-26）。
-  "nav.data": "データ販売",
+  "nav.data": "データ制作",
   "nav.menuOpen": "メニューを開く",
   "nav.menuClose": "メニューを閉じる",
   "auth.login": "ログイン",

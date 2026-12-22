@@ -51,7 +51,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
-/** 2026-12-21 本人指示: /data を「Locahun LINE」（ロケハン・3DGS）と「VFX LINE」（映画・VFX向け高品質アセットをスキャンから作る受託ラインが主、自社データの無料配布は副。本人指示 2026-12-21）の2本立てにし、ページ上で切り替える。?line=vfx で VFX Line。 */
+/** 2026-12-21 本人指示: /data を「LOCAHUN LINE」（ロケハン・3DGS）と「VFX LINE」（映画・VFX向け高品質アセットをスキャンから作る受託ラインが主、自社データの無料配布は副。本人指示 2026-12-21）の2本立てにし、ページ上で切り替える。?line=vfx で VFX Line。 */
 type DataLine = "3dgs" | "vfx";
 
 export default async function DataSalesPage({ searchParams }: { searchParams: Promise<{ line?: string }> }) {
@@ -67,13 +67,13 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
         <VfxLine en={en} lh={lh} />
         <section className="mt-16 sm:mt-24">
           <Eyebrow>NEXT / LOCAHUN LINE</Eyebrow>
-          <h2 className="font-bold text-[32px] sm:text-[52px] lg:text-[64px] leading-[1.25] mt-5 text-ink">
-            Locahun LINE
-            <span className="block sm:inline font-semibold text-[18px] sm:text-[30px] lg:text-[36px] sm:ml-4">
+          <h2 className="font-bold text-[24px] sm:text-[32px] lg:text-[38px] leading-[1.4] mt-5 text-ink">
+            LOCAHUN LINE
+            <span className="block sm:inline font-semibold text-[16px] sm:text-[22px] lg:text-[24px] sm:ml-4">
               {en ? "— scan data of real studios and streets" : "— 実在のスタジオ・街並みのスキャンデータ"}
             </span>
           </h2>
-          <p className="font-medium text-[14px] sm:text-[18px] text-ink mt-3 mb-6 leading-[1.8]">
+          <p className="font-medium text-[14px] sm:text-[16px] lg:text-[17px] leading-[1.8] text-ink mt-3 mb-6">
             {en ? (
               <>Real studios and streets, scanned with 3DGS.<br />PLY / OBJ files under the license you choose.</>
             ) : (
@@ -83,7 +83,7 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
           <DataGrid entries={entries.slice(0, 3)} en={en} lh={lh} locale={locale} />
           <div className="mt-6">
             <Link href={lh("/data")} className="mono text-[12px] tracking-[0.18em] uppercase text-accent underline underline-offset-4">
-              {en ? "See all Locahun LINE data →" : "Locahun LINE をすべて見る →"}
+              {en ? "See all LOCAHUN LINE data →" : "LOCAHUN LINE をすべて見る →"}
             </Link>
           </div>
         </section>
@@ -105,8 +105,8 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
 
       <header className="text-center mb-10 sm:mb-14">
         <Eyebrow center>LOCAHUN 3D / LOCAHUN LINE</Eyebrow>
-        <h1 className="serif font-bold text-[52px] sm:text-[96px] leading-[1.05] mt-6 tracking-[-0.01em]">Locahun LINE</h1>
-        <p className="text-[14px] sm:text-[16px] leading-[1.9] mt-5 mx-auto max-w-[44em]">
+        <h1 className="font-bold text-[44px] sm:text-[92px] lg:text-[128px] leading-none tracking-[-0.02em] mt-6 sm:mt-8">LOCAHUN LINE</h1>
+        <p className="font-medium text-[15px] sm:text-[19px] lg:text-[22px] leading-[1.8] mt-5 sm:mt-6 mx-auto">
           {en ? (
             <>
               Studios, streets and locations in Japan, captured on site with 3D Gaussian Splatting.
@@ -131,7 +131,7 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
       </header>
 
       {entries.length === 0 ? (
-        <p className="text-[14px] text-muted">
+        <p className="font-medium text-[14px] sm:text-[16px] lg:text-[17px] leading-[1.8] text-muted">
           {en
             ? "No scenes are on sale right now."
             : "現在、販売中のシーンはありません。"}
@@ -141,18 +141,18 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
       )}
 
       <Link href={lh("/data") + "?line=vfx"} className="group mt-14 sm:mt-20 block bg-black text-white px-6 sm:px-12 py-8 sm:py-12">
-        <div className="mono text-[11px] tracking-[0.28em] text-[#ffb454]">NEXT / VFX LINE — {en ? "COMMISSIONED ASSETS" : "受託制作"}</div>
-        <div className="serif font-bold text-[34px] sm:text-[56px] leading-[1.1] mt-3">VFX LINE</div>
-        <p className="text-[14px] text-white/75 mt-3">
+        <div className="mono text-[11px] tracking-[0.28em] text-[#5ec8e8]">NEXT / VFX LINE — {en ? "COMMISSIONED ASSETS" : "受託制作"}</div>
+        <div className="font-bold text-[24px] sm:text-[32px] lg:text-[38px] leading-[1.4] mt-3">VFX LINE</div>
+        <p className="font-medium text-[14px] sm:text-[16px] lg:text-[17px] leading-[1.8] text-white/75 mt-3">
           {en ? "High-quality film and VFX assets, built from scans of real locations on commission." : <Jp>映画・VFX向けの高品質アセットを、スキャンから受託制作しています。</Jp>}
         </p>
-        <span className="inline-block mt-5 mono text-[12px] tracking-[0.18em] uppercase text-[#ffb454] group-hover:underline underline-offset-4">
+        <span className="inline-block mt-5 mono text-[12px] tracking-[0.18em] uppercase text-[#5ec8e8] group-hover:underline underline-offset-4">
           {en ? "See VFX LINE →" : "VFX LINE を見る →"}
         </span>
       </Link>
 
-      <section className="mt-12 border-t border-line pt-8 max-w-[56em] space-y-4 text-[14px] leading-[1.9]">
-        <h2 className="ui-section-title">{en ? "How it works" : "購入の流れと使い道"}</h2>
+      <section className="mt-12 border-t border-line pt-8 max-w-[56em] space-y-4 font-medium text-[14px] sm:text-[16px] lg:text-[17px] leading-[1.8]">
+        <h2 className="font-bold text-[24px] sm:text-[32px] lg:text-[38px] leading-[1.4] text-ink">{en ? "How it works" : "購入の流れと使い道"}</h2>
         <p className="text-muted">
           {en ? (
             <>
@@ -198,7 +198,7 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
             </>
           )}
         </p>
-        <p className="text-[13px] text-muted">
+        <p className="text-[12px] sm:text-[13px] text-muted">
           {en ? (
             <>
               Terms:{" "}
@@ -236,7 +236,7 @@ function Eyebrow({ children, center }: { children: React.ReactNode; center?: boo
  */
 function LineTabs({ line, en, lh }: { line: DataLine; en: boolean; lh: (href: string) => string }) {
   const tabs: { id: DataLine; href: string; name: string; sub?: string }[] = [
-    { id: "3dgs", href: lh("/data"), name: "Locahun LINE", sub: en ? "Location scan data" : "ロケハン・3DGSデータ" },
+    { id: "3dgs", href: lh("/data"), name: "LOCAHUN LINE", sub: en ? "Location scan data" : "ロケハン・3DGSデータ" },
     { id: "vfx", href: lh("/data") + "?line=vfx", name: "VFX LINE", sub: en ? "Film & VFX assets, commissioned" : "映画・VFXアセット受託" },
   ];
   return (
@@ -249,12 +249,12 @@ function LineTabs({ line, en, lh }: { line: DataLine; en: boolean; lh: (href: st
               key={t.id}
               href={t.href}
               aria-current={on ? "page" : undefined}
-              className={`rounded-full text-center px-3 transition flex flex-col justify-center min-h-[60px] sm:min-h-[90px] text-ink ${
-                on ? "bg-[#f7b04c]" : "hover:bg-ink/[0.05]"
+              className={`rounded-full text-center px-3 transition flex flex-col justify-center min-h-[60px] sm:min-h-[90px] ${
+                on ? "bg-accent text-white" : "text-ink hover:bg-ink/[0.05]"
               }`}
             >
-              <span className="font-bold text-[20px] sm:text-[31px] leading-none whitespace-nowrap">{t.name}</span>
-              {t.sub && <span className="font-medium text-[10px] sm:text-[15px] mt-1.5 whitespace-nowrap">{t.sub}</span>}
+              <span className="font-bold text-[16px] sm:text-[28px] leading-none whitespace-nowrap">{t.name}</span>
+              {t.sub && <span className="font-medium text-[10px] sm:text-[14px] mt-1.5 whitespace-nowrap">{t.sub}</span>}
             </Link>
           );
         })}
@@ -285,7 +285,7 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 function FeatureIcon({ id }: { id: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className="w-9 h-9 sm:w-[58px] sm:h-[58px] lg:w-[66px] lg:h-[66px] shrink-0 fill-none stroke-[#ffb454] [stroke-width:2] [stroke-linejoin:round] [stroke-linecap:round]">
+    <svg viewBox="0 0 32 32" aria-hidden className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 fill-none stroke-[var(--color-accent)] [stroke-width:2] [stroke-linejoin:round] [stroke-linecap:round]">
       {ICONS[id]}
     </svg>
   );
@@ -319,9 +319,9 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
               <span className="inline-block w-20 border-t border-ink/50" /> 00:00:00:00 <span aria-hidden>▶</span>
             </span>
           </div>
-          <h1 className="font-bold text-[64px] sm:text-[110px] lg:text-[166px] leading-none tracking-[-0.02em]">VFX LINE</h1>
+          <h1 className="font-bold text-[44px] sm:text-[92px] lg:text-[128px] leading-none tracking-[-0.02em]">VFX LINE</h1>
         </div>
-        <p className="font-medium text-[15px] sm:text-[22px] lg:text-[31px] leading-[1.7] mt-5 sm:mt-6 mx-auto">
+        <p className="font-medium text-[15px] sm:text-[19px] lg:text-[22px] leading-[1.8] mt-5 sm:mt-6 mx-auto">
           {en ? (
             <>
               VFX LINE builds high-quality assets for film and VFX from scans, on commission.
@@ -345,10 +345,10 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
           )}
         </p>
         <div className="mt-7 sm:mt-9 flex flex-wrap justify-center gap-3 sm:gap-4">
-          <Link href={lh("/contact/scan")} className="rounded-full bg-[#f7b04c] text-black font-bold text-[15px] sm:text-[19px] px-7 sm:px-10 py-3.5 sm:py-4 hover:brightness-95">
+          <Link href={lh("/contact/scan")} className="rounded-full bg-accent text-white font-bold text-[15px] sm:text-[17px] px-7 sm:px-10 py-3.5 sm:py-4 hover:brightness-95">
             {en ? "Commission assets" : "アセット制作を相談する"}
           </Link>
-          <a href="#vfx-data" className="rounded-full border-[1.5px] border-ink text-ink font-semibold text-[15px] sm:text-[19px] px-7 sm:px-10 py-3.5 sm:py-4 hover:bg-ink/[0.05]">
+          <a href="#vfx-data" className="rounded-full border-[1.5px] border-ink text-ink font-semibold text-[15px] sm:text-[17px] px-7 sm:px-10 py-3.5 sm:py-4 hover:bg-ink/[0.05]">
             {en ? "Free data ↓" : "無料配布データ ↓"}
           </a>
         </div>
@@ -384,9 +384,9 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         <ol className="grid md:grid-cols-3 gap-px bg-ink/20 border border-ink/20 mt-6">
           {(en ? [["01","Scan","Studios to whole city blocks, captured with 3D Gaussian Splatting and photogrammetry."],["02","Asset build","Finished as high-quality HDR meshes with exposure matched to the plate. Ads and brands swapped for fictional ones, with the real versions kept."],["03","Delivery","Delivered ready to shoot and comp in Blender, 3ds Max, Unreal Engine, Unity or Omniverse."]] : [["01","スキャン","3DGSとフォトグラメトリで、スタジオから街区まで実在の場所を取り込みます。"],["02","アセット制作","実写と露出を合わせたHDRの高品質メッシュに仕上げます。広告・ブランドは架空に差し替え、実在版も残します。"],["03","納品","Blender・3ds Max・Unreal Engine・Unity・Omniverse 向けに、そのまま撮影・合成に使える形で納品します。"]]).map(([n, t, d]) => (
             <li key={n} className="bg-bg px-6 sm:px-8 py-7 sm:py-9">
-              <div className="mono text-[13px] sm:text-[15px] tracking-[0.2em] text-[#d98a1c]">{n}</div>
-              <h3 className="font-bold text-[20px] sm:text-[26px] mt-2">{t}</h3>
-              <p className="font-medium text-[14px] sm:text-[17px] leading-[1.8] mt-3">{en ? d : <Jp>{d}</Jp>}</p>
+              <div className="mono text-[13px] sm:text-[15px] tracking-[0.2em] text-accent">{n}</div>
+              <h3 className="font-bold text-[19px] sm:text-[22px] mt-2">{t}</h3>
+              <p className="font-medium text-[14px] sm:text-[16px] lg:text-[17px] leading-[1.8] mt-3">{en ? d : <Jp>{d}</Jp>}</p>
             </li>
           ))}
         </ol>
@@ -397,22 +397,22 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
       </div>
       <section className="grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-0 mt-8 sm:mt-10 text-ink">
         <div className="lg:pr-14 lg:border-r border-ink/25">
-          <h2 className="font-semibold text-[20px] sm:text-[28px] lg:text-[33px] leading-[1.6]">
+          <h2 className="font-bold text-[24px] sm:text-[32px] lg:text-[38px] leading-[1.4]">
             {en ? (
               <>From VFX production to high-precision digital twins:<br />wide-area scene data for real productions.</>
             ) : (
               <><Jp>VFX制作から高精度デジタルツインまで、</Jp><br /><Jp>実制作で使える広域シーンデータ。</Jp></>
             )}
           </h2>
-          <div className="w-[70px] border-t-[3px] border-[#f7b04c] mt-4 mb-6" />
-          <p className="font-medium text-[15px] sm:text-[21px] lg:text-[26px] leading-[1.65]">
+          <div className="w-[70px] border-t-[3px] border-accent mt-4 mb-6" />
+          <p className="font-medium text-[14px] sm:text-[16px] lg:text-[17px] leading-[1.8]">
             {en ? (
               <>HDR ready, exposure matched to the real photography,<br />built as assets that anticipate AI-driven control.</>
             ) : (
               <><Jp>HDR対応、露出を実写と完全整合、</Jp><br /><Jp>AI制御も見越したアセット群です。</Jp></>
             )}
           </p>
-          <p className="font-medium text-[15px] sm:text-[21px] lg:text-[26px] leading-[1.65] mt-3">
+          <p className="font-medium text-[14px] sm:text-[16px] lg:text-[17px] leading-[1.8] mt-3">
             {en ? (
               <>Real ads and brands are replaced with fictional ones.<br />The real signage is included too, so you can choose per use.</>
             ) : (
@@ -424,36 +424,36 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
           {features.map(([id, label], i) => (
             <li
               key={id}
-              className={`flex items-center justify-center gap-4 sm:gap-6 py-6 sm:py-9 px-2 ${i < 2 ? "border-b border-ink/20" : ""} ${i % 2 === 0 ? "border-r border-ink/20" : ""}`}
+              className={`flex items-center justify-center gap-4 sm:gap-6 py-5 sm:py-7 px-2 ${i < 2 ? "border-b border-ink/20" : ""} ${i % 2 === 0 ? "border-r border-ink/20" : ""}`}
             >
               <FeatureIcon id={id} />
-              <span className="font-semibold text-[16px] sm:text-[25px] lg:text-[27px] whitespace-nowrap">{label}</span>
+              <span className="font-semibold text-[15px] sm:text-[19px] whitespace-nowrap">{label}</span>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="mt-10 sm:mt-12 bg-[#efeeec] rounded-2xl px-6 sm:px-10 py-6 sm:py-9 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-0 text-ink">
-        <h2 className="font-semibold text-[17px] sm:text-[25px] lg:text-[28px] lg:pr-10 lg:border-r border-ink/20 border-l-[3px] border-l-[#f7b04c] pl-4 whitespace-nowrap">
+        <h2 className="font-semibold text-[15px] sm:text-[19px] lg:pr-10 lg:border-r border-ink/20 border-l-[3px] border-l-accent pl-4 whitespace-nowrap">
           {en ? "Supported software (first release)" : "第一弾の対応ソフト"}
         </h2>
         <ul className="flex flex-wrap lg:flex-nowrap lg:flex-1 gap-x-6 gap-y-2 lg:gap-0">
           {tools.map((t, i) => (
-            <li key={t} className={`font-medium text-[15px] sm:text-[21px] lg:text-[23px] whitespace-nowrap lg:flex-1 lg:text-center ${i > 0 ? "lg:border-l border-ink/20" : ""}`}>
+            <li key={t} className={`font-medium text-[15px] sm:text-[17px] whitespace-nowrap lg:flex-1 lg:text-center ${i > 0 ? "lg:border-l border-ink/20" : ""}`}>
               {t}
             </li>
           ))}
         </ul>
       </section>
       <section className="mt-12 sm:mt-16 bg-black text-white px-6 sm:px-12 py-10 sm:py-14 text-center">
-        <div className="mono text-[12px] tracking-[0.28em] text-[#ffb454]">CONTACT / COMMISSION</div>
-        <h2 className="font-bold text-[26px] sm:text-[40px] leading-[1.4] mt-3">
+        <div className="mono text-[12px] tracking-[0.28em] text-[#5ec8e8]">CONTACT / COMMISSION</div>
+        <h2 className="font-bold text-[24px] sm:text-[32px] lg:text-[38px] leading-[1.4] mt-3">
           {en ? "Need assets of a real location?" : <Jp>スキャンからのアセット制作、ご相談ください。</Jp>}
         </h2>
-        <p className="font-medium text-[14px] sm:text-[17px] text-white/80 mt-3 leading-[1.8]">
+        <p className="font-medium text-[14px] sm:text-[16px] lg:text-[17px] leading-[1.8] text-white/80 mt-3">
           {en ? "Tell us the location and how you'll use it — we'll come back with a plan and an estimate." : <Jp>ロケ地と用途をお知らせいただければ、進め方とお見積りをご案内します。</Jp>}
         </p>
-        <Link href={lh("/contact/scan")} className="inline-block mt-6 rounded-full bg-[#f7b04c] text-black font-bold text-[15px] sm:text-[19px] px-8 sm:px-12 py-3.5 sm:py-4 hover:brightness-95">
+        <Link href={lh("/contact/scan")} className="inline-block mt-6 rounded-full bg-accent text-white font-bold text-[15px] sm:text-[17px] px-8 sm:px-12 py-3.5 sm:py-4 hover:brightness-95">
           {en ? "Commission assets" : "アセット制作を相談する"}
         </Link>
       </section>

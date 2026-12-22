@@ -62,7 +62,7 @@ export default function CompareDiagonal({
       <span className="absolute top-3 left-3 sm:top-5 sm:left-6 bg-black/70 text-white font-bold text-[12px] sm:text-[15px] tracking-[0.12em] px-3 py-1 pointer-events-none">
         {photoLabel}
       </span>
-      <span className="absolute bottom-3 right-3 sm:bottom-5 sm:right-6 bg-[#f7b04c] text-black font-bold text-[12px] sm:text-[15px] tracking-[0.12em] px-3 py-1 pointer-events-none">
+      <span className="absolute bottom-3 right-3 sm:bottom-5 sm:right-6 bg-accent text-white font-bold text-[12px] sm:text-[15px] tracking-[0.12em] px-3 py-1 pointer-events-none">
         {cgLabel}
       </span>
       <button
@@ -76,7 +76,7 @@ export default function CompareDiagonal({
           if (e.key === "ArrowLeft") setP((v) => Math.max(0, v - 5));
           if (e.key === "ArrowRight") setP((v) => Math.min(100, v + 5));
         }}
-        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white text-black shadow-[0_2px_10px_rgba(0,0,0,.35)] flex items-center justify-center cursor-ew-resize focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7b04c]"
+        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white text-black shadow-[0_2px_10px_rgba(0,0,0,.35)] flex items-center justify-center cursor-ew-resize focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
         style={{ left: `${p}%` }}
       >
         <svg viewBox="0 0 24 24" aria-hidden className="w-6 h-6 fill-none stroke-current [stroke-width:2]">
