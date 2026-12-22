@@ -7,6 +7,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
 import { fmtDateOnlyJST } from "@/lib/date-format";
 import { localizeProperty } from "@/lib/schemas";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -54,7 +55,7 @@ export default async function UnlockedScenesPage() {
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          {en ? "Viewing history" : "閲覧履歴・解除済みシーン"}
+          <TitleText text={en ? "Viewing history" : "閲覧履歴・解除済みシーン"} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted max-w-[60ch]">
           {en

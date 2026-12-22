@@ -38,6 +38,13 @@ export default function LangToggle({
   return (
     <a
       href={isJa ? enHref : jaHref}
+      // クエリ（/data?line=vfx 等）と #アンカーを引き継ぐ。落とすと別ページ（LOCAHUN LINE 側）に
+      // 着地していた（2026-12-22 本人指摘「JA,ENでページが変わってしまう」）。
+      // useSearchParams はヘッダ全体を動的化するので、押した瞬間に location から足す。
+      onClick={(e) => {
+        const extra = window.location.search + window.location.hash;
+        if (extra) e.currentTarget.href = (isJa ? enHref : jaHref) + extra;
+      }}
       className={`${size} mono border border-line text-muted hover:text-accent hover:border-accent transition ${className}`}
       aria-label="Language"
     >

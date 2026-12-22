@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -14,11 +15,11 @@ export default async function TermsServicePage() {
   const en = locale === "en";
   if (en) return <TermsServiceEN locale={locale} />;
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          利用規約
+          <TitleText text={"利用規約"} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
           本規約は、Kawaii World Industries株式会社（KWI株式会社。以下「当社」）が提供する「ロケハン3D オンライン」（以下「本サービス」）の利用条件を定めるものです。利用者は、本サービスを利用することにより本規約に同意したものとみなします。3Dデータの購入に関する条件は別途<Link href={localizedHref("/terms/data-download", locale)} className="text-accent hover:underline">3Dデータ購入規約</Link>に定めます。
@@ -231,11 +232,11 @@ export default async function TermsServicePage() {
 
 function TermsServiceEN({ locale }: { locale: "ja" | "en" }) {
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          Terms of Service
+          <TitleText text={"Terms of Service"} />
         </h1>
         <p className="text-[14px] text-amber-400/80 mt-3 border border-amber-400/30 bg-amber-400/5 px-3 py-2 rounded">
           This English text is a reference translation. The Japanese version is the

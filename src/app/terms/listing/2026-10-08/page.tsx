@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -30,7 +31,7 @@ export default async function ListingTermsOldPage() {
   const locale = await getLocale();
   if (locale === "en") return <ListingTermsEN locale={locale} />;
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
       <header className="ui-page-header">
         <p className="text-[13px] mt-3 border border-line px-3 py-2 rounded opacity-80">
           これは2026年10月8日改定の旧版です。2026年11月25日より前から掲載中の施設に、2026年12月24日まで適用されます。
@@ -41,7 +42,7 @@ export default async function ListingTermsOldPage() {
           </Link>
           です。
         </p>
-        <h1 className="ui-page-title">施設掲載規約</h1>
+        <h1 className="ui-page-title"><TitleText text={"施設掲載規約"} /></h1>
         <p className="ui-page-lead text-[14px] text-muted">
           Kawaii World Industries株式会社（KWI株式会社。以下「当社」）が運営する「ロケハン3D」に、スタジオ・ロケーション施設を掲載いただく際の条件を定めるものです。
           <br />
@@ -245,14 +246,14 @@ function ListingTermsEN({ locale }: { locale: "ja" | "en" }) {
     </Link>
   );
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
       <header className="ui-page-header">
         <p className="text-[13px] mt-3 border border-line px-3 py-2 rounded opacity-80">
           This is the previous version (revised 8 October 2026). It applies until 24 December 2026 to
           facilities listed before 25 November 2026. The current terms are the{" "}
           {link("/terms/listing", "Locahun 3D Scan and Listing Terms")}.
         </p>
-        <h1 className="ui-page-title">Facility Listing Terms</h1>
+        <h1 className="ui-page-title"><TitleText text={"Facility Listing Terms"} /></h1>
         <p className="text-[14px] text-amber-400/80 mt-3 border border-amber-400/30 bg-amber-400/5 px-3 py-2 rounded">
           This English text is a reference translation. The Japanese version is the legally binding
           document and prevails in case of any discrepancy.

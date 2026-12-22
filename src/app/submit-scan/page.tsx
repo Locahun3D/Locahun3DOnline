@@ -8,6 +8,7 @@ import { categoryLabel } from "@/lib/schemas";
 import { fmtDateTimeLocaleJST } from "@/lib/date-format";
 import ScanSubmitForm from "@/components/scan-submit-form";
 import RevenueSimulator from "@/components/revenue-simulator";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -54,7 +55,7 @@ export default async function SubmitScanPage() {
 
       <header className="ui-page-header max-w-[620px] mx-auto">
         <h1 className="ui-page-title">
-          {en ? "Bring your own scan" : "持ち込みスキャン"}
+          <TitleText text={en ? "Bring your own scan" : "持ち込みスキャン"} />
         </h1>
         <p className="ui-page-lead text-[13.5px] text-muted mb-5">
           {en

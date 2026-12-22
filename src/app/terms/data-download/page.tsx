@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -14,11 +15,11 @@ export default async function DataDownloadTermsPage() {
   const en = locale === "en";
   if (en) return <DataDownloadTermsEN locale={locale} />;
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          3Dデータ購入規約
+          <TitleText text={"3Dデータ購入規約"} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
           ロケハン3D（以下「本サービス」）で販売する3Dスキャンデータ（PLY / OBJ / その他形式、以下「本データ」）の購入および利用に関する規約です。購入前に必ずお読みください。
@@ -191,11 +192,11 @@ export default async function DataDownloadTermsPage() {
 
 function DataDownloadTermsEN({ locale }: { locale: "ja" | "en" }) {
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          3D Data Purchase Agreement
+          <TitleText text={"3D Data Purchase Agreement"} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
           These terms govern the purchase and use of 3D scan data (PLY / OBJ / other

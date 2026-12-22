@@ -3,6 +3,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
 import { CONTACT_TYPE_LABEL } from "@/lib/contact-requests";
 import ScanRequest from "@/components/contact/scan-request";
+import TitleText from "@/components/title-text";
 
 /**
  * /contact/scan — 制作側スキャン依頼（2026-08-16 新設・本人指示）。
@@ -48,7 +49,7 @@ export default async function ContactScanPage() {
 
         <header className="ui-page-header">
         <h1 className="ui-page-title">
-          {en ? "Scan request" : CONTACT_TYPE_LABEL.scan}
+          <TitleText text={en ? "Scan request" : CONTACT_TYPE_LABEL.scan} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
           {en ? (

@@ -6,6 +6,7 @@ import BookmarksManager from "@/components/dashboard/bookmarks-manager";
 import { localizeProperty } from "@/lib/schemas";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -37,7 +38,7 @@ export default async function BookmarksPage() {
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          {en ? "Saved locations" : "保存した物件"}
+          <TitleText text={en ? "Saved locations" : "保存した物件"} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
           {en

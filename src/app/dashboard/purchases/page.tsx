@@ -74,7 +74,7 @@ export default async function UserPurchasesPage() {
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          {en ? "Purchase history" : "購入履歴"}
+          <TitleText text={en ? "Purchase history" : "購入履歴"} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
           {en

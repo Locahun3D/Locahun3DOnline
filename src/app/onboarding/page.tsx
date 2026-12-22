@@ -4,6 +4,7 @@ import OnboardingForm from "@/components/onboarding-form";
 import { defaultOnboardingRole, isStudioIntent } from "@/lib/listing-funnel";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -32,7 +33,7 @@ export default async function OnboardingPage({
     <div className="theme-online frame ui-page-shell min-h-[calc(72vh/var(--z))] flex items-start justify-center pb-16">
       <div className="border border-line bg-[#222] p-10 w-full max-w-md">
         <header className="ui-page-header">
-        <h1 className="ui-page-title">{en ? "Choose your account type" : "アカウント種別を選択"}</h1>
+        <h1 className="ui-page-title"><TitleText text={en ? "Choose your account type" : "アカウント種別を選択"} /></h1>
         {/* 掲載側として来た人には、なぜ撮影スタジオが選ばれているかを明示する。 */}
         {isStudioIntent(intent) && (
           <p className="ui-page-lead border border-accent/40 bg-accent/10 px-3 py-2 text-[12px] text-accent">

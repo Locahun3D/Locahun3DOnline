@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -12,11 +13,11 @@ export default async function PrivacyPage() {
   const en = locale === "en";
   if (en) return <PrivacyEN locale={locale} />;
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          プライバシーポリシー
+          <TitleText text={"プライバシーポリシー"} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
           Kawaii World Industries株式会社（KWI株式会社。以下「当社」）は、当社が提供する「ロケハン3D オンライン」（以下「本サービス」）における利用者の個人情報の取扱いについて、以下のとおりプライバシーポリシー（以下「本ポリシー」）を定めます。
@@ -130,11 +131,11 @@ export default async function PrivacyPage() {
 
 function PrivacyEN({ locale }: { locale: "ja" | "en" }) {
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          Privacy Policy
+          <TitleText text={"Privacy Policy"} />
         </h1>
         <p className="text-[14px] text-amber-400/80 mt-3 border border-amber-400/30 bg-amber-400/5 px-3 py-2 rounded">
           This English text is a reference translation. The Japanese version is the

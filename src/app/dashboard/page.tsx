@@ -5,6 +5,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
 import { purchaseRepo } from "@/lib/purchases";
 import { viewUnlockRepo } from "@/lib/view-unlocks";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -38,7 +39,7 @@ export default async function DashboardPage() {
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          {en ? `Welcome, ${user.name}` : `ようこそ、${user.name}`}
+          <TitleText text={en ? `Welcome, ${user.name}` : `ようこそ、${user.name}`} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
           {en ? "Your account overview." : "アカウントの概要です。"}

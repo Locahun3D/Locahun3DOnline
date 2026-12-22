@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -24,11 +25,11 @@ export default async function ListingRevenueSharePage() {
   const en = locale === "en";
   if (en) return <ListingRevenueShareEN locale={locale} />;
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          掲載データ販売分配規約
+          <TitleText text={"掲載データ販売分配規約"} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
           Kawaii World Industries株式会社（KWI株式会社。以下「当社」）が提供する「ロケハン3D オンライン」において、<Link href={localizedHref("/contact/listing", locale)} className="text-accent hover:underline">掲載依頼</Link>を通じてご自身の物件（スタジオ・ロケーション施設）を掲載されたオーナー様（以下「掲載者」）向けの、3Dデータ販売時の収益分配に関する規約です。
@@ -129,11 +130,11 @@ export default async function ListingRevenueSharePage() {
 
 function ListingRevenueShareEN({ locale }: { locale: "ja" | "en" }) {
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          Listing Data Revenue Share Terms
+          <TitleText text={"Listing Data Revenue Share Terms"} />
         </h1>
         <p className="text-[14px] text-amber-400/80 mt-3 border border-amber-400/30 bg-amber-400/5 px-3 py-2 rounded">
           This English text is a reference translation. The Japanese version is the

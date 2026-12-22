@@ -6,6 +6,7 @@ import { localizedHref } from "@/lib/i18n/dictionaries";
 import { LISTING_TERMS_JA } from "./terms-ja";
 import { LISTING_TERMS_EN } from "./terms-en";
 import type { TermsArticle } from "./terms-types";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -31,7 +32,7 @@ export default async function ListingTermsPage() {
   const en = locale === "en";
   const articles = en ? LISTING_TERMS_EN : LISTING_TERMS_JA;
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
       <header className="ui-page-header">
         {en && (
           <p className="text-[14px] text-amber-400/80 mt-3 border border-amber-400/30 bg-amber-400/5 px-3 py-2 rounded">
@@ -39,7 +40,7 @@ export default async function ListingTermsPage() {
             document and prevails in case of any discrepancy.
           </p>
         )}
-        <h1 className="ui-page-title">{en ? "Locahun 3D Scan and Listing Terms" : "ロケハン3D スキャン・掲載規約"}</h1>
+        <h1 className="ui-page-title"><TitleText text={en ? "Locahun 3D Scan and Listing Terms" : "ロケハン3D スキャン・掲載規約"} /></h1>
         <p className="ui-page-lead text-[14px] text-muted">
           {en ? (
             <>

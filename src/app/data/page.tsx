@@ -325,7 +325,7 @@ const ICONS: Record<string, React.ReactNode> = {
   aces: <path d="M16 5 3 11l13 6 13-6-13-6Zm-13 11 13 6 13-6M3 21l13 6 13-6" />,
   night: <path d="M24 21.5A11 11 0 0 1 12.5 6 11 11 0 1 0 24 21.5Z" />,
   mesh: <path d="M4 10V4h6M22 4h6v6M28 22v6h-6M10 28H4v-6" />,
-  free: <path d="M16 16c-3-4-5-6-8-6a6 6 0 0 0 0 12c3 0 5-2 8-6Zm0 0c3 4 5 6 8 6a6 6 0 0 0 0-12c-3 0-5 2-8 6Z" />,
+  commission: <path d="M4 12h24v15H4zM4 12l3-7 21 0-3 7M11 5l-3 7M18 5l-3 7M25 5l-3 7" />,
 };
 function FeatureIcon({ id }: { id: string }) {
   return (
@@ -346,8 +346,8 @@ const VFX_HERO = { src: "/vfx-line-hero.webp", altJa: "VFX LINE のイメージ�
 
 function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
   const features: [string, string][] = en
-    ? [["aces", "ACES ready"], ["night", "Night scenes"], ["mesh", "Wide-area mesh"], ["free", "Free, forever"]]
-    : [["aces", "ACES対応"], ["night", "夜景対応"], ["mesh", "広域メッシュ"], ["free", "永久無料"]];
+    ? [["aces", "ACES ready"], ["night", "Night scenes"], ["mesh", "Wide-area mesh"], ["commission", "Commissioned production"]]
+    : [["aces", "ACES対応"], ["night", "夜景対応"], ["mesh", "広域メッシュ"], ["commission", "受託制作"]];
   return (
     <>
       <LineHero
@@ -449,13 +449,42 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
       </section>
 
       <section className="mt-12 sm:mt-16 bg-black text-white px-6 sm:px-12 py-8 sm:py-12">
-        <div className="mono text-[12px] tracking-[0.28em] text-[#5ec8e8]">CONTACT / COMMISSION</div>
-        <h2 className="font-bold text-[20px] sm:text-[24px] leading-[1.5] mt-3">
-          {en ? "Need assets of a real location?" : <Jp>スキャンからのアセット制作、ご相談ください。</Jp>}
+        {/* 2026-12-22 本人指示「映画アセット、デジタルツインとしてヒアリングするとこをメインで」。
+            受託の入口＝ヒアリングを主役にし、聞く項目を並べる。 */}
+        <div className="mono text-[12px] tracking-[0.28em] text-[#5ec8e8]">{en ? "HEARING / FILM ASSETS · DIGITAL TWINS" : "HEARING / 映画アセット・デジタルツイン"}</div>
+        <h2 className="font-bold text-[24px] sm:text-[34px] leading-[1.45] mt-3">
+          {en ? (
+            "Film assets or a digital twin — it starts with a hearing."
+          ) : (
+            <>
+              <TitleText text="映画アセットも、デジタルツインも。" />
+              <br />
+              <TitleText text="まずはヒアリングから。" />
+            </>
+          )}
         </h2>
-        <p className="text-[14px] leading-[1.9] text-white/80 mt-3">
-          {en ? "Tell us the location and how you'll use it — we'll come back with a plan and an estimate." : <Jp>ロケ地と用途をお知らせいただければ、進め方とお見積りをご案内します。</Jp>}
+        <p className="text-[14px] sm:text-[16px] leading-[1.9] text-white/80 mt-4">
+          {en ? (
+            "We ask about the location, the use, the accuracy and the schedule, then come back with how we'll scan it and an estimate."
+          ) : (
+            <>
+              <Jp>ロケ地・用途・必要な精度と範囲・時期をうかがいます。</Jp>
+              <br />
+              <Jp>そのうえで、スキャンの進め方とお見積りをご案内します。</Jp>
+            </>
+          )}
         </p>
+        <ul className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/15 border border-white/15 max-w-[760px]">
+          {(en
+            ? [["01", "Location"], ["02", "Use (film / VFX / twin)"], ["03", "Accuracy & area"], ["04", "Schedule"]]
+            : [["01", "ロケ地"], ["02", "用途（映画・VFX・デジタルツイン）"], ["03", "精度・範囲"], ["04", "時期"]]
+          ).map(([n, label]) => (
+            <li key={n} className="bg-black px-4 py-3">
+              <div className="mono text-[11px] tracking-[0.2em] text-[#5ec8e8]">{n}</div>
+              <div className="text-[13px] sm:text-[14px] leading-[1.6] mt-1"><TitleText text={label} /></div>
+            </li>
+          ))}
+        </ul>
         <Link href={lh("/contact/vfx")} className="inline-block mt-6 rounded-full bg-accent text-white font-bold text-[14px] sm:text-[15px] px-8 sm:px-12 py-3.5 sm:py-4 hover:brightness-95">
           {en ? "Book a scan shoot" : "撮影はこちらから"}
         </Link>

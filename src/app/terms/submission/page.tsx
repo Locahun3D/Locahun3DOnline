@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -27,11 +28,11 @@ export default async function SubmissionTermsPage() {
   const en = locale === "en";
   if (en) return <SubmissionTermsEN locale={locale} />;
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          持ち込みスキャン規約
+          <TitleText text={"持ち込みスキャン規約"} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
           Kawaii World Industries株式会社（KWI株式会社。以下「当社」）が提供する「ロケハン3D オンライン」の持ち込みスキャン（分配）プログラム（以下「本プログラム」）に関する規約です。<Link href={localizedHref("/submit-scan", locale)} className="text-accent hover:underline">申請フォーム</Link>からの応募をもって、本規約に同意したものとみなします。
@@ -184,11 +185,11 @@ export default async function SubmissionTermsPage() {
 
 function SubmissionTermsEN({ locale }: { locale: "ja" | "en" }) {
   return (
-    <div className="theme-online w-full max-w-3xl mx-auto px-6 ui-page-shell pb-12 sm:pb-32">
+    <div className="theme-online w-full px-[max(1.5rem,calc((100%_-_45rem)/2))] ui-page-shell pb-12 sm:pb-32">
 
       <header className="ui-page-header">
         <h1 className="ui-page-title">
-          Scan Submission Agreement
+          <TitleText text={"Scan Submission Agreement"} />
         </h1>
         <p className="text-[14px] text-amber-400/80 mt-3 border border-amber-400/30 bg-amber-400/5 px-3 py-2 rounded">
           This English text is a reference translation. The Japanese version is the

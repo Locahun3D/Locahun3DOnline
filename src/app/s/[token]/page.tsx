@@ -7,6 +7,7 @@ import PropertyCard from "@/components/property-card";
 import { localizeProperty } from "@/lib/schemas";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -53,7 +54,7 @@ export default async function SharedBookmarkFolderPage({
         <div className="mono text-[10px] tracking-[0.24em] uppercase text-accent mb-2">
           {en ? "Shared board" : "共有ボード"}
         </div>
-        <h1 className="ui-page-title">{folder.name}</h1>
+        <h1 className="ui-page-title"><TitleText text={folder.name} /></h1>
         <p className="ui-page-lead text-[14px] text-muted">
           {en
             ? `${properties.length} location(s) shared via a read-only link.`

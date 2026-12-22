@@ -5,6 +5,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
 import { isFreeEmailDomain } from "@/lib/free-email-domains";
 import ProductionUpgradeForm from "@/components/production-upgrade-form";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -26,7 +27,7 @@ export default async function ProductionUpgradePage() {
       <div className="border border-line bg-[#222] p-10 w-full max-w-md">
         <header className="ui-page-header">
         <h1 className="ui-page-title">
-          {en ? "Apply for a Production account" : "制作会社アカウントを申請"}
+          <TitleText text={en ? "Apply for a Production account" : "制作会社アカウントを申請"} />
         </h1>
         <p className="ui-page-lead text-[12px] text-muted">
           {en

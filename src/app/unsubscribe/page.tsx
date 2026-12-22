@@ -2,6 +2,7 @@ import Link from "next/link";
 import { userRepo } from "@/lib/users";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
+import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -42,7 +43,7 @@ export default async function UnsubscribePage({
       <div className="max-w-md text-center px-6">
         <header className="ui-page-header">
         <h1 className="ui-page-title">
-          {en ? "Email preferences" : "配信設定"}
+          <TitleText text={en ? "Email preferences" : "配信設定"} />
         </h1>
         {result === "done" && (
           <p className="ui-page-lead text-[14px] text-muted">

@@ -126,8 +126,10 @@ export default async function ContactHubPage() {
 
       {/* ⚠ 列数は残っている窓口の数に合わせる。「ご相談」を廃止した際に
           sm:grid-cols-3 のままだったので、2枚が細いまま右1枠が空いていた。
-          2026-08-16 に「制作側スキャン依頼」を追加して3枚になったので3列へ戻した。 */}
-      <div data-contact-options className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-[1040px] mx-auto">
+          2026-08-16 に「制作側スキャン依頼」を追加して3枚になったので3列へ戻した。
+          2026-12-22 VFX相談を足して4枚。PCで4列にすると1枚が細く題名が2行に折れたので、
+          全幅で2×2にする（上の掲載依頼カードと同じ幅に揃う）。 */}
+      <div data-contact-options className="grid sm:grid-cols-2 gap-4 max-w-[1040px] mx-auto">
         {CONTACT_TYPES.filter((type) => type !== "listing").map((type) => {
           const card = HUB_CARDS.find((c) => c.type === type)!;
           return (

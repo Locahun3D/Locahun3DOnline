@@ -4,6 +4,7 @@ import { repo } from "@/lib/store";
 import { viewerShareRepo, isViewerShareExpired } from "@/lib/viewer-shares";
 import { getLocale } from "@/lib/i18n/server";
 import ShareViewerLauncher from "./share-viewer-launcher";
+import TitleText from "@/components/title-text";
 
 // トークンの期限を毎リクエストで判定する。共有用の非公開リンクなので検索エンジンには載せない。
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
       <div className="frame ui-page-shell pb-24 text-center">
         <div className="mono text-[11px] tracking-[0.3em] uppercase text-muted mb-4">Share link expired</div>
         <header className="ui-page-header">
-          <h1 className="ui-page-title">{en ? "This share link has expired" : "この共有リンクは期限切れです"}</h1>
+          <h1 className="ui-page-title"><TitleText text={en ? "This share link has expired" : "この共有リンクは期限切れです"} /></h1>
           <p className="ui-page-lead text-[14px] text-muted max-w-[40ch] mx-auto">
             {en ? (
               "Please ask the sender for a new link."

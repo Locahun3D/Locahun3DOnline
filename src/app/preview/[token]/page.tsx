@@ -11,6 +11,7 @@ import { canStudioApprove } from "@/lib/publish-flow";
 import { hashStudioApproveKey } from "@/lib/studio-approval";
 import { canAnswerDataSale, dataSaleConsentOf } from "@/lib/data-sale-consent";
 import { canStudioUpload } from "@/lib/studio-photo-intake";
+import TitleText from "@/components/title-text";
 
 // トークンの有効期限を毎リクエストで判定するため動的レンダリング。
 // noindex: 共有用の非公開リンクなので検索エンジンには載せない。
@@ -32,7 +33,7 @@ function ExpiredView() {
       </div>
       <header className="ui-page-header">
       <h1 className="ui-page-title">
-        このプレビューリンクは無効です
+        <TitleText text={"このプレビューリンクは無効です"} />
       </h1>
       <p className="ui-page-lead text-[14px] text-muted max-w-[40ch] mx-auto">
         リンクの有効期限が切れたか、発行元によって失効されています。

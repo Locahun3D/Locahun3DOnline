@@ -12,6 +12,7 @@ import { repo } from "@/lib/store";
 import { canCreateListing, canConvertToStudio, propertyPublicUrl, resolveListingPrefill, STUDIO_INTENT } from "@/lib/listing-funnel";
 import { isFreeEmailDomain } from "@/lib/free-email-domains";
 import { convertToStudioAction } from "@/lib/auth-actions";
+import TitleText from "@/components/title-text";
 
 /**
  * 受付中の窓口のうち、この汎用ページで扱うもの。
@@ -243,7 +244,7 @@ export default async function ContactTypePage({
 
         <header className="ui-page-header">
         <h1 className="ui-page-title">
-          {en ? copy.titleEn : copy.title}
+          <TitleText text={en ? copy.titleEn : copy.title} />
         </h1>
         {t === "listing" && (
           <div className="inline-block mono text-[10px] tracking-[0.2em] uppercase bg-accent/10 text-accent border border-accent/40 rounded-full px-3 py-1 mt-2">
