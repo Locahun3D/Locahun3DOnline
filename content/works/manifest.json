@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-15T02:03:43.364Z",
+ "generatedAt": "2026-12-22T19:14:10.543Z",
  "pages": {
   "3dgs-ai-video-camera-comparison": {
    "locales": [
@@ -113,6 +113,13 @@
    ],
    "title": "渋谷の3DGSでロボットを走らせてみました｜ロケハン3D 技術ブログ"
   },
+  "locahun-line-use-cases": {
+   "locales": [
+    "ja",
+    "en"
+   ],
+   "title": "LOCAHUN LINEの用途とできること — ロケハン3D ニュース"
+  },
   "pairpics-iphone-app": {
    "locales": [
     "ja",
@@ -161,6 +168,20 @@
     "en"
    ],
    "title": "3DGSをVectorworksで使う現実的な方法｜ロケハン3D 技術ブログ"
+  },
+  "vfx-line-locahun-line": {
+   "locales": [
+    "ja",
+    "en"
+   ],
+   "title": "VFX LINEとLOCAHUN LINEを始めました — ロケハン3D ニュース"
+  },
+  "vfx-line-use-cases": {
+   "locales": [
+    "ja",
+    "en"
+   ],
+   "title": "VFX LINEの用途とできること — ロケハン3D ニュース"
   },
   "waters-takeshiba-scan": {
    "locales": [

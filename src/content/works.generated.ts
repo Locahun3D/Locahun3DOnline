@@ -19,6 +19,7 @@ import p_ja_houdini_comfyui_gsplat_workflow from "../../content/works/ja/houdini
 import p_ja_index from "../../content/works/ja/index.json";
 import p_ja_isaacsim_3dgs_import from "../../content/works/ja/isaacsim-3dgs-import.json";
 import p_ja_isaacsim_3dgs_robot_demos from "../../content/works/ja/isaacsim-3dgs-robot-demos.json";
+import p_ja_locahun_line_use_cases from "../../content/works/ja/locahun-line-use-cases.json";
 import p_ja_pairpics_iphone_app from "../../content/works/ja/pairpics-iphone-app.json";
 import p_ja_portalcam_drone_ai_workflow from "../../content/works/ja/portalcam-drone-ai-workflow.json";
 import p_ja_portalcam_xbin_raw_extraction from "../../content/works/ja/portalcam-xbin-raw-extraction.json";
@@ -26,6 +27,8 @@ import p_ja_shibuya_ten_simulations from "../../content/works/ja/shibuya-ten-sim
 import p_ja_ue5_xgrids_3dgs_aerial_ai from "../../content/works/ja/ue5-xgrids-3dgs-aerial-ai.json";
 import p_ja_unreal_fest_tokyo_2026_xgrids_booth from "../../content/works/ja/unreal-fest-tokyo-2026-xgrids-booth.json";
 import p_ja_vectorworks_3dgs_mesh from "../../content/works/ja/vectorworks-3dgs-mesh.json";
+import p_ja_vfx_line_locahun_line from "../../content/works/ja/vfx-line-locahun-line.json";
+import p_ja_vfx_line_use_cases from "../../content/works/ja/vfx-line-use-cases.json";
 import p_ja_waters_takeshiba_scan from "../../content/works/ja/waters-takeshiba-scan.json";
 import p_en_3dgs_ai_video_camera_comparison from "../../content/works/en/3dgs-ai-video-camera-comparison.json";
 import p_en_3dgs_blender_workflow from "../../content/works/en/3dgs-blender-workflow.json";
@@ -43,6 +46,7 @@ import p_en_houdini_comfyui_gsplat_workflow from "../../content/works/en/houdini
 import p_en_index from "../../content/works/en/index.json";
 import p_en_isaacsim_3dgs_import from "../../content/works/en/isaacsim-3dgs-import.json";
 import p_en_isaacsim_3dgs_robot_demos from "../../content/works/en/isaacsim-3dgs-robot-demos.json";
+import p_en_locahun_line_use_cases from "../../content/works/en/locahun-line-use-cases.json";
 import p_en_pairpics_iphone_app from "../../content/works/en/pairpics-iphone-app.json";
 import p_en_portalcam_drone_ai_workflow from "../../content/works/en/portalcam-drone-ai-workflow.json";
 import p_en_portalcam_xbin_raw_extraction from "../../content/works/en/portalcam-xbin-raw-extraction.json";
@@ -50,6 +54,8 @@ import p_en_shibuya_ten_simulations from "../../content/works/en/shibuya-ten-sim
 import p_en_ue5_xgrids_3dgs_aerial_ai from "../../content/works/en/ue5-xgrids-3dgs-aerial-ai.json";
 import p_en_unreal_fest_tokyo_2026_xgrids_booth from "../../content/works/en/unreal-fest-tokyo-2026-xgrids-booth.json";
 import p_en_vectorworks_3dgs_mesh from "../../content/works/en/vectorworks-3dgs-mesh.json";
+import p_en_vfx_line_locahun_line from "../../content/works/en/vfx-line-locahun-line.json";
+import p_en_vfx_line_use_cases from "../../content/works/en/vfx-line-use-cases.json";
 import p_en_waters_takeshiba_scan from "../../content/works/en/waters-takeshiba-scan.json";
 
 export const WORKS_PAGES: Record<"ja" | "en", Record<string, WorksPage>> = {
@@ -70,6 +76,7 @@ export const WORKS_PAGES: Record<"ja" | "en", Record<string, WorksPage>> = {
   "index": p_ja_index as WorksPage,
   "isaacsim-3dgs-import": p_ja_isaacsim_3dgs_import as WorksPage,
   "isaacsim-3dgs-robot-demos": p_ja_isaacsim_3dgs_robot_demos as WorksPage,
+  "locahun-line-use-cases": p_ja_locahun_line_use_cases as WorksPage,
   "pairpics-iphone-app": p_ja_pairpics_iphone_app as WorksPage,
   "portalcam-drone-ai-workflow": p_ja_portalcam_drone_ai_workflow as WorksPage,
   "portalcam-xbin-raw-extraction": p_ja_portalcam_xbin_raw_extraction as WorksPage,
@@ -77,6 +84,8 @@ export const WORKS_PAGES: Record<"ja" | "en", Record<string, WorksPage>> = {
   "ue5-xgrids-3dgs-aerial-ai": p_ja_ue5_xgrids_3dgs_aerial_ai as WorksPage,
   "unreal-fest-tokyo-2026-xgrids-booth": p_ja_unreal_fest_tokyo_2026_xgrids_booth as WorksPage,
   "vectorworks-3dgs-mesh": p_ja_vectorworks_3dgs_mesh as WorksPage,
+  "vfx-line-locahun-line": p_ja_vfx_line_locahun_line as WorksPage,
+  "vfx-line-use-cases": p_ja_vfx_line_use_cases as WorksPage,
   "waters-takeshiba-scan": p_ja_waters_takeshiba_scan as WorksPage,
  },
  en: {
@@ -96,6 +105,7 @@ export const WORKS_PAGES: Record<"ja" | "en", Record<string, WorksPage>> = {
   "index": p_en_index as WorksPage,
   "isaacsim-3dgs-import": p_en_isaacsim_3dgs_import as WorksPage,
   "isaacsim-3dgs-robot-demos": p_en_isaacsim_3dgs_robot_demos as WorksPage,
+  "locahun-line-use-cases": p_en_locahun_line_use_cases as WorksPage,
   "pairpics-iphone-app": p_en_pairpics_iphone_app as WorksPage,
   "portalcam-drone-ai-workflow": p_en_portalcam_drone_ai_workflow as WorksPage,
   "portalcam-xbin-raw-extraction": p_en_portalcam_xbin_raw_extraction as WorksPage,
@@ -103,6 +113,8 @@ export const WORKS_PAGES: Record<"ja" | "en", Record<string, WorksPage>> = {
   "ue5-xgrids-3dgs-aerial-ai": p_en_ue5_xgrids_3dgs_aerial_ai as WorksPage,
   "unreal-fest-tokyo-2026-xgrids-booth": p_en_unreal_fest_tokyo_2026_xgrids_booth as WorksPage,
   "vectorworks-3dgs-mesh": p_en_vectorworks_3dgs_mesh as WorksPage,
+  "vfx-line-locahun-line": p_en_vfx_line_locahun_line as WorksPage,
+  "vfx-line-use-cases": p_en_vfx_line_use_cases as WorksPage,
   "waters-takeshiba-scan": p_en_waters_takeshiba_scan as WorksPage,
  },
 };
