@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 
 /**
  * 実写と CG を斜めの境目で見比べる（2026-12-21 本人指示「つまんでどっちかわかるように」・手描きの斜め分割案）。
- * 左＝実写、右＝CG（ラベルは両方とも上端）。境目の中央のつまみを左右にドラッグ（またはキーボードの ←→）で動かす。
+ * 左＝実写、右＝CG（実写ラベルは左上、CGラベルは右下。CGは下のグラデーションより前面に出す。スマホは右上）。境目の中央のつまみを左右にドラッグ（またはキーボードの ←→）で動かす。
  * clientX と getBoundingClientRect() はどちらも html の zoom 適用後の実画面座標なので、比率で割れば zoom の補正は要らない。
  */
 export default function CompareDiagonal({
@@ -64,7 +64,7 @@ export default function CompareDiagonal({
       <span className="absolute top-[84px] left-3 sm:top-6 sm:left-6 bg-black/80 text-white font-bold text-[14px] sm:text-[20px] tracking-[0.14em] px-4 py-1.5 sm:px-5 sm:py-2 rounded-md shadow-[0_2px_12px_rgba(0,0,0,0.45)] pointer-events-none">
         {photoLabel}
       </span>
-      <span className="absolute top-[84px] right-3 sm:top-6 sm:right-6 bg-accent text-white font-bold text-[14px] sm:text-[20px] tracking-[0.14em] px-4 py-1.5 sm:px-5 sm:py-2 rounded-md shadow-[0_2px_12px_rgba(0,0,0,0.45)] pointer-events-none">
+      <span className="absolute z-10 top-[84px] right-3 sm:top-auto sm:bottom-8 sm:right-8 bg-accent text-white font-bold text-[14px] sm:text-[20px] tracking-[0.14em] px-4 py-1.5 sm:px-5 sm:py-2 rounded-md shadow-[0_2px_12px_rgba(0,0,0,0.45)] pointer-events-none">
         {cgLabel}
       </span>
       <button
