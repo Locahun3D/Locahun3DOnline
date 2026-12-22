@@ -105,7 +105,7 @@ export default async function DataSalesPage({ searchParams }: { searchParams: Pr
         en={en}
         lh={lh}
         title="LOCAHUN LINE"
-        lead={en ? "3D scan data of real studios, streets and locations in Japan." : "実在のスタジオ・街・ロケ地の3Dスキャンデータを販売しています。"}
+        lead={en ? "We scan real studios, streets and locations in Japan and sell the 3D data. We also shoot data for camera tracking." : "実在のスタジオ・街・ロケ地を3Dスキャンで撮影し、データを販売しています。カメラトラッキング用のデータ撮影も承ります。"}
         primary={{ href: "#data-list", label: en ? "Browse the data ↓" : "販売データを見る ↓" }}
         secondary={{ href: "#how", label: en ? "How it works ↓" : "購入の流れ ↓" }}
         media={
@@ -255,7 +255,7 @@ function LineHero({
           <div className="frame pb-10 sm:pb-14">
             <div className="mono text-[11px] sm:text-[13px] tracking-[0.28em] uppercase text-white/80">LOCAHUN 3D / {title}</div>
             <h1 className="font-bold text-[48px] sm:text-[88px] lg:text-[112px] leading-[0.95] tracking-[-0.02em] mt-3 sm:mt-4">{title}</h1>
-            <p className="text-[15px] sm:text-[19px] font-medium leading-[1.7] mt-4 sm:mt-5 max-w-[34em]">{en ? lead : <Jp>{lead}</Jp>}</p>
+            <p className="text-[15px] sm:text-[19px] font-medium leading-[1.7] mt-4 sm:mt-5 max-w-[40em]">{en ? lead : lead.split(/(?<=。)/).filter(Boolean).map((t, i) => <span key={i} className="block"><Jp>{t}</Jp></span>)}</p>
             <div className="mt-6 sm:mt-8 flex flex-wrap gap-3">
               {primary.href.startsWith("#") ? (
                 <a href={primary.href} className={`${btn} bg-accent text-white hover:brightness-95`}>{primary.label}</a>
