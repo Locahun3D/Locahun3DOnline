@@ -31,8 +31,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     return {
       title: { absolute: en ? "VFX LINE｜Film & VFX assets built from scans, on commission｜Locahun 3D" : "VFX LINE｜映画・VFX向けアセットをスキャンから受託制作｜ロケハン3D" },
       description: en
-        ? "VFX LINE builds high-quality film and VFX assets from scans, on commission: real locations captured with 3D Gaussian Splatting and photogrammetry and finished as production-ready assets. Our own wide-area mesh models (ACES and night-scene ready) are distributed free."
-        : "VFX LINE は、映画・VFX向けの高品質アセットをスキャンから制作する受託ラインです。3DGSとフォトグラメトリで実在のロケーションを取り込み、本番の撮影・合成に使えるアセットに仕上げます。自社制作の広域メッシュモデル（ACES・夜景対応）は永久無料で配布します。",
+        ? "VFX LINE builds high-quality film and VFX assets from scans, on commission: real locations captured with our own system built on 3D Gaussian Splatting and photogrammetry and finished as production-ready assets."
+        : "VFX LINE は、映画・VFX向けの高品質アセットをスキャンから制作する受託ラインです。3DGSとフォトグラメトリを応用した独自システムで実在のロケーションを取り込み、本番の撮影・合成に使えるアセットに仕上げます。",
       alternates: { canonical: `${SITE_URL}${en ? "/en" : ""}/data?line=vfx` },
     };
   }
@@ -380,18 +380,19 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         }
       />
 
+      {/* 2026-12-22 本人「3DGSとフォトグラメトリを応用した独自システム」に書き換え。 */}
       <p className="text-[14px] sm:text-[16px] leading-[1.9] text-ink mt-10 sm:mt-14">
         {en ? (
           <>
-            We capture real locations with 3D Gaussian Splatting and photogrammetry and finish them as assets that hold up in the shoot and the comp.
+            With our own system built on 3D Gaussian Splatting and photogrammetry, we capture real locations and finish them as assets that hold up in the shoot and the comp.
             <br />
-            Our own wide-area mesh models are distributed free — forever, ACES and night-scene ready.
+            Our own wide-area mesh models are distributed free, ACES and night-scene ready.
           </>
         ) : (
           <>
-            <Jp>3DGSとフォトグラメトリで実在のロケーションを取り込み、本番の撮影・合成に使えるアセットに仕上げます。</Jp>
+            <Jp>3DGSとフォトグラメトリを応用した独自システムで実在のロケーションを取り込み、本番の撮影・合成に使えるアセットに仕上げます。</Jp>
             <br />
-            <Jp>自社制作の広域メッシュモデルは、</Jp><span className="inline-block">ACES・夜景対応</span><Jp>のまま永久無料で配布します。</Jp>
+            <Jp>自社制作の広域メッシュモデルは、</Jp><span className="inline-block">ACES・夜景対応</span><Jp>のまま無料で配布します。</Jp>
           </>
         )}
       </p>
