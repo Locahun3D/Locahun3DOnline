@@ -343,7 +343,7 @@ function FeatureIcon({ id }: { id: string }) {
  * 写真: A05 の生成画像（看板は架空）を「画像はイメージです」付きで仮に置く。架空看板のレンダーができたら VFX_HERO を差し替える。
  */
 /** 実写とCGの比較（同じカメラで合わせたペア）。スクランブル交差点シーンのレンダー待ち。揃ったら src を入れる。null の間は VFX_HERO 1枚。 */
-const VFX_COMPARE: { photo: string; cg: string } | null = { photo: "/vfx-line-photo-1223.webp", cg: "/vfx-line-cg-1223b.webp" }; // 2026-12-23 ハチ公口側の a7 視点（MNK09128）。実写はナンバーと顔をぼかし済み。差し替え時はファイル名を変える（キャッシュ対策）
+const VFX_COMPARE: { photo: string; cg: string } | null = { photo: "/vfx-line-photo-1223c.webp", cg: "/vfx-line-cg-1223c.webp" }; // 2026-12-23 ハチ公口側の a7 視点（MNK09128）。実写はナンバーと顔をぼかし済み。差し替え時はファイル名を変える（キャッシュ対策）
 const VFX_HERO = { src: "/vfx-line-hero.webp", altJa: "VFX LINE のイメージ（昼の交差点）", altEn: "VFX LINE image (a crossing by day)" };
 
 function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
@@ -370,7 +370,7 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
               cg={{ src: VFX_COMPARE.cg, alt: en ? "CG asset of the same crossing, same camera" : "同じカメラで描いた交差点のCGアセット" }}
               photoLabel={en ? "PHOTO" : "実写"}
               cgLabel="CG"
-              cgChart={{ src: "/vfx-line-chart-1223b.webp", alt: en ? "Color chart and 18% gray ball rendered in the same scene" : "同じシーンの光で描いたカラーチャートとグレーボール" }}
+              cgChart={{ src: "/vfx-line-chart-1223c.webp", alt: en ? "Color chart and 18% gray ball, rendered in the same scene light" : "同じシーンの光で描いたカラーチャートとグレーボール" }}
               handleLabel={en ? "Drag to compare photo and CG" : "ドラッグして実写とCGを見比べる"}
             />
             </div>
