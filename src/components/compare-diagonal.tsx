@@ -13,6 +13,7 @@ export default function CompareDiagonal({
   photoLabel,
   cgLabel,
   handleLabel,
+  cgChart,
   className = "",
 }: {
   photo: { src: string; alt: string };
@@ -20,6 +21,8 @@ export default function CompareDiagonal({
   photoLabel: string;
   cgLabel: string;
   handleLabel: string;
+  /** CG側の右下に置くカラーチャート（同じシーンの光で描いて切り抜いた透過画像）。 */
+  cgChart?: { src: string; alt: string };
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -64,7 +67,23 @@ export default function CompareDiagonal({
       <span className="absolute top-[84px] left-3 sm:top-6 sm:left-6 bg-black/80 text-white font-bold text-[14px] sm:text-[20px] tracking-[0.14em] px-4 py-1.5 sm:px-5 sm:py-2 rounded-md shadow-[0_2px_12px_rgba(0,0,0,0.45)] pointer-events-none">
         {photoLabel}
       </span>
-      <span className="absolute z-10 top-[84px] right-3 sm:top-auto sm:bottom-8 sm:right-8 bg-accent text-white font-bold text-[14px] sm:text-[20px] tracking-[0.14em] px-4 py-1.5 sm:px-5 sm:py-2 rounded-md shadow-[0_2px_12px_rgba(0,0,0,0.45)] pointer-events-none">
+      {/* 2026-12-23 本人「右下にカラーチャート配置」。画像に焼き込むと画面幅で左右が切れて消えるので、
+          独立の層にする。CG側だけに見えるよう境目で切り、下の暗いグラデーションより前面に出す。 */}
+      {cgChart && (
+        <div
+          className="absolute inset-0 z-10 pointer-events-none"
+          style={{ clipPath: `polygon(${top}% 0, 100% 0, 100% 100%, ${bottom}% 100%)` }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
+          <img
+            src={cgChart.src}
+            alt={cgChart.alt}
+            draggable={false}
+            className="absolute right-3 bottom-[196px] max-[389px]:bottom-[324px] w-[132px] sm:right-8 md:bottom-8 md:w-[230px] lg:w-[340px] h-auto"
+          />
+        </div>
+      )}
+      <span className={`absolute z-10 top-[84px] right-3 sm:top-auto ${cgChart ? "sm:bottom-[270px] md:bottom-[152px] lg:bottom-[204px]" : "sm:bottom-8"} sm:right-8 bg-accent text-white font-bold text-[14px] sm:text-[20px] tracking-[0.14em] px-4 py-1.5 sm:px-5 sm:py-2 rounded-md shadow-[0_2px_12px_rgba(0,0,0,0.45)] pointer-events-none`}>
         {cgLabel}
       </span>
       <button
