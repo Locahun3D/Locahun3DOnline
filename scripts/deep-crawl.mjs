@@ -25,7 +25,7 @@ const fromMap = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL
   .filter((p) => !/^\/works\//.test(p));
 const STATIC = ["/", "/properties", "/data", "/pricing", "/about", "/contact", "/contact/scan", "/contact/request", "/contact/listing",
   "/contact/license", "/cart", "/privacy", "/terms", "/terms/listing", "/terms/service", "/terms/data-download", "/terms/tokushoho",
-  "/submit-scan", "/sign-in", "/sign-up", "/unsubscribe", "/this-page-does-not-exist"];
+  "/sign-in", "/sign-up", "/unsubscribe", "/this-page-does-not-exist"];
 const jaPaths = [...new Set([...STATIC, ...fromMap.filter((p) => !p.startsWith("/en"))])];
 const ONLY = arg("--paths", "");
 const ROUTES = ONLY ? ONLY.split(",") : [...jaPaths, ...jaPaths.map((p) => (p === "/" ? "/en" : `/en${p}`))];

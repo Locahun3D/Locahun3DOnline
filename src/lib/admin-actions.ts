@@ -15,7 +15,7 @@ import { contactRequestRepo, CONTACT_TYPE_LABEL, type ContactStatus } from "./co
 import { contactMessageRepo } from "./contact-messages";
 import { track } from "./analytics";
 import { stripeEnabled, getStripe } from "./stripe";
-import { notifyRefund, notifyInquiryReply, notifyContactReply } from "./email";
+import { notifyRefund, notifyContactReply } from "./email";
 import { voidPayoutAccrualsForPurchase } from "./payouts";
 import { createNotification } from "./notifications";
 import { jstDayKey } from "./date-format";
@@ -285,72 +285,10 @@ export async function setInquiryStatusAction(formData: FormData): Promise<void> 
   revalidatePath("/", "layout");
 }
 
-/** 問い合わせを削除。 */
-export async function deleteInquiryAction(formData: FormData): Promise<void> {
-  await requireAdmin();
-  const id = String(formData.get("id") ?? "");
-  await inquiryRepo.remove(id);
-  revalidatePath("/admin/inquiries");
-  revalidatePath("/", "layout");
-}
-
 export type ReplyInquiryState =
   | { ok: true }
   | { ok: false; error: string }
   | undefined;
-
-/**
- * 問い合わせにアプリ内から返信する。メールが主経路（匿名送信もあるため）。
- * 送信時にサインインしていたユーザーには、加えてアプリ内通知も作成する。
- */
-export async function replyToInquiryAction(
-  _prev: ReplyInquiryState,
-  formData: FormData,
-): Promise<ReplyInquiryState> {
-  await requireAdmin();
-  const id = String(formData.get("id") ?? "");
-  const reply = String(formData.get("reply") ?? "").trim();
-  if (!reply) return { ok: false, error: "返信内容を入力してください。" };
-  if (reply.length > 4000) return { ok: false, error: "返信内容が長すぎます。" };
-
-  const i = await inquiryRepo.get(id);
-  if (!i) return { ok: false, error: "対象の問い合わせが見つかりませんでした。" };
-
-  const emailed = await notifyInquiryReply({
-    to: i.email,
-    propertyTitle: i.propertyTitle,
-    originalMessage: i.message,
-    reply,
-  });
-
-  await inquiryRepo.upsert({
-    ...i,
-    reply,
-    repliedAt: new Date().toISOString(),
-    status: i.status === "new" ? "read" : i.status,
-  });
-
-  if (i.userId) {
-    await createNotification({
-      userId: i.userId,
-      type: "inquiry_reply",
-      title: `「${i.propertyTitle}」への問い合わせに返信がありました`,
-      body: reply,
-      link: `/properties/${i.propertyId}`,
-    }).catch(() => {});
-  }
-
-  if (!emailed && !i.userId) {
-    // メールも通知も届かない場合だけ警告する（少なくとも片方は届く想定）。
-    return {
-      ok: false,
-      error: "返信を保存しましたが、メール送信に失敗しました（RESEND未設定の可能性）。相手には届いていません。",
-    };
-  }
-
-  revalidatePath("/admin/inquiries");
-  return { ok: true };
-}
 
 /** 一般お問い合わせ(/contact)の状態を変更（new / read / archived）。 */
 export async function setContactRequestStatusAction(formData: FormData): Promise<void> {
@@ -510,14 +448,21 @@ export async function deletePurchaseAction(formData: FormData): Promise<void> {
  * Stripe紐付きの未返金「完了」だけ残し、それ以外（返金済・処理中・キャンセル・
  * テスト即時完了）をまとめて削除する。
  */
-export async function bulkDeleteTestPurchasesAction(): Promise<void> {
+export async function bulkDeleteTestPurchasesAction(): Promise<{ deleted: number; failed: number }> {
   await requireAdmin();
   const all = await purchaseRepo.list();
   const targets = all.filter(isDeletablePurchase);
+  let deleted = 0;
   for (const p of targets) {
-    await purchaseRepo.remove(p.id);
+    try {
+      await purchaseRepo.remove(p.id);
+      deleted += 1;
+    } catch (e) {
+      console.error("[purchases] bulk delete failed", p.id, e);
+    }
   }
   revalidatePath("/admin/purchases");
+  return { deleted, failed: targets.length - deleted };
 }
 
 /**

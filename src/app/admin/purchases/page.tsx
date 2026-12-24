@@ -3,14 +3,14 @@ import { requireAdmin } from "@/lib/dal";
 import { purchaseRepo } from "@/lib/purchases";
 import { purposeLabel } from "@/lib/use-purpose";
 import { repo as propertyRepo } from "@/lib/store";
-import { refundPurchaseAction, deletePurchaseAction, bulkDeleteTestPurchasesAction } from "@/lib/admin-actions";
+import { refundPurchaseAction, deletePurchaseAction } from "@/lib/admin-actions";
 import RefundButton from "@/components/admin/refund-button";
 import DeletePurchaseButton from "@/components/admin/delete-purchase-button";
 import BulkDeleteTestButton from "@/components/admin/bulk-delete-test-button";
 import AdminPageHeader, { AdminPageShell, AdminEmpty } from "@/components/admin/admin-page-header";
 import StripeSetupPanel from "@/components/admin/stripe-setup-panel";
 import { fmtDateTimeJST } from "@/lib/date-format";
-import { filterAdminPurchases, isDeletablePurchase } from "@/lib/admin-purchase-filters";
+import { filterAdminPurchases, isDeletablePurchase, purchaseShowCount, PURCHASE_PAGE_SIZE } from "@/lib/admin-purchase-filters";
 import PendingPurchasesToggle from "@/components/admin/pending-purchases-toggle";
 
 export const metadata = { title: "データ販売" };
@@ -41,7 +41,7 @@ function fmtDate(iso: string) {
 export default async function PurchasesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; property?: string; status?: string; pending?: string }>;
+  searchParams: Promise<{ q?: string; property?: string; status?: string; pending?: string; show?: string }>;
 }) {
   await requireAdmin();
 
@@ -60,6 +60,16 @@ export default async function PurchasesPage({
 
   // Filter purchases
   const purchases = filterAdminPurchases(allPurchases, { q: query, property: filterPropertyId, status: filterStatus, showPending });
+
+  // 2026-12-24 本人指示: 履歴は50件ずつ。続きは「さらに表示」で足す（絞り込みは引き継ぐ）。
+  const shown = purchases.slice(0, purchaseShowCount(sp.show));
+  const moreHref = `/admin/purchases?${new URLSearchParams({
+    ...(query ? { q: query } : {}),
+    ...(filterPropertyId ? { property: filterPropertyId } : {}),
+    status: filterStatus,
+    ...(showPending ? { pending: "1" } : {}),
+    show: String(shown.length + PURCHASE_PAGE_SIZE),
+  })}`;
 
   const completedAll = allPurchases.filter((p) => p.status === "completed");
   const refundedAll = allPurchases.filter((p) => p.status === "refunded");
@@ -90,9 +100,7 @@ export default async function PurchasesPage({
         title="データ販売"
         count={`全履歴 ${allPurchases.length} 件`}
         actions={
-          <form action={bulkDeleteTestPurchasesAction}>
-            <BulkDeleteTestButton count={deletableCount} />
-          </form>
+          <BulkDeleteTestButton count={deletableCount} />
         }
       />
 
@@ -216,7 +224,7 @@ export default async function PurchasesPage({
               </Link>
             )}
           </form>
-          <span className="mono text-[11px] text-muted ml-auto">{purchases.length} 件</span>
+          <span className="mono text-[11px] text-muted ml-auto">{shown.length < purchases.length ? `${purchases.length} 件中 ${shown.length} 件を表示` : `${purchases.length} 件`}</span>
         </div>
 
         {purchases.length === 0 ? (
@@ -236,7 +244,7 @@ export default async function PurchasesPage({
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/50">
-                {purchases.map((p) => (
+                {shown.map((p) => (
                   <tr key={p.id} className="hover:bg-neutral-100 transition">
                     <td className="px-3 py-2 mono text-[11px] opacity-60 whitespace-nowrap">
                       {fmtDate(p.createdAt)}
@@ -300,6 +308,19 @@ export default async function PurchasesPage({
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {shown.length < purchases.length && (
+          <div className="mt-4 flex justify-center">
+            <Link
+              href={moreHref}
+              replace
+              scroll={false}
+              prefetch={false}
+              className="inline-flex min-h-[44px] items-center justify-center text-[13px] border border-line px-6 text-ink hover:border-accent hover:text-accent transition"
+            >
+              さらに{Math.min(PURCHASE_PAGE_SIZE, purchases.length - shown.length)}件を表示
+            </Link>
           </div>
         )}
       </section>

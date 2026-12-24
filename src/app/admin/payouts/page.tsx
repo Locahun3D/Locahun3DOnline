@@ -15,24 +15,8 @@ import { suggestSettlementPeriod } from "@/lib/payout-period";
 
 export const metadata = { title: "精算" };
 
-export default async function AdminPayoutsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ payeeName?: string; payeeEmail?: string; payeeNote?: string }>;
-}) {
+export default async function AdminPayoutsPage() {
   await requireAdmin();
-  const sp = await searchParams;
-  // 持ち込みスキャン詳細の「受取者として登録」からのプリフィル（銀行口座は
-  // 必須スキーマのため不完全レコードを作らず、フォーム事前入力で引き継ぐ）
-  const prefill =
-    sp.payeeName || sp.payeeEmail
-      ? {
-          name: sp.payeeName ?? "",
-          contactEmail: sp.payeeEmail ?? "",
-          note: sp.payeeNote ?? "",
-        }
-      : null;
-
   const [payees, properties, splits, accrued, settlements, users] = await Promise.all([
     payeeRepo.list(),
     propertyRepo.list(),
@@ -111,7 +95,6 @@ export default async function AdminPayoutsPage({
         splits={splits}
         accruedSummaryByPayee={accruedSummaryByPayee}
         settlementsByPayee={settlementsByPayee}
-        prefill={prefill}
         studioUsers={studioUsers}
         suggestedPeriods={suggestedPeriods}
       />

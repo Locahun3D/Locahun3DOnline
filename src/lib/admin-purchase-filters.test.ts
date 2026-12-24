@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterAdminPurchases, isDeletablePurchase } from "./admin-purchase-filters";
+import { filterAdminPurchases, isDeletablePurchase, purchaseShowCount } from "./admin-purchase-filters";
 const purchases = [
   { id: "paid", status: "completed", priceYen: 5000, propertyId: "a", propertyTitle: "撮影室", userEmail: "one@example.test", itemLabel: "標準" },
   { id: "waiting", status: "pending", priceYen: 200000, propertyId: "a", propertyTitle: "撮影室", userEmail: "one@example.test", itemLabel: "拡張" },
@@ -33,5 +33,12 @@ describe("isDeletablePurchase (audit MONEY-11)", () => {
     expect(isDeletablePurchase({ status: "pending", stripeSessionId: "cs_1", createdAt: iso(now - 25 * 3600_000) })).toBe(true);
     expect(isDeletablePurchase({ status: "refunded", stripeSessionId: "cs_1" })).toBe(true);
     expect(isDeletablePurchase({ status: "completed", stripeSessionId: "" })).toBe(true);
+  });
+});
+
+describe("purchaseShowCount", () => {
+  it("shows 50 by default and only accepts larger whole numbers", () => {
+    expect([undefined, "", "abc", "-5", "10", "50", "75.5"].map(purchaseShowCount)).toEqual([50, 50, 50, 50, 50, 50, 50]);
+    expect(purchaseShowCount("150")).toBe(150);
   });
 });

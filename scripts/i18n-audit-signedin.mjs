@@ -57,7 +57,7 @@ const PATHS = [
   "/onboarding", "/cart", "/pricing",
   firstId ? `/properties/${firstId}` : null,
   "/contact", "/contact/scan", "/contact/request", "/contact/listing", "/contact/license",
-  "/submit-scan", "/unsubscribe",
+  "/unsubscribe",
 ].filter(Boolean);
 
 // ── 文字列 → ソースの場所（src/ のみ。admin は触らないので除外） ──

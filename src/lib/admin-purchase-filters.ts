@@ -37,3 +37,12 @@ export function isDeletablePurchase(p: { status: string; stripeSessionId?: strin
   }
   return true;
 }
+
+/** 購入履歴の1回分の表示件数。 */
+export const PURCHASE_PAGE_SIZE = 50;
+
+/** ?show= の値を表示件数にする（不正・50未満は50）。 */
+export function purchaseShowCount(raw?: string): number {
+  const n = Number(raw);
+  return Number.isSafeInteger(n) && n > PURCHASE_PAGE_SIZE ? n : PURCHASE_PAGE_SIZE;
+}

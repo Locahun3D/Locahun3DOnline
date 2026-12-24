@@ -27,7 +27,6 @@ export default async function AdminLayout({
         { title: "物件", items: [
           { href: "/admin/properties", label: "物件一覧" },
           { href: "/admin/assets", label: "アセット" },
-          { href: "/admin/submissions", label: "持ち込みスキャン" },
         ] },
         { title: "連絡", items: [
           { href: localizedHref("/admin/notifications", locale), label: locale === "en" ? "Notifications" : "通知", badge: adminUnread },

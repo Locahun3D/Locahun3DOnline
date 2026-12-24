@@ -152,7 +152,6 @@ export default async function ContactHubPage() {
         })}
       </div>
 
-      {/* 持ち込みスキャンの導線カードは 2026-11-10 本人指示で削除（/submit-scan 自体は残る） */}
 
       {/* よくある疑問（Q&A）— 2026-07-25に /about から移設 */}
       <section className="max-w-[760px] mx-auto mt-16">

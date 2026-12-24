@@ -7,7 +7,7 @@ import {
 } from "@/lib/admin-actions";
 
 /**
- * /admin/contact-requests の返信フォーム（inquiry-reply-form と同型）。
+ * /admin/contact-requests の返信フォーム。
  * 相手への到達経路はメールのみ（匿名フォームで userId を持たない）ため、
  * メール未記入の問い合わせでは呼び出し元でこのフォームを出さないこと。
  * 送信メールの差出人は contact@locahun3d.com（notifyContactReply）。

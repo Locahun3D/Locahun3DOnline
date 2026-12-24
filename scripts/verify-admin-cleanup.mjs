@@ -9,10 +9,10 @@ const records = [{id:'active',status:'new',name:'テスト',email:'fixture@examp
 const stubs = {
   '@/lib/dal': 'export async function requireAdmin(){}',
   '@/lib/inquiries': `export const inquiryRepo={list:async()=>${JSON.stringify(records)}};`,
-  '@/lib/admin-actions': 'export async function setInquiryStatusAction(){};export async function deleteInquiryAction(){};export async function replyToInquiryAction(){};',
+  '@/lib/admin-actions': 'export async function setInquiryStatusAction(){};',
   'next/link': 'import React from "react";export default function Link(props){return React.createElement("a",props)}',
 };
-const result=await build({bundle:true,write:false,platform:'browser',jsx:'automatic',tsconfig:'tsconfig.json',plugins:[{name:'isolated-services',setup(b){b.onResolve({filter:/.*/},a=>stubs[a.path]?{path:a.path,namespace:'fixture'}:undefined);b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:stubs[a.path],loader:'js',resolveDir:process.cwd()}));}}],stdin:{loader:'tsx',resolveDir:process.cwd(),contents:`import React from 'react';import{createRoot}from'react-dom/client';import AssetLibrary from './src/components/admin/asset-library';import Inquiries from './src/app/admin/inquiries/page';const root=createRoot(document.getElementById('fixture'));window.showAssets=()=>root.render(<AssetLibrary initialAssets={${JSON.stringify(assets)}} usage={{'/used.jpg':['p']}} properties={[{id:'p',title:'テスト物件',cover:''}]}/>);window.showInquiries=async(box)=>root.render(await Inquiries({searchParams:Promise.resolve({box})}));`}});
+const result=await build({bundle:true,write:false,platform:'browser',jsx:'automatic',tsconfig:'tsconfig.json',plugins:[{name:'isolated-services',setup(b){b.onResolve({filter:/.*/},a=>stubs[a.path]?{path:a.path,namespace:'fixture'}:undefined);b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:stubs[a.path],loader:'js',resolveDir:process.cwd()}));}}],stdin:{loader:'tsx',resolveDir:process.cwd(),contents:`import React from 'react';import{createRoot}from'react-dom/client';import AssetLibrary from './src/components/admin/asset-library';import Inquiries from './src/app/admin/inquiries/page';const root=createRoot(document.getElementById('fixture'));window.showAssets=()=>root.render(<AssetLibrary initialAssets={${JSON.stringify(assets)}} usage={{'/used.jpg':['p']}} properties={[{id:'p',title:'テスト物件',cover:''}]}/>);window.showInquiries=async()=>root.render(await Inquiries({searchParams:Promise.resolve({})}));`}});
 const browser=await chromium.launch({channel:'chrome',headless:false});
 try { for(const width of [1440,820,390]){
  const page=await browser.newPage({viewport:{width,height:950}});
@@ -33,14 +33,12 @@ try { for(const width of [1440,820,390]){
  await page.getByRole('button',{name:'未使用アセットを削除（0件）',exact:true}).waitFor();
  assert.deepEqual(deleted,[{action:'delete',id:'unused',unusedOnly:true}]);
  assert.equal(await page.getByRole('button',{name:'未使用アセットを削除（0件）',exact:true}).isDisabled(),true);
- for(const box of [undefined,'archive']){
-  await page.evaluate(box=>window.showInquiries(box),box);
-  await page.getByRole('heading',{name:/問い合わせ/}).waitFor();
-  assert.equal(await page.locator('#active').count(),box?0:1);
-  assert.equal(await page.locator('#archived').count(),box?1:0);
-  if(box) {assert.equal(await page.getByRole('button',{name:'既読にする',exact:true}).count(),0);await page.getByRole('button',{name:'受信箱に戻す'}).waitFor();}
-  assert.equal(await page.evaluate(()=>document.documentElement.getBoundingClientRect().width>innerWidth+1),false);
-  await page.screenshot({path:`${out}/${box||'inbox'}-${width}.png`});
- }
+ await page.evaluate(()=>window.showInquiries());
+ await page.getByRole('heading',{name:/問い合わせ/}).waitFor();
+ // 2026-12-24: 運営の操作は「既読にする」だけ（未読1件にボタン1つ）
+ assert.deepEqual(await page.locator('#fixture button').allInnerTexts(),['既読にする']);
+ assert.equal(await page.locator('#fixture textarea').count(),0);
+ assert.equal(await page.evaluate(()=>document.documentElement.getBoundingClientRect().width>innerWidth+1),false);
+ await page.screenshot({path:`${out}/inbox-${width}.png`});
  await page.close();
-} console.log('PASS assets deletion cancel/unused-only/disabled + inbox/archive at 1440/820/390; production data untouched');}finally{await browser.close();}
+} console.log('PASS assets deletion cancel/unused-only/disabled + inquiries read-only at 1440/820/390; production data untouched');}finally{await browser.close();}

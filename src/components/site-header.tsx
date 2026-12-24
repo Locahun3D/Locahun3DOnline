@@ -20,18 +20,18 @@ import { localizedHref, translate, type DictKey } from "@/lib/i18n/dictionaries"
  * 共有済みの web.locahun3d.com/works/** も今までどおり開ける（middleware は変えない）。
  */
 const NAV: { href: string; key: DictKey; code: string; external?: boolean }[] = [
-  { href: "/properties", key: "nav.properties", code: "0.1" },
+  { href: "/properties", key: "nav.properties", code: "1" },
   // ⚠ 2026-08-16: /demo を独立項目として持たない。デモ体験は /pricing に統合した
   //   （本人指示「料金とデモまとめて」）。
-  { href: "/pricing", key: "nav.pricing", code: "0.2" },
+  { href: "/pricing", key: "nav.pricing", code: "2" },
   // ⚠ 2026-08-16: 「サービスについて」はナビ項目ごと廃止（本人指示）。内容はトップ本体
   //   （旧 /about をそのまま移設）になった。/about・/en/about は /#service への
   //   恒久リダイレクトとして残っているが、ナビからは辿らせない。ナビは4項目。
-  { href: "/works/index.html", key: "nav.works", code: "0.3", external: true },
-  { href: "/contact", key: "nav.contact", code: "0.4" },
+  { href: "/works/index.html", key: "nav.works", code: "3", external: true },
+  { href: "/contact", key: "nav.contact", code: "4" },
   // 3Dデータ販売の一覧（2026-09-26 本人指示。ナビの右端に置く）。
   // 販売していることが、どのページからでも1クリックで分かるようにする。
-  { href: "/data", key: "nav.data", code: "0.5" },
+  { href: "/data", key: "nav.data", code: "5" },
 ];
 
 export default async function SiteHeader() {

@@ -83,24 +83,12 @@ type AccruedSummary = {
 
 type Tab = "payees" | "splits" | "settlements" | "reconcile";
 
-/**
- * 持ち込みスキャン詳細の「受取者として登録」リンクからのプリフィル。
- * 銀行口座は必須スキーマのため不完全な受取者は作らず、フォームへの
- * 事前入力で引き継ぐ（口座は admin が登録時に入力する）。
- */
-export interface PayeePrefill {
-  name: string;
-  contactEmail: string;
-  note: string;
-}
-
 interface PayoutsAdminProps {
   payees: Payee[];
   properties: { id: string; title: string }[];
   splits: PayoutSplit[];
   accruedSummaryByPayee: Record<string, AccruedSummary>;
   settlementsByPayee: Record<string, PayoutSettlement[]>;
-  prefill?: PayeePrefill | null;
   /** userId紐付け選択肢（直接掲載スタジオの分配自動設定用）。 */
   studioUsers?: { id: string; label: string }[];
   /** 精算期間の既定値（半期）。regular=直前に締まった期、final=最終精算用の現在の期。 */
@@ -118,7 +106,6 @@ export default function PayoutsAdmin({
   splits,
   accruedSummaryByPayee,
   settlementsByPayee,
-  prefill = null,
   studioUsers = [],
   suggestedPeriods,
 }: PayoutsAdminProps) {
@@ -152,7 +139,7 @@ export default function PayoutsAdmin({
       </div>
 
       {tab === "payees" && (
-        <PayeesTab payees={payees} prefill={prefill} studioUsers={studioUsers} />
+        <PayeesTab payees={payees} studioUsers={studioUsers} />
       )}
       {tab === "splits" && (
         <SplitsTab properties={properties} payees={payees} splits={splits} />
@@ -176,16 +163,13 @@ export default function PayoutsAdmin({
 
 function PayeesTab({
   payees,
-  prefill,
   studioUsers,
 }: {
   payees: Payee[];
-  prefill: PayeePrefill | null;
   studioUsers: { id: string; label: string }[];
 }) {
   const [editing, setEditing] = useState<Payee | null>(null);
-  // プリフィルがあれば最初からフォームを開く（持ち込み詳細からの導線）
-  const [showForm, setShowForm] = useState(!!prefill);
+  const [showForm, setShowForm] = useState(false);
 
   return (
     <div className="space-y-4">
@@ -264,7 +248,6 @@ function PayeesTab({
       {showForm && (
         <PayeeForm
           payee={editing}
-          prefill={editing ? null : prefill}
           studioUsers={studioUsers}
           onDone={() => setShowForm(false)}
         />
@@ -275,12 +258,10 @@ function PayeesTab({
 
 function PayeeForm({
   payee,
-  prefill,
   studioUsers,
   onDone,
 }: {
   payee: Payee | null;
-  prefill?: PayeePrefill | null;
   studioUsers: { id: string; label: string }[];
   onDone: () => void;
 }) {
@@ -327,12 +308,12 @@ function PayeeForm({
 
         <label className="flex flex-col gap-1">
           <span className="text-[12px] text-muted">氏名/名称</span>
-          <input name="name" defaultValue={payee?.name ?? prefill?.name ?? ""} required className={inputCls} />
+          <input name="name" defaultValue={payee?.name ?? ""} required className={inputCls} />
         </label>
 
         <label className="flex flex-col gap-1">
           <span className="text-[12px] text-muted">連絡先メール（任意）</span>
-          <input name="contactEmail" type="email" defaultValue={payee?.contactEmail ?? prefill?.contactEmail ?? ""} className={inputCls} />
+          <input name="contactEmail" type="email" defaultValue={payee?.contactEmail ?? ""} className={inputCls} />
         </label>
 
         <label className="flex flex-col gap-1">
@@ -349,7 +330,7 @@ function PayeeForm({
 
         <label className="flex flex-col gap-1 sm:col-span-2 lg:col-span-1">
           <span className="text-[12px] text-muted">メモ（任意）</span>
-          <input name="note" defaultValue={payee?.note ?? prefill?.note ?? ""} maxLength={500} className={inputCls} />
+          <input name="note" defaultValue={payee?.note ?? ""} maxLength={500} className={inputCls} />
         </label>
 
         <label className="flex flex-col gap-1">

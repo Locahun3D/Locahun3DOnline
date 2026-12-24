@@ -31,13 +31,11 @@ export default async function SiteFooter() {
             2026-08-27: 以前は html の zoom 0.7 でこのリンクが実効 7px / 高さ 12.6px
             しか無かった。zoom を 1.0 に戻したうえで、ここも実寸で 44px にする。 */}
         <nav className="flex flex-wrap gap-4 max-[720px]:gap-x-4 max-[720px]:gap-y-2 mono text-[10px] tracking-[0.18em] uppercase text-ink/70">
+          {/* 2026-12-24 本人「いらないボタン多い」: 法律上いつでも見られる必要がある3つだけ。増やさない。 */}
           {[
-            { href: "/data", label: en ? "3D data" : "3Dデータ制作" },
             { href: "/terms/service", label: en ? "Terms of Service" : "利用規約" },
             { href: "/privacy", label: en ? "Privacy Policy" : "プライバシーポリシー" },
             { href: "/terms/tokushoho", label: en ? "Commercial Disclosure" : "特定商取引法" },
-            { href: "/terms/data-download", label: en ? "Purchase Terms" : "データ購入規約" },
-            { href: "/contact/listing", label: en ? "List your location" : "掲載依頼" },
           ].map((l) => (
             <SiteLink absolute={onWorksHost}
               key={l.href}

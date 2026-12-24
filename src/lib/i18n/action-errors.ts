@@ -1,6 +1,6 @@
 /**
  * サーバーアクションが返す日本語のエラーメッセージを、英語版の画面で英語にする（2026-09-20 翻訳監査）。
- * アクション側（問い合わせ・持ち込みスキャン等）は管理通知やメールと同じファイルにあり、文言は日本語固定。
+ * アクション側（問い合わせ等）は管理通知やメールと同じファイルにあり、文言は日本語固定。
  * 画面側で対応表を引いて出し分ける。表に無い文言はそのまま返す（握りつぶさない）。
  * 数値入りの文言は正規表現で拾う。
  */
@@ -16,17 +16,8 @@ const EXACT: Record<string, string> = {
   "送信に失敗しました。お手数ですが時間をおいて再度お試しください。": "Sending failed. Please try again in a little while.",
   "対象のスタジオが見つかりませんでした。": "We couldn't find that location.",
   "ボット確認に失敗しました。チェックが完了してから再度送信してください。": "The bot check failed. Please wait for the check to finish and send again.",
-  "施設・場所名を入力してください": "Please enter the venue or place name.",
-  "空間の説明・撮影範囲を入力してください": "Please describe the space and what you captured.",
-  "使用した機材を入力してください": "Please enter the equipment you used.",
-  "撮影年月は YYYY-MM 形式で入力してください": "Enter the capture month as YYYY-MM.",
-  "サインインが必要です。ページを再読み込みしてください。": "Please sign in. Reload the page and try again.",
   "サインインが必要です。": "Please sign in.",
   "サインインが必要です": "Please sign in.",
-  "同意事項へのチェックが必要です。": "Please tick every agreement box.",
-  "サンプル画像を1枚以上添付してください。": "Please attach at least one sample image.",
-  "添付できるのは画像（JPEG / PNG / WebP / GIF）のみです。": "Only images (JPEG / PNG / WebP / GIF) can be attached.",
-  "画像の保存に失敗しました。時間をおいて再度お試しください。": "We couldn't save the images. Please try again in a little while.",
   "NDA への同意が必要です": "You need to agree to the NDA.",
   "制作会社（NDA）アカウントの登録には会社のメールアドレスが必要です。Gmail・Outlook・Yahooメール等の個人向けメールアドレスでは登録できません。":
     "A production (NDA) account needs a company email address. Personal addresses such as Gmail, Outlook or Yahoo Mail can't be used.",
@@ -49,7 +40,6 @@ const EXACT: Record<string, string> = {
   "すでに購入済みです": "You've already purchased this.",
   "指定されたライセンス区分は選択できません": "That license type isn't available.",
   // 2026-11-01 セキュリティ監査で増えた文言
-  "本日の申請数の上限に達しました。明日以降に改めてお送りください。": "You've reached today's submission limit. Please send it again tomorrow.",
   "スタジオアカウントの登録には会社（施設）のメールアドレスが必要です。Gmail・Outlook・Yahooメール等の個人向けメールアドレスでは登録できません。": "A studio account needs your company or venue email address. Personal addresses such as Gmail, Outlook or Yahoo Mail can't be used.",
   "このデータはお問い合わせのうえでのご案内です": "This data is available on request. Please contact us.",
   "閲覧権限がありません": "You don't have access to this.",

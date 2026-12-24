@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/dal";
 import { inquiryRepo } from "@/lib/inquiries";
-import { setInquiryStatusAction, deleteInquiryAction } from "@/lib/admin-actions";
+import { setInquiryStatusAction } from "@/lib/admin-actions";
 import AdminPageHeader, { AdminPageShell, AdminEmpty, adminChip } from "@/components/admin/admin-page-header";
-import InquiryReplyForm from "@/components/admin/inquiry-reply-form";
 import { fmtDateTimeLocaleJST } from "@/lib/date-format";
 
 export const metadata = { title: "問い合わせ" };
@@ -15,15 +14,13 @@ function fmtDate(iso: string) {
 export default async function AdminInquiriesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ purpose?: string; box?: string }>;
+  searchParams: Promise<{ purpose?: string }>;
 }) {
   await requireAdmin();
 
-  const { purpose: purposeFilter, box } = await searchParams;
-  const showArchived = box === "archive";
-  const records = await inquiryRepo.list();
-  const all = records.filter(i => (i.status === "archived") === showArchived);
-  const hrefFor = (purpose?: string) => `/admin/inquiries?${new URLSearchParams({ ...(showArchived ? { box: "archive" } : {}), ...(purpose ? { purpose } : {}) })}`;
+  const { purpose: purposeFilter } = await searchParams;
+  const all = await inquiryRepo.list();
+  const hrefFor = (purpose?: string) => `/admin/inquiries${purpose ? `?${new URLSearchParams({ purpose })}` : ""}`;
   const newCount = all.filter((i) => i.status === "new").length;
   const purposes = [...new Set(all.map((i) => i.purpose).filter(Boolean))].sort();
   const inquiries = purposeFilter ? all.filter((i) => i.purpose === purposeFilter) : all;
@@ -38,10 +35,6 @@ export default async function AdminInquiriesPage({
         help="各物件の「スタジオ連絡先メール」へ自動転送されます。メール送信の設定がない環境でも、内容はここに保存されます。"
       />
 
-      <nav aria-label="問い合わせの保存先" className="flex flex-wrap gap-2 mb-3">
-        <Link href="/admin/inquiries" aria-current={!showArchived ? "page" : undefined} className={adminChip(!showArchived)}>受信箱（{records.filter(i => i.status !== "archived").length}）</Link>
-        <Link href="/admin/inquiries?box=archive" aria-current={showArchived ? "page" : undefined} className={adminChip(showArchived)}>アーカイブ（{records.filter(i => i.status === "archived").length}）</Link>
-      </nav>
       {purposes.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <span className="text-muted text-[12px] mr-1">種別</span>
@@ -57,7 +50,7 @@ export default async function AdminInquiriesPage({
       )}
 
       {inquiries.length === 0 ? (
-        <AdminEmpty>{showArchived ? "アーカイブはありません。" : "問い合わせはありません。"}</AdminEmpty>
+        <AdminEmpty>問い合わせはありません。</AdminEmpty>
       ) : (
         <div className="flex flex-col gap-4">
           {inquiries.map((i) => (
@@ -75,11 +68,6 @@ export default async function AdminInquiriesPage({
                 {i.status === "new" && (
                   <span className="bg-accent text-white text-[10px] mono tracking-[0.16em] uppercase px-2 py-0.5 rounded-sm">
                     NEW
-                  </span>
-                )}
-                {i.status === "archived" && (
-                  <span className="bg-neutral-700 text-neutral-300 text-[10px] mono tracking-[0.16em] uppercase px-2 py-0.5 rounded-sm">
-                    アーカイブ
                   </span>
                 )}
                 <span
@@ -152,39 +140,18 @@ export default async function AdminInquiriesPage({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-start gap-2">
-                <InquiryReplyForm inquiryId={i.id} toEmail={i.email} />
-                {i.status === "new" && (
-                  <form action={setInquiryStatusAction}>
-                    <input type="hidden" name="id" value={i.id} />
-                    <input type="hidden" name="status" value="read" />
-                    <button className="inline-flex min-h-[40px] items-center justify-center text-[12px] border border-line text-ink px-3 py-1.5 rounded-sm hover:border-accent hover:text-accent transition">
-                      既読にする
-                    </button>
-                  </form>
-                )}
-                {i.status !== "archived" ? (
-                  <form action={setInquiryStatusAction}>
-                    <input type="hidden" name="id" value={i.id} />
-                    <input type="hidden" name="status" value="archived" />
-                    <button className="inline-flex min-h-[40px] items-center justify-center text-[12px] border border-line text-muted px-3 py-1.5 rounded-sm hover:text-ink transition">
-                      アーカイブ
-                    </button>
-                  </form>
-                ) : (
-                  <form action={setInquiryStatusAction}>
-                    <input type="hidden" name="id" value={i.id} />
-                    <input type="hidden" name="status" value="read" />
-                    <button className="inline-flex min-h-[40px] items-center justify-center text-[12px] border border-line text-muted px-3 py-1.5 rounded-sm hover:text-ink transition">受信箱に戻す</button>
-                  </form>
-                )}
-                <form action={deleteInquiryAction}>
+              {/* 2026-12-24 本人指示: やりとりは利用者とスタジオが直接行うので、運営の操作は既読だけ。 */}
+              {i.status === "new" ? (
+                <form action={setInquiryStatusAction}>
                   <input type="hidden" name="id" value={i.id} />
-                  <button className="inline-flex min-h-[40px] items-center justify-center text-[12px] border border-red-900/50 text-red-400 px-3 py-1.5 rounded-sm hover:bg-red-900/20 transition">
-                    削除
+                  <input type="hidden" name="status" value="read" />
+                  <button className="inline-flex min-h-[40px] items-center justify-center text-[12px] border border-line text-ink px-3 py-1.5 rounded-sm hover:border-accent hover:text-accent transition">
+                    既読にする
                   </button>
                 </form>
-              </div>
+              ) : (
+                <span className="text-[12px] text-muted">既読</span>
+              )}
             </div>
           ))}
         </div>

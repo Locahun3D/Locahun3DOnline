@@ -72,8 +72,8 @@ CHECKS = [
      "src/components/property-detail-view.tsx", r"現在、類似スタジオの掲載準備中です", False),
     ("フッターは theme-online（白地で白文字に潰れない 2026-08-13）",
      "src/components/site-footer.tsx", r"theme-online", True),
-    ("フッターの導線は掲載依頼（持ち込みスキャン表記に戻さない）",
-     "src/components/site-footer.tsx", r"掲載依頼", True),
+    ("フッターは規約3つだけ（データ制作・購入規約・掲載依頼を戻さない 2026-12-24）",
+     "src/components/site-footer.tsx", r"""href: "/(data|contact/listing|terms/data-download)\"""", False),
     # ⚠ 2026-09-03「スマホでスクロールするとヘッダーが貫通する」（2026-08-12にも同報告）。
     #   原因は sticky ヘッダーの backdrop-filter（iOS実機のみ再描画遅延で透ける。
     #   さらに fixed バックストップは backdrop-filter が containing block になり無効だった）。

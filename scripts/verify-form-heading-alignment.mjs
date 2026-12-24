@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const out = 'artifacts/form-heading-alignment';
 const base = (process.env.BASE_URL || 'http://localhost:3032').replace(/\/$/, '');
 await mkdir(out, { recursive: true });
-const paths = ['contact/request', 'contact/listing', 'contact/license', 'contact/scan', 'submit-scan', 'terms/service', 'terms/data-download', 'terms/submission', 'terms/listing-revenue-share', 'terms/tokushoho', 'privacy', 'sign-in', 'sign-up', 'unsubscribe'];
+const paths = ['contact/request', 'contact/listing', 'contact/license', 'contact/scan', 'terms/service', 'terms/data-download', 'terms/submission', 'terms/listing-revenue-share', 'terms/tokushoho', 'privacy', 'sign-in', 'sign-up', 'unsubscribe'];
 const browser = await chromium.launch({ channel: 'chrome', headless: false });
 const results = process.argv.includes('--resume') ? JSON.parse(await readFile(`${out}/results.json`, 'utf8')) : [];
 try {

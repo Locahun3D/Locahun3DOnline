@@ -8,9 +8,9 @@ import {chromium} from 'playwright';
 // and unrelated nested panels. Never change authentication or send mutations.
 const out='F:/Codex/admin-page-rhythm-20260912';
 fs.mkdirSync(out,{recursive:true});
-const routes=['dashboard','dashboard/bookmarks','dashboard/purchases','dashboard/unlocked','account/upgrade','admin/accounts','admin/assets','admin/properties','admin/inquiries','admin/contact-requests','admin/submissions','admin/reports','admin/marketing','admin/purchases','admin/payouts','admin/analytics','admin/accounts/[id]/sessions','admin/accounts/[id]/tokens','admin/submissions/[id]','admin/properties/[id]/page'];
+const routes=['dashboard','dashboard/bookmarks','dashboard/purchases','dashboard/unlocked','account/upgrade','admin/accounts','admin/assets','admin/properties','admin/inquiries','admin/contact-requests','admin/reports','admin/marketing','admin/purchases','admin/payouts','admin/analytics','admin/accounts/[id]/sessions','admin/accounts/[id]/tokens','admin/properties/[id]/page'];
 const user={id:'fixture',email:'fixture@example.test',name:'表示確認ユーザー',role:'individual',status:'active',plan:'free',bookmarks:[],tokenBalance:0,bonusTokens:0,createdAt:'2026-09-01T00:00:00Z'};
-const keep=/^@\/lib\/(schemas|account-schema|date-format|i18n\/dictionaries|asset-usage|free-email-domains|payout-schema|scan-submissions-schema|settings-schema|publish-readiness|property-write-queue|published-english-updates|license-options)$/;
+const keep=/^@\/lib\/(schemas|account-schema|date-format|i18n\/dictionaries|asset-usage|free-email-domains|payout-schema|settings-schema|publish-readiness|property-write-queue|published-english-updates|license-options)$/;
 const results=process.argv[2]&&fs.existsSync(path.join(out,'results.json'))?JSON.parse(fs.readFileSync(path.join(out,'results.json'),'utf8')).filter(r=>!process.argv[2].split(',').includes(r.route)):[];
 const browser=await chromium.launch({channel:'chrome',headless:false});
 try{

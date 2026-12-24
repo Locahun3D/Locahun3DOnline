@@ -22,6 +22,8 @@ export async function generateMetadata() {
  * 半期精算（6月末・12月末締め翌月末払い）・¥10,000未満繰越（期限なし）・
  * 契約終了時は全額精算・源泉徴収は法令上必要な場合のみ。
  * 実装は src/lib/payouts.ts（撮影者分も掲載分と同じ計算）。
+ * 2026-12-24 本人指示で持ち込みスキャンの仕組み（申請フォーム・管理画面）を廃止。
+ * 弁護士確認済みの掲載規約 第1条4項などがこのURLを参照しているので、規約ページだけ残す。
  */
 export default async function SubmissionTermsPage() {
   const locale = await getLocale();
@@ -35,8 +37,9 @@ export default async function SubmissionTermsPage() {
           <TitleText text={"持ち込みスキャン規約"} />
         </h1>
         <p className="ui-page-lead text-[14px] text-muted">
-          Kawaii World Industries株式会社（KWI株式会社。以下「当社」）が提供する「ロケハン3D オンライン」の持ち込みスキャン（分配）プログラム（以下「本プログラム」）に関する規約です。<Link href={localizedHref("/submit-scan", locale)} className="text-accent hover:underline">申請フォーム</Link>からの応募をもって、本規約に同意したものとみなします。
+          Kawaii World Industries株式会社（KWI株式会社。以下「当社」）が提供する「ロケハン3D オンライン」の持ち込みスキャン（分配）プログラム（以下「本プログラム」）に関する規約です。申請フォームからの応募をもって、本規約に同意したものとみなします。
         </p>
+        <p className="mt-3 text-[14px] font-bold text-ink">本プログラムの新規受付は、2026年12月24日に終了しました。</p>
       </header>
 
       <div className="prose-terms space-y-10 text-[14px] leading-[1.85]">
@@ -170,15 +173,6 @@ export default async function SubmissionTermsPage() {
           </p>
         </div>
       </div>
-
-      <div className="mt-10 text-center">
-        <Link
-          href={localizedHref("/submit-scan", locale)}
-          className="mono text-[10px] tracking-[0.22em] uppercase opacity-50 hover:opacity-100 transition"
-        >
-          ← 申請フォームに戻る
-        </Link>
-      </div>
     </div>
   );
 }
@@ -198,12 +192,10 @@ function SubmissionTermsEN({ locale }: { locale: "ja" | "en" }) {
         <p className="ui-page-lead text-[14px] text-muted">
           These terms govern the Scan Submission (revenue-share) Program (the
           &quot;Program&quot;) offered by Kawaii World Industries Inc. (KWI Inc.; &quot;we&quot;, &quot;us&quot;) as part of
-          &quot;Locahun 3D Online&quot;. By applying through the{" "}
-          <Link href={localizedHref("/submit-scan", locale)} className="text-accent hover:underline">
-            application form
-          </Link>
-          , you are deemed to have agreed to these terms.
+          &quot;Locahun 3D Online&quot;. By applying through the
+          application form, you are deemed to have agreed to these terms.
         </p>
+        <p className="mt-3 text-[14px] font-bold text-ink">The Program stopped accepting new applications on December 24, 2026.</p>
       </header>
 
       <div className="prose-terms space-y-10 text-[14px] leading-[1.85]">
@@ -339,15 +331,6 @@ function SubmissionTermsEN({ locale }: { locale: "ja" | "en" }) {
             Locahun 3D (operated by Kawaii World Industries Inc. (KWI Inc.))
           </p>
         </div>
-      </div>
-
-      <div className="mt-10 text-center">
-        <Link
-          href={localizedHref("/submit-scan", locale)}
-          className="mono text-[10px] tracking-[0.22em] uppercase opacity-50 hover:opacity-100 transition"
-        >
-          ← Back to application form
-        </Link>
       </div>
     </div>
   );

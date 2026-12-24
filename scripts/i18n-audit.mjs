@@ -44,7 +44,7 @@ const ROUTES = [
   "/en", "/en/properties", firstId ? `/en/properties/${firstId}` : null, "/en/pricing", "/en/about",
   "/en/contact", "/en/contact/scan", "/en/contact/request", "/en/contact/listing", "/en/contact/license",
   "/en/cart", "/en/privacy", "/en/terms", ...termsSubs,
-  "/en/sign-in", "/en/sign-up", "/en/submit-scan", "/en/unsubscribe", "/en/share/x", "/en/this-page-does-not-exist",
+  "/en/sign-in", "/en/sign-up", "/en/unsubscribe", "/en/share/x", "/en/this-page-does-not-exist",
 ].filter(Boolean);
 
 // ── 文字列 → ソースの場所（src/ と content/ 以外は見ない） ──

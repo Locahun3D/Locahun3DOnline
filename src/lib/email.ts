@@ -311,29 +311,6 @@ export async function notifyGeneralContact(opts: {
   });
 }
 
-/** 運営から問い合わせ者への返信メール（アプリ内の返信フォームから送信）。 */
-export async function notifyInquiryReply(opts: {
-  to: string;
-  propertyTitle: string;
-  originalMessage: string;
-  reply: string;
-}): Promise<boolean> {
-  if (!emailEnabled() || !opts.to) return false;
-  const body = `
-    <p style="font-size:14px;line-height:1.8;white-space:pre-wrap;">${esc(opts.reply)}</p>
-    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #eee;">
-      <div style="font-size:11px;color:#999;margin-bottom:6px;">元のお問い合わせ内容</div>
-      <div style="background:#f7f7f5;border:1px solid #eee;border-radius:6px;padding:14px 16px;font-size:13px;line-height:1.8;white-space:pre-wrap;color:#666;">${esc(opts.originalMessage)}</div>
-    </div>
-  `;
-  return sendEmail({
-    to: opts.to,
-    from: replyFromAddress(),
-    subject: `Re: ${opts.propertyTitle} のお問い合わせ`,
-    html: shell(`「${opts.propertyTitle}」についてのご返信`, body),
-  });
-}
-
 /** 運営から一般お問い合わせ(/contact)への返信メール（差出人 = contact@）。 */
 export async function notifyContactReply(opts: {
   to: string;
@@ -355,32 +332,6 @@ export async function notifyContactReply(opts: {
     from: replyFromAddress(),
     subject: `Re:【ロケハン3D】お問い合わせへのご返信（${opts.typeLabel}）`,
     html: shell("お問い合わせへのご返信", body),
-  });
-}
-
-/**
- * 持ち込みスキャンの状態変更を申請者へメール通知（アプリ内通知の補完 —
- * ログインしないと気づけないため）。差出人は contact@（返信可能な窓口）。
- */
-export async function notifyScanStatus(opts: {
-  to: string;
-  locationName: string;
-  title: string;
-  body: string;
-}): Promise<boolean> {
-  if (!emailEnabled() || !opts.to) return false;
-  const html = `
-    <p style="font-size:14px;line-height:1.8;">${esc(opts.body)}</p>
-    <p style="margin:20px 0;">
-      <a href="${appUrl("/submit-scan")}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;padding:12px 22px;font-size:13px;letter-spacing:.1em;">申請状況を確認する →</a>
-    </p>
-    <p style="font-size:12px;color:#999;">ご不明点はこのメールにそのまま返信いただけます。</p>
-  `;
-  return sendEmail({
-    to: opts.to,
-    from: replyFromAddress(),
-    subject: `【ロケハン3D】${opts.title}`,
-    html: shell(opts.title, html),
   });
 }
 
