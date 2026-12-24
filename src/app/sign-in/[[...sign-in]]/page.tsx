@@ -76,7 +76,7 @@ export default async function SignInPage({
       <div className="mx-auto grid w-full max-w-[1040px] grid-cols-[minmax(0,1fr)] items-center gap-10 min-[1200px]:grid-cols-[minmax(0,1fr)_400px] min-[1200px]:gap-16">
         <div className="order-2 mx-auto min-w-0 w-full max-w-[400px] min-[1200px]:order-1 min-[1200px]:mx-0 min-[1200px]:max-w-none">
           {/* 左列の上限は見出しの字の大きさに合わせる（34ch は本文基準で、拡大後の見出しが2〜3文字で折れていた。2026-09-20） */}
-          <h1 className="ui-page-title min-[360px]:whitespace-nowrap">
+          <h1 className={`ui-page-title min-[360px]:whitespace-nowrap ${en ? "max-[479px]:!text-[34px]" : ""}`}>
             {en ? (
               <>
                 Walk the location

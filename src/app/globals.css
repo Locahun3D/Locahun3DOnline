@@ -513,6 +513,19 @@ body::before {
   color: #dc2626;
 }
 
+/* 状態バッジ・注意書き（2026-12-24）: 暗い画面用の淡い文字色は白地で読めない（緑地に緑文字など）ので、
+ * 白背景では濃い文字＋薄い地にする。写真の上の暗い幕（bg-black/55）の中は明るいまま。 */
+.theme-online [class*="text-green-400"]:not([class~="bg-black/55"] *) { color: #15803d; }
+.theme-online [class*="text-yellow-400"]:not([class~="bg-black/55"] *) { color: #a16207; }
+.theme-online [class*="text-amber-400"]:not([class~="bg-black/55"] *) { color: #b45309; }
+.theme-online [class*="text-purple-400"]:not([class~="bg-black/55"] *) { color: #7e22ce; }
+.theme-online [class~="bg-green-900/30"] { background-color: #dcfce7; }
+.theme-online [class~="bg-yellow-900/30"] { background-color: #fef9c3; }
+.theme-online [class~="bg-purple-900/30"] { background-color: #f3e8ff; }
+.theme-online [class~="bg-red-900/30"] { background-color: #fee2e2; }
+.theme-online [class~="hover:bg-green-400"][class~="hover:text-bg"]:hover { background-color: #15803d; color: #fff; }
+.theme-online [class~="hover:bg-purple-400"][class~="hover:text-bg"]:hover { background-color: #7e22ce; color: #fff; }
+
 /* フォーム要素の視認性向上 */
 .theme-online select,
 .theme-online input[type="text"],

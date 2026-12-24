@@ -422,7 +422,7 @@ export default async function AdminAnalyticsPage({
                 </div>
               </div>
 
-              <div className="grid xl:grid-cols-[1fr_300px] gap-5">
+              <div className="grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_300px] gap-5">
                 {/* Ranking (period-scoped) */}
                 <div>
                   <div className="text-[13px] font-bold mb-2">

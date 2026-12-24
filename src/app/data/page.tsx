@@ -283,7 +283,7 @@ function LineHero({
 function LineTabs({ line, en, lh }: { line: DataLine; en: boolean; lh: (href: string) => string }) {
   const tabs: { id: DataLine; href: string; name: string; sub?: string }[] = [
     { id: "3dgs", href: lh("/data"), name: "LOCAHUN LINE", sub: en ? "Location scan data" : "ロケハン・3DGSデータ" },
-    { id: "vfx", href: lh("/data") + "?line=vfx", name: "VFX LINE", sub: en ? "Film & VFX assets, commissioned" : "映画・VFXアセット受託" },
+    { id: "vfx", href: lh("/data") + "?line=vfx", name: "VFX LINE", sub: en ? "Film & VFX assets" : "映画・VFXアセット受託" },
   ];
   return (
     <nav aria-label={en ? "Data lines" : "データのシリーズ"} className="flex justify-center">
@@ -348,7 +348,7 @@ const VFX_HERO = { src: "/vfx-line-hero.webp", altJa: "VFX LINE のイメージ�
 
 function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
   const features: [string, string][] = en
-    ? [["aces", "ACES ready"], ["night", "Night scenes"], ["mesh", "Wide-area mesh"], ["commission", "Commissioned production"]]
+    ? [["aces", "ACES ready"], ["night", "Night scenes"], ["mesh", "Wide-area mesh"], ["commission", "On commission"]]
     : [["aces", "ACES対応"], ["night", "夜景対応"], ["mesh", "広域メッシュ"], ["commission", "受託制作"]];
   return (
     <>
