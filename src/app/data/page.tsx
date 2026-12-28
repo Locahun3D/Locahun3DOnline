@@ -346,6 +346,12 @@ function FeatureIcon({ id }: { id: string }) {
 const VFX_COMPARE: { photo: string; cg: string } | null = { photo: "/vfx-line-photo-1223c.webp", cg: "/vfx-line-cg-1223c.webp" }; // 2026-12-23 ハチ公口側の a7 視点（MNK09128）。実写はナンバーと顔をぼかし済み。差し替え時はファイル名を変える（キャッシュ対策）
 const VFX_HERO = { src: "/vfx-line-hero.webp", altJa: "VFX LINE のイメージ（昼の交差点）", altEn: "VFX LINE image (a crossing by day)" };
 
+/** 受託制作の流れ 01〜03 の画像（2026-12-28 本人指示）。紹介映像と同じ渋谷シーンの点群・ワイヤー・描画パスだけで作成（生成AIなし・看板は架空版）。 */
+const VFX_FLOW: Record<string, { src: string; altJa: string; altEn: string }> = {
+  "01": { src: "/vfx-flow-scan-1228.webp", altJa: "渋谷スクランブル交差点の実測点群", altEn: "Measured point cloud of Shibuya Scramble Crossing" },
+  "02": { src: "/vfx-flow-asset-1228.webp", altJa: "左が建物ごとに色分けしたメッシュ、右が仕上げたCG", altEn: "Left: meshes coloured per building. Right: the finished CG" },
+  "03": { src: "/vfx-flow-delivery-1228.webp", altJa: "左から深度、アセットごとのマスク、合成後の夜景", altEn: "From left: depth, per-asset masks, and the composited night shot" },
+};
 const VFX_FILM = { src: "/works/videos/vfx-line-film-1228b.mp4", poster: "/vfx-line-film-1228b.webp" };
 
 function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
@@ -404,10 +410,14 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         <Eyebrow>{en ? "WHAT WE DO / COMMISSIONED ASSETS" : "WHAT WE DO / 受託制作の流れ"}</Eyebrow>
         <ol className="grid md:grid-cols-3 gap-px bg-ink/20 border border-ink/20 mt-6">
           {(en ? [["01","Scan","Studios to whole city blocks, captured with 3D Gaussian Splatting and photogrammetry."],["02","Asset build","Finished as high-quality HDR meshes with exposure matched to the plate. Ads and brands swapped for fictional ones, with the real versions kept."],["03","Delivery","Delivered ready to shoot and comp in Blender, 3ds Max, Unreal Engine, Unity or Omniverse."]] : [["01","スキャン","3DGSとフォトグラメトリで、スタジオから街区まで実在の場所を取り込みます。"],["02","アセット制作","実写と露出を合わせたHDRの高品質メッシュに仕上げます。広告・ブランドは架空に差し替え、実在版も残します。"],["03","納品","Blender・3ds Max・Unreal Engine・Unity・Omniverse 向けに、そのまま撮影・合成に使える形で納品します。"]]).map(([n, t, d]) => (
-            <li key={n} className="bg-bg px-6 sm:px-8 py-7 sm:py-9">
-              <div className="mono text-[13px] sm:text-[15px] tracking-[0.2em] text-accent">{n}</div>
-              <h3 className="font-bold text-[16px] sm:text-[18px] mt-2">{t}</h3>
-              <p className="text-[14px] leading-[1.9] mt-3">{en ? d : <Jp>{d}</Jp>}</p>
+            <li key={n} className="bg-bg flex flex-col">
+              <div className="px-6 sm:px-8 pt-7 sm:pt-9 pb-6 sm:pb-7">
+                <div className="mono text-[13px] sm:text-[15px] tracking-[0.2em] text-accent">{n}</div>
+                <h3 className="font-bold text-[16px] sm:text-[18px] mt-2">{t}</h3>
+                <p className="text-[14px] leading-[1.9] mt-3">{en ? d : <Jp>{d}</Jp>}</p>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
+              <img src={VFX_FLOW[n].src} alt={en ? VFX_FLOW[n].altEn : VFX_FLOW[n].altJa} width={1344} height={756} loading="lazy" className="mt-auto block w-full aspect-video object-cover" />
             </li>
           ))}
         </ol>
