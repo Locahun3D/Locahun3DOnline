@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import Link from "next/link";
 import { SignUp } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
@@ -9,7 +10,7 @@ import { isStudioIntent, STUDIO_INTENT } from "@/lib/listing-funnel";
 
 export async function generateMetadata() {
   const locale = await getLocale();
-  return { title: locale === "en" ? "Sign up" : "新規登録" };
+  return { ...shareImage("sign-up", locale === "en"), title: locale === "en" ? "Sign up" : "新規登録" };
 }
 
 /** Clerk ウィジェットのマウント前に同じ大きさの箱を置いて高さを予約する

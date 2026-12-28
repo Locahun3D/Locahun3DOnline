@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import type React from "react";
 import Link from "next/link";
 import { getPublishedProperties } from "@/lib/properties";
@@ -29,6 +30,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const en = locale === "en";
   if ((await searchParams).line === "vfx") {
     return {
+      ...shareImage("vfx", en),
       title: { absolute: en ? "VFX LINE｜Film & VFX assets built from scans, on commission｜Locahun 3D" : "VFX LINE｜映画・VFX向けアセットをスキャンから受託制作｜ロケハン3D" },
       description: en
         ? "VFX LINE builds high-quality film and VFX assets from scans, on commission: real locations captured with our own system built on 3D Gaussian Splatting and photogrammetry and finished as production-ready assets."
@@ -37,6 +39,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     };
   }
   return {
+    ...shareImage("locahun", en),
     // ルート layout の template（"%s｜ロケハン3D オンライン"）を当てない。
     // 検索結果で「ロケハン3D」が二重になるのを避ける。
     title: {
@@ -322,6 +325,21 @@ function DataGrid({ entries, en, lh, locale }: { entries: DataSaleEntry[]; en: b
   );
 }
 
+/* 機能の線アイコン（アクセント色・線だけ）。24 マスの格子に左右対称で描く（2026-12-28 本人「アイコンがゆがんでる」で描き直し）。 */
+const ICONS: Record<string, React.ReactNode> = {
+  aces: <path d="M12 3 2.5 7.75 12 12.5l9.5-4.75L12 3ZM2.5 12.25 12 17l9.5-4.75M2.5 16.75 12 21.5l9.5-4.75" />,
+  night: <path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.75 6.75 0 0 0 10 10Z" />,
+  mesh: <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />,
+  commission: <path d="M3 4h18v16H3V4ZM3 9.5h18M8.5 4l-2 5.5M13.5 4l-2 5.5M18.5 4l-2 5.5" />,
+};
+function FeatureIcon({ id }: { id: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 fill-none stroke-[var(--color-accent)] [stroke-width:1.5] [stroke-linejoin:round] [stroke-linecap:round]">
+      {ICONS[id]}
+    </svg>
+  );
+}
+
 /**
  * VFX Line（2026-12-21 本人の告知文・X 投稿より。見た目はデザイン案 A05 に合わせる＝本人指示「あわせてくれ」）。
  * まだ商品が無いので、シリーズの紹介と対応ソフトだけ。商品が出たらここに一覧を足す。
@@ -337,12 +355,12 @@ const VFX_FLOW: Record<string, { src: string; altJa: string; altEn: string }> = 
   "02": { src: "/vfx-flow-asset-1228.webp", altJa: "左が建物ごとに色分けしたメッシュ、右が仕上げたCG", altEn: "Left: meshes coloured per building. Right: the finished CG" },
   "03": { src: "/vfx-flow-delivery-1228.webp", altJa: "左から深度、アセットごとのマスク、合成後の夜景", altEn: "From left: depth, per-asset masks, and the composited night shot" },
 };
-const VFX_FILM = { src: "/works/videos/vfx-line-film-1228b.mp4", poster: "/vfx-line-film-1228b.webp" };
+const VFX_FILM = { src: "/works/videos/vfx-line-film-1228e.mp4", poster: "/vfx-line-film-1228e.webp" };
 
 function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
-  const features = en
-    ? ["ACES ready", "Night scenes", "Wide-area mesh", "On commission"]
-    : ["ACES対応", "夜景対応", "広域メッシュ", "受託制作"];
+  const features: [string, string][] = en
+    ? [["aces", "ACES ready"], ["night", "Night scenes"], ["mesh", "Wide-area mesh"], ["commission", "On commission"]]
+    : [["aces", "ACES対応"], ["night", "夜景対応"], ["mesh", "広域メッシュ"], ["commission", "受託制作"]];
   return (
     <>
       <LineHero
@@ -408,12 +426,8 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         </ol>
       </section>
 
-      <div id="vfx-data" className="mt-14 sm:mt-20 scroll-mt-24">
-        <Eyebrow>{en ? "FREE DATA / OUR OWN SCANS" : "FREE DATA / 自社制作アセットの無料配布（第一弾準備中）"}</Eyebrow>
-      </div>
-      {/* 2026-12-28 本人「デザインきもい」: 線アイコン＋十字の罫線をやめ、上の「受託制作の流れ」と同じ枠＋大きな画像に統一。 */}
-      <section className="grid lg:grid-cols-2 border border-ink/20 mt-6 text-ink">
-        <div className="px-6 sm:px-8 lg:px-12 py-8 sm:py-10 self-center">
+      <section className="grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-0 mt-14 sm:mt-20 text-ink">
+        <div className="lg:pr-14 lg:border-r border-ink/25">
           <h2 className="font-bold text-[20px] sm:text-[24px] leading-[1.5]">
             {en ? (
               <>From VFX production to high-precision digital twins:<br />wide-area scene data for real productions.</>
@@ -421,7 +435,8 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
               <><Jp>VFX制作から高精度デジタルツインまで、</Jp><br /><Jp>実制作で使える広域シーンデータ。</Jp></>
             )}
           </h2>
-          <p className="text-[14px] leading-[1.9] mt-5">
+          <div className="w-[70px] border-t-[3px] border-accent mt-4 mb-6" />
+          <p className="text-[14px] leading-[1.9]">
             {en ? (
               <>HDR ready, exposure matched to the real photography,<br />built as assets that anticipate AI-driven control.</>
             ) : (
@@ -435,14 +450,43 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
               <><Jp>広告・既存ブランドは架空に置き換え済み。</Jp><br /><Jp>実在の広告物アセットも同梱して使い分け可能。</Jp></>
             )}
           </p>
-          <ul className="flex flex-wrap gap-x-7 gap-y-2 border-t border-ink/20 mt-7 pt-5">
-            {features.map((label) => (
-              <li key={label} className="font-bold text-[14px] whitespace-nowrap">{label}</li>
-            ))}
-          </ul>
+        </div>
+        <ul className="grid grid-cols-2 lg:pl-10 self-center">
+          {features.map(([id, label], i) => (
+            <li
+              key={id}
+              className={`flex justify-center py-5 sm:py-7 px-2 ${i < 2 ? "border-b border-ink/20" : ""} ${i % 2 === 0 ? "border-r border-ink/20" : ""}`}
+            >
+              {/* 幅を固定して、上下の行でアイコンと文字の左端をそろえる */}
+              <span className={`flex items-center sm:gap-5 ${en ? "gap-2 w-[144px] sm:w-[176px]" : "gap-3 w-[124px] sm:w-[156px]"}`}>
+                <FeatureIcon id={id} />
+                <span className="font-medium text-[14px] sm:text-[16px] whitespace-nowrap">{label}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 2026-12-28 本人指示: 特長は上に分け、ここは渋谷データの配布専用の枠（Coming soon）にする。配布を始めたらボタンに替える。 */}
+      <div id="vfx-data" className="mt-14 sm:mt-20 scroll-mt-24">
+        <Eyebrow>{en ? "FREE DATA / OUR OWN SCANS" : "FREE DATA / 自社制作アセットの無料配布"}</Eyebrow>
+      </div>
+      <section className="grid lg:grid-cols-2 border border-ink/20 mt-6 text-ink">
+        <div className="px-6 sm:px-8 lg:px-12 py-8 sm:py-10 self-center">
+          <div className="mono text-[13px] sm:text-[15px] tracking-[0.2em] text-accent">COMING SOON</div>
+          <h2 className="font-bold text-[24px] sm:text-[34px] leading-[1.45] mt-3">
+            {en ? "Shibuya Scramble Crossing" : <TitleText text="渋谷スクランブル交差点" />}
+          </h2>
+          <p className="text-[14px] leading-[1.9] mt-4">
+            {en ? (
+              <>A wide-area mesh of the crossing and the streets around it, built in-house.<br />It will be free to download. We are preparing the release.</>
+            ) : (
+              <><Jp>交差点と周辺の通りを収めた、自社制作の広域メッシュデータです。</Jp><br /><Jp>無料での配布に向けて準備しています。</Jp></>
+            )}
+          </p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
-        <img src="/vfx-free-data-1228.webp" alt={en ? "CG of Shibuya Center-gai from our own wide-area scene" : "自社制作の広域シーンで描いた渋谷センター街のCG"} width={1344} height={756} loading="lazy" className="block w-full h-full aspect-video object-cover" />
+        <img src="/vfx-free-data-1228.webp" alt={en ? "CG of Shibuya Center-gai from the upcoming free data" : "配布予定の渋谷データで描いたセンター街のCG"} width={1344} height={756} loading="lazy" className="block w-full h-full aspect-video object-cover" />
       </section>
 
       {/* 2026-12-28 本人指示「ここに動画のスペース作ってアップして」。無料データの紹介と相談の黒枠の間。

@@ -1,3 +1,4 @@
+import { sharePhoto } from "@/lib/share-image";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { repo } from "@/lib/store";
@@ -8,9 +9,13 @@ import TitleText from "@/components/title-text";
 
 // トークンの期限を毎リクエストで判定する。共有用の非公開リンクなので検索エンジンには載せない。
 export const dynamic = "force-dynamic";
-export async function generateMetadata() {
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }) {
   const locale = await getLocale();
+  // 期限内で公開中の物件だけ、その物件の写真をサムネイルに出す。
+  const share = await viewerShareRepo.get((await params).token);
+  const property = share && !isViewerShareExpired(share) ? await repo.get(share.propertyId) : null;
   return {
+    ...sharePhoto(property?.status === "published" ? property.cover?.src : undefined, locale === "en"),
     title: locale === "en" ? "Shared 3D view" : "共有された3Dビュー",
     robots: { index: false, follow: false },
   };

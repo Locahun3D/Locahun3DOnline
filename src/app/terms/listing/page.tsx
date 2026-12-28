@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Jp from "@/components/jp";
@@ -10,7 +11,7 @@ import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
-  return {
+  return { ...shareImage("terms-listing", locale === "en"),
     title: locale === "en" ? "Scan and Listing Terms" : "スキャン・掲載規約｜ロケハン3D",
   };
 }

@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import { Fragment } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -83,6 +84,7 @@ export async function generateMetadata({
   const en = (await getLocale()) === "en";
   if (!c) return { title: en ? "Contact" : "お問い合わせ" };
   return {
+    ...shareImage(`contact-${type as (typeof CONTACT_TYPES)[number]}`, en),
     title: en ? `${c.titleEn}｜Contact｜Locahun 3D` : `${c.title}｜お問い合わせ｜ロケハン3D`,
   };
 }

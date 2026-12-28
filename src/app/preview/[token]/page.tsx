@@ -1,3 +1,4 @@
+import { sharePhoto } from "@/lib/share-image";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { repo } from "@/lib/store";
@@ -16,9 +17,13 @@ import TitleText from "@/components/title-text";
 // トークンの有効期限を毎リクエストで判定するため動的レンダリング。
 // noindex: 共有用の非公開リンクなので検索エンジンには載せない。
 export const dynamic = "force-dynamic";
-export async function generateMetadata() {
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }) {
   const locale = await getLocale();
+  // 期限内のリンクだけ、その物件の写真をサムネイルに出す。非公開指定（confidential）の物件は写真を外へ出さない。
+  const preview = await propertyPreviewRepo.get((await params).token);
+  const property = preview && !isPreviewExpired(preview) ? await repo.get(preview.propertyId) : null;
   return {
+    ...sharePhoto(property && property.visibility !== "confidential" ? property.cover?.src : undefined, locale === "en"),
     title: locale === "en" ? "Private Preview" : "限定プレビュー",
     robots: { index: false, follow: false },
   };

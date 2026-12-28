@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import { getPublishedProperties } from "@/lib/properties";
 import { getCurrentUser } from "@/lib/dal";
 import { localizeProperty } from "@/lib/schemas";
@@ -10,11 +11,13 @@ export async function generateMetadata() {
   const locale = await getLocale();
   return locale === "en"
     ? {
+        ...shareImage("properties", true),
         title: "Browse Locations",
         description:
           "Search studios, warehouses, houses, shops and outdoor locations — each with a 3D Gaussian Splatting scan you can walk before the shoot.",
       }
     : {
+        ...shareImage("properties", false),
         title: "物件を探す",
         description:
           "スタジオ・倉庫・住宅・店舗・屋外ロケ地を 3D Gaussian Splatting 付きで横断検索。撮影前に空間ごと持ち帰れます。",

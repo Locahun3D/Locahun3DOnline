@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import { SignIn } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/dal";
@@ -6,7 +7,7 @@ import InAppBrowserWarning from "@/components/in-app-browser-warning";
 
 export async function generateMetadata() {
   const locale = await getLocale();
-  return { title: locale === "en" ? "Sign in" : "ログイン" };
+  return { ...shareImage("sign-in", locale === "en"), title: locale === "en" ? "Sign in" : "ログイン" };
 }
 
 /** Strip to a same-site path so an attacker can't redirect off-site.

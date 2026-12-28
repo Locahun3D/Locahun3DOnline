@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import { Fragment } from "react";
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
@@ -9,7 +10,7 @@ const DEMO_URL = "https://viewer.locahun3d.com/Locahun3D_OfflineViewer?demo=1&sh
 
 export async function generateMetadata() {
   const locale = await getLocale();
-  return { title: locale === "en" ? "Contact" : "お問い合わせ｜ロケハン3D" };
+  return { ...shareImage("contact", locale === "en"), title: locale === "en" ? "Contact" : "お問い合わせ｜ロケハン3D" };
 }
 
 /* 日本語の説明文は「句点（。）ごとに改行」する（本人指示 2026-08-27）。

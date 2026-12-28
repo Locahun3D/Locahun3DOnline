@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
@@ -18,11 +19,13 @@ export async function generateMetadata() {
   const locale = await getLocale();
   return locale === "en"
     ? {
+        ...shareImage("contact-scan", true),
         title: "Scan request | Contact",
         description:
           "Request a 3D scan of a location or facility for your shoot. Get a ballpark from shoot scale, number of locations and capture method, then send it with your inquiry.",
       }
     : {
+        ...shareImage("contact-scan", false),
         title: `${CONTACT_TYPE_LABEL.scan}｜お問い合わせ｜ロケハン3D`,
         description:
           "撮影・映像制作のためのロケ地・施設スキャンのご依頼。撮影規模・地点数・取得方法から概算を出し、その内容のままお問い合わせできます。",

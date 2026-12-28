@@ -1,3 +1,4 @@
+import { sharePhoto } from "@/lib/share-image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { toCardProperty } from "@/lib/card-property";
@@ -35,24 +36,13 @@ export async function generateMetadata({
   const { id } = await params;
   const raw = await getPublishedProperty(id);
   if (!raw) return { title: "Not found" };
-  const p = localizeProperty(raw, await getLocale());
-  // og:image は SNS のクローラが外部から取得するため絶対URL必須。cover が
-  // 相対（/api/r2/… や /uploads/…、R2非公開化後の配信経路）だと取得できないので
-  // サイトオリジンを前置して絶対化する。
-  const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://locahun3d.com";
-  const cover = p.cover?.src;
-  const ogImage = cover
-    ? cover.startsWith("http")
-      ? cover
-      : `${site}${cover.startsWith("/") ? "" : "/"}${cover}`
-    : undefined;
+  const locale = await getLocale();
+  const p = localizeProperty(raw, locale);
   return {
     title: p.title,
     description: p.summary,
-    openGraph: ogImage ? { images: [ogImage] } : undefined,
-    // ルートlayoutのtwitter.imagesは汎用の /og-cover.jpg 固定。ここで上書きしないと
-    // iMessage等 twitter:image を優先するクローラで物件写真ではなく汎用画像が出る。
-    twitter: ogImage ? { card: "summary_large_image", images: [ogImage] } : undefined,
+    // サムネイルはその物件のカバー写真（og:image と twitter:image の両方。片方だけだと iMessage 等で共通画像が出る）。
+    ...sharePhoto(p.cover?.src, locale === "en"),
   };
 }
 

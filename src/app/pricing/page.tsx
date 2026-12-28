@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import Link from "next/link";
 import PlanCards from "@/components/pricing/plan-cards";
 import FreeDemoFunnel from "@/components/pricing/free-demo-funnel";
@@ -11,6 +12,7 @@ export async function generateMetadata() {
   const locale = await getLocale();
   return locale === "en"
     ? {
+        ...shareImage("pricing", true),
         title: "Pricing & Demo",
         description:
           VIEWING_IS_FREE
@@ -18,6 +20,7 @@ export async function generateMetadata() {
             : "Locahun 3D Online pricing. Free / Individual / Studio / Team plans plus points-based 3DGS walkthroughs. Save 20% with annual billing. Walk the demo scene with no sign-up.",
       }
     : {
+        ...shareImage("pricing", false),
         title: "料金・デモ",
         description:
           VIEWING_IS_FREE

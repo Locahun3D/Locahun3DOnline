@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
@@ -5,7 +6,7 @@ import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
-  return {
+  return { ...shareImage("terms-submission", locale === "en"),
     title: locale === "en" ? "Scan Submission Agreement" : "持ち込みスキャン規約｜ロケハン3D",
   };
 }

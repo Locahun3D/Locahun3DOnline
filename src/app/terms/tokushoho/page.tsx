@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import Link from "next/link";
 import Jp from "@/components/jp";
 import { getLocale } from "@/lib/i18n/server";
@@ -6,7 +7,7 @@ import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
-  return {
+  return { ...shareImage("tokushoho", locale === "en"),
     title: locale === "en" ? "Legal Notice (Act on Specified Commercial Transactions)" : "特定商取引法に基づく表記｜ロケハン3D",
   };
 }

@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
@@ -5,7 +6,7 @@ import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
-  return {
+  return { ...shareImage("terms-listing", locale === "en"),
     title: locale === "en" ? "Facility Listing Terms (8 Oct 2026 version)" : "施設掲載規約（2026年10月8日版）｜ロケハン3D",
     robots: { index: false },
   };

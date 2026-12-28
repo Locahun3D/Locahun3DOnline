@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
@@ -5,7 +6,7 @@ import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
-  return { title: locale === "en" ? "Privacy Policy" : "プライバシーポリシー｜ロケハン3D" };
+  return { ...shareImage("privacy", locale === "en"), title: locale === "en" ? "Privacy Policy" : "プライバシーポリシー｜ロケハン3D" };
 }
 
 export default async function PrivacyPage() {

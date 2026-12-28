@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/share-image";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { bookmarkShareRepo } from "@/lib/bookmark-shares";
@@ -11,7 +12,7 @@ import TitleText from "@/components/title-text";
 
 export async function generateMetadata() {
   const locale = await getLocale();
-  return { title: locale === "en" ? "Shared Board" : "共有フォルダ" };
+  return { ...shareImage("board", locale === "en"), title: locale === "en" ? "Shared Board" : "共有フォルダ" };
 }
 
 /**
