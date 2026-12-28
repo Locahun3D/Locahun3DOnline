@@ -346,6 +346,8 @@ function FeatureIcon({ id }: { id: string }) {
 const VFX_COMPARE: { photo: string; cg: string } | null = { photo: "/vfx-line-photo-1223c.webp", cg: "/vfx-line-cg-1223c.webp" }; // 2026-12-23 ハチ公口側の a7 視点（MNK09128）。実写はナンバーと顔をぼかし済み。差し替え時はファイル名を変える（キャッシュ対策）
 const VFX_HERO = { src: "/vfx-line-hero.webp", altJa: "VFX LINE のイメージ（昼の交差点）", altEn: "VFX LINE image (a crossing by day)" };
 
+const VFX_FILM = { src: "/works/videos/vfx-line-film-1228b.mp4", poster: "/vfx-line-film-1228b.webp" };
+
 function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
   const features: [string, string][] = en
     ? [["aces", "ACES ready"], ["night", "Night scenes"], ["mesh", "Wide-area mesh"], ["commission", "On commission"]]
@@ -450,6 +452,23 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* 2026-12-28 本人指示「ここに動画のスペース作ってアップして」。無料データの紹介と相談の黒枠の間。
+          本体は R2 `works/videos/`（Range 対応の配信口）。44MB あるので再生を押すまで読み込まない。
+          差し替え時はファイル名を変える（1年キャッシュ）。 */}
+      <section className="mt-14 sm:mt-20 text-ink">
+        <Eyebrow>{en ? "FILM / CAPTIONS IN JAPANESE" : "FILM / VFX LINE 紹介映像"}</Eyebrow>
+        <video
+          controls
+          playsInline
+          preload="none"
+          poster={VFX_FILM.poster}
+          aria-label={en ? "VFX LINE introduction film (1 min 49 s, with music, captions in Japanese)" : "VFX LINE 紹介映像（1分49秒・音楽あり）"}
+          className="block w-full aspect-video bg-black mt-6"
+        >
+          <source src={VFX_FILM.src} type="video/mp4" />
+        </video>
       </section>
 
       <ShootCta
