@@ -11,7 +11,9 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
+      // 2026-12-28: 物件の写真は /api/r2/assets/image/ から配る。/api/ を一律に禁じると、robots.txt を守る
+      // X などが物件URLのサムネイルを取りに行けないので、写真の場所だけ許可する（長いほうの指定が勝つ）。
+      allow: ["/", "/api/r2/assets/image/", "/api/r2/uploads/viewstudio-suidoubashi/"], // 後ろの1件だけ旧アップロード先に写真がある
       disallow: [
         "/admin",
         "/admin/",
