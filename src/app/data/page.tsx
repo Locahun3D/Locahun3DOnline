@@ -322,21 +322,6 @@ function DataGrid({ entries, en, lh, locale }: { entries: DataSaleEntry[]; en: b
   );
 }
 
-/* 機能の線アイコン（アクセント色・線だけ）。 */
-const ICONS: Record<string, React.ReactNode> = {
-  aces: <path d="M16 5 3 11l13 6 13-6-13-6Zm-13 11 13 6 13-6M3 21l13 6 13-6" />,
-  night: <path d="M24 21.5A11 11 0 0 1 12.5 6 11 11 0 1 0 24 21.5Z" />,
-  mesh: <path d="M4 10V4h6M22 4h6v6M28 22v6h-6M10 28H4v-6" />,
-  commission: <path d="M4 12h24v15H4zM4 12l3-7 21 0-3 7M11 5l-3 7M18 5l-3 7M25 5l-3 7" />,
-};
-function FeatureIcon({ id }: { id: string }) {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 fill-none stroke-[var(--color-accent)] [stroke-width:2] [stroke-linejoin:round] [stroke-linecap:round]">
-      {ICONS[id]}
-    </svg>
-  );
-}
-
 /**
  * VFX Line（2026-12-21 本人の告知文・X 投稿より。見た目はデザイン案 A05 に合わせる＝本人指示「あわせてくれ」）。
  * まだ商品が無いので、シリーズの紹介と対応ソフトだけ。商品が出たらここに一覧を足す。
@@ -355,9 +340,9 @@ const VFX_FLOW: Record<string, { src: string; altJa: string; altEn: string }> = 
 const VFX_FILM = { src: "/works/videos/vfx-line-film-1228b.mp4", poster: "/vfx-line-film-1228b.webp" };
 
 function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
-  const features: [string, string][] = en
-    ? [["aces", "ACES ready"], ["night", "Night scenes"], ["mesh", "Wide-area mesh"], ["commission", "On commission"]]
-    : [["aces", "ACES対応"], ["night", "夜景対応"], ["mesh", "広域メッシュ"], ["commission", "受託制作"]];
+  const features = en
+    ? ["ACES ready", "Night scenes", "Wide-area mesh", "On commission"]
+    : ["ACES対応", "夜景対応", "広域メッシュ", "受託制作"];
   return (
     <>
       <LineHero
@@ -426,8 +411,9 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
       <div id="vfx-data" className="mt-14 sm:mt-20 scroll-mt-24">
         <Eyebrow>{en ? "FREE DATA / OUR OWN SCANS" : "FREE DATA / 自社制作アセットの無料配布（第一弾準備中）"}</Eyebrow>
       </div>
-      <section className="grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-0 mt-8 sm:mt-10 text-ink">
-        <div className="lg:pr-14 lg:border-r border-ink/25">
+      {/* 2026-12-28 本人「デザインきもい」: 線アイコン＋十字の罫線をやめ、上の「受託制作の流れ」と同じ枠＋大きな画像に統一。 */}
+      <section className="grid lg:grid-cols-2 border border-ink/20 mt-6 text-ink">
+        <div className="px-6 sm:px-8 lg:px-12 py-8 sm:py-10 self-center">
           <h2 className="font-bold text-[20px] sm:text-[24px] leading-[1.5]">
             {en ? (
               <>From VFX production to high-precision digital twins:<br />wide-area scene data for real productions.</>
@@ -435,8 +421,7 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
               <><Jp>VFX制作から高精度デジタルツインまで、</Jp><br /><Jp>実制作で使える広域シーンデータ。</Jp></>
             )}
           </h2>
-          <div className="w-[70px] border-t-[3px] border-accent mt-4 mb-6" />
-          <p className="text-[14px] leading-[1.9]">
+          <p className="text-[14px] leading-[1.9] mt-5">
             {en ? (
               <>HDR ready, exposure matched to the real photography,<br />built as assets that anticipate AI-driven control.</>
             ) : (
@@ -450,18 +435,14 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
               <><Jp>広告・既存ブランドは架空に置き換え済み。</Jp><br /><Jp>実在の広告物アセットも同梱して使い分け可能。</Jp></>
             )}
           </p>
+          <ul className="flex flex-wrap gap-x-7 gap-y-2 border-t border-ink/20 mt-7 pt-5">
+            {features.map((label) => (
+              <li key={label} className="font-bold text-[14px] whitespace-nowrap">{label}</li>
+            ))}
+          </ul>
         </div>
-        <ul className="grid grid-cols-2 lg:pl-10 self-center">
-          {features.map(([id, label], i) => (
-            <li
-              key={id}
-              className={`flex items-center justify-center gap-4 sm:gap-6 py-5 sm:py-7 px-2 ${i < 2 ? "border-b border-ink/20" : ""} ${i % 2 === 0 ? "border-r border-ink/20" : ""}`}
-            >
-              <FeatureIcon id={id} />
-              <span className="font-medium text-[14px] sm:text-[16px] whitespace-nowrap">{label}</span>
-            </li>
-          ))}
-        </ul>
+        {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
+        <img src="/vfx-free-data-1228.webp" alt={en ? "CG of Shibuya Center-gai from our own wide-area scene" : "自社制作の広域シーンで描いた渋谷センター街のCG"} width={1344} height={756} loading="lazy" className="block w-full h-full aspect-video object-cover" />
       </section>
 
       {/* 2026-12-28 本人指示「ここに動画のスペース作ってアップして」。無料データの紹介と相談の黒枠の間。
