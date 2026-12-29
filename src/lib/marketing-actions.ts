@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUser, requireAdmin } from "./dal";
 import { userRepo } from "./users";
+import { contactRequestRepo } from "./contact-requests";
 import { sendEmail, emailEnabled, marketingShell, unsubscribeUrl } from "./email";
 
 /**
@@ -14,6 +15,8 @@ export async function updateMarketingConsentAction(consent: boolean): Promise<vo
   if (!current) return;
   const u = await userRepo.get(current.id);
   if (!u) return;
+  // サンプル申請で受けた同意も同じアドレスなら一緒に止める（止めたつもりの人に届かないように）。
+  if (!consent) await contactRequestRepo.stopMail(u.email);
   // 最新行に差分だけ当てる（12/17 認可監査 R2-6: 古い残高・状態で上書きしない）。
   await userRepo.patch(u.id, (cur) => ({
     ...cur,

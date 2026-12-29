@@ -9,6 +9,13 @@ const EXACT: Record<string, string> = {
   "メールアドレスを入力してください": "Please enter your email address.",
   "お問い合わせ内容を入力してください": "Please enter your message.",
   "ご担当者名を入力してください": "Please enter your name.",
+  // 渋谷サンプルデータの申請（lib/sample-request.ts の SAMPLE_ERRORS）
+  "会社名を入力してください": "Please enter your company name.",
+  "会社のWebサイトのURLを入力してください": "Please enter the URL of your company website.",
+  "使う目的を入力してください": "Please tell us how you plan to use it.",
+  "使う目的は2000文字以内で入力してください": "Please keep the purpose within 2,000 characters.",
+  "利用条件への同意が必要です": "Please agree to the terms of use.",
+  "お申し込みには、ご案内メールの受け取りへの同意が必要です": "To apply, please agree to receive our emails.",
   "お名前を入力してください": "Please enter your name.",
   "入力内容をご確認ください。": "Please check the form and try again.",
   "フォームの有効期限が切れました。ページを再読み込みのうえ再度お試しください。": "This form has expired. Please reload the page and try again.",

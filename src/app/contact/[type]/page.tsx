@@ -14,6 +14,8 @@ import { canCreateListing, canConvertToStudio, propertyPublicUrl, resolveListing
 import { isFreeEmailDomain } from "@/lib/free-email-domains";
 import { convertToStudioAction } from "@/lib/auth-actions";
 import TitleText from "@/components/title-text";
+import Jp from "@/components/jp";
+import { MAIL_CONSENT, SAMPLE_TERMS } from "@/lib/sample-request";
 
 /**
  * 受付中の窓口のうち、この汎用ページで扱うもの。
@@ -40,6 +42,16 @@ function sentenceBreaks(text: string) {
       {tail}
     </>
   );
+}
+
+/** 句点ごとの改行に加えて、文節の途中で折らない（iPhone の Safari 対策の <Jp>）。 */
+function jpSentences(text: string) {
+  return text.split(/(?<=。)/).map((s, i) => (
+    <Fragment key={i}>
+      {i > 0 && <br />}
+      <Jp>{s}</Jp>
+    </Fragment>
+  ));
 }
 
 const COPY: Partial<
@@ -71,6 +83,13 @@ const COPY: Partial<
     titleEn: "VFX asset production",
     lede: "映画・VFX向けの高品質アセットを、ロケ地のスキャンから制作します。ロケ地・用途・時期をお知らせいただければ、進め方とお見積りをご案内します。",
     ledeEn: "We build high-quality film and VFX assets from scans of real locations. Tell us the location, how you'll use it and when — we'll come back with a plan and an estimate.",
+  },
+  // 2026-12-30 本人決定: 会社の方だけ・1件ずつ確認・リンクはメールで渡す。ここにダウンロードのリンクは置かない。
+  sample: {
+    title: "渋谷サンプルの申請",
+    titleEn: "Apply for the Shibuya sample",
+    lede: "渋谷スクランブル交差点のBlenderシーンを、会社の方に無料でお渡しします。お申し込みは1件ずつ確認し、お渡しできる方にダウンロードのご案内をメールでお送りします。お渡しは2027年1月1日からです。",
+    ledeEn: "We are offering our Blender scene of Shibuya Scramble Crossing free of charge to people working at a company. We review each application by hand and email download details to those we can accept. Available from 1\u00a0January\u00a02027.",
   },
 };
 
@@ -238,10 +257,12 @@ export default async function ContactTypePage({
           お問い合わせハブ(/contact)と同じ 760px に広げる（2026-08-13）。 */}
       <div className={`${t === "listing" ? "max-w-[760px]" : "max-w-[620px]"} mx-auto`}>
         <Link
-          href={lh("/contact")}
+          href={lh(t === "sample" ? "/data?line=vfx#vfx-data" : "/contact")}
           className="inline-flex items-center min-h-[44px] mb-2 text-[12px] text-muted hover:text-accent transition"
         >
-          {en ? "← Back to contact" : "← お問い合わせ一覧に戻る"}
+          {t === "sample"
+            ? en ? "← Back to VFX LINE" : "← VFX LINE に戻る"
+            : en ? "← Back to contact" : "← お問い合わせ一覧に戻る"}
         </Link>
 
         <header className="ui-page-header">
@@ -254,7 +275,7 @@ export default async function ContactTypePage({
           </div>
         )}
         <p className="ui-page-lead text-[14px] text-muted">
-          {sentenceBreaks(en ? copy.ledeEn : copy.lede)}
+          {t === "sample" && !en ? jpSentences(copy.lede) : sentenceBreaks(en ? copy.ledeEn : copy.lede)}
         </p>
         </header>
 
@@ -401,6 +422,30 @@ export default async function ContactTypePage({
             type={t}
             prefill={prefill}
             licenseTarget={licenseTarget}
+            sampleText={
+              t === "sample"
+                ? {
+                    terms: (
+                      <ol className="list-decimal pl-5 space-y-1 text-[13px] leading-[1.8] text-ink">
+                        {SAMPLE_TERMS[locale].map((term) => (
+                          <li key={term}>{en ? term : jpSentences(term)}</li>
+                        ))}
+                      </ol>
+                    ),
+                    mailLabel: en ? MAIL_CONSENT.en.label : <Jp>{MAIL_CONSENT.ja.label}</Jp>,
+                    mailNotes: (
+                      <p className="text-[13px] leading-[1.8] text-ink">
+                        {MAIL_CONSENT[locale].notes.map((note) => (
+                          <span key={note} className="block">{en ? note : jpSentences(note)}</span>
+                        ))}
+                        <Link href={lh("/privacy")} target="_blank" className="inline-block py-1 text-accent underline underline-offset-2">
+                          {en ? "Privacy policy" : "プライバシーポリシー"}
+                        </Link>
+                      </p>
+                    ),
+                  }
+                : undefined
+            }
             // ほしい物件追加は、カタログの AI 検索の「未掲載」候補から ?area=&msg= 付きで来る
             // （2026-11-11）。入力欄の初期値にするだけ（本人が書き換えて送る）。長さだけ切る。
             requestPrefill={

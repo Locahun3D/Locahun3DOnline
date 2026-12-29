@@ -13,7 +13,7 @@ const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? proces
 const BASE = arg("--base", "https://locahun3d.com"), [si, sn] = arg("--shard", "0/1").split("/").map(Number), engine = arg("--engine", "chromium");
 const OUT = "_log/all-pages"; mkdirSync(OUT, { recursive: true });
 const map = [...(await (await fetch("https://locahun3d.com/sitemap.xml")).text()).matchAll(/<loc>([^<]+)/g)].map((m) => new URL(m[1]).pathname);
-const extra = ["/cart", "/contact", "/contact/scan", "/contact/request", "/contact/listing", "/contact/license", "/contact/vfx", "/data?line=vfx", "/privacy", "/terms/service", "/terms/data-download", "/terms/listing", "/terms/listing-revenue-share", "/terms/submission", "/terms/tokushoho", "/sign-in", "/sign-up", "/unsubscribe", "/works/index.html", "/this-page-does-not-exist"];
+const extra = ["/cart", "/contact", "/contact/scan", "/contact/request", "/contact/listing", "/contact/license", "/contact/vfx", "/contact/sample", "/data?line=vfx", "/privacy", "/terms/service", "/terms/data-download", "/terms/listing", "/terms/listing-revenue-share", "/terms/submission", "/terms/tokushoho", "/sign-in", "/sign-up", "/unsubscribe", "/works/index.html", "/this-page-does-not-exist"];
 let urls = [...new Set([...map, ...extra, ...extra.map((p) => "/en" + p)])];
 const signedin = process.argv.includes("--signedin");
 if (signedin) { if (!/^http:\/\/localhost/.test(BASE)) throw new Error("--signedin は localhost だけ");

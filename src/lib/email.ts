@@ -262,6 +262,8 @@ export async function notifyGeneralContact(opts: {
   company?: string;
   phone?: string;
   url?: string;
+  /** url の行の見出し（省略時は「発生ページURL」）。 */
+  urlLabel?: string;
   environment?: string;
   area?: string;
   propertyName?: string;
@@ -294,7 +296,7 @@ export async function notifyGeneralContact(opts: {
       ${row("会社名・オーナー名", opts.company)}
       ${row("メール", opts.email)}
       ${row("電話", opts.phone)}
-      ${row("発生ページURL", opts.url)}
+      ${row(opts.urlLabel ?? "発生ページURL", opts.url)}
       ${row("ご利用環境", opts.environment)}
       ${row("希望エリア", opts.area)}
       ${row("物件名", opts.propertyName)}

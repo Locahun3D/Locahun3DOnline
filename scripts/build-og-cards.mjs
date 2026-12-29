@@ -1,4 +1,4 @@
-// URL を貼ったときのサムネイル（public/og/*.jpg・1200×630）を作る。node scripts/build-og-cards.mjs
+// URL を貼ったときのサムネイル（public/og/*.jpg・1200×630）を作る。node scripts/build-og-cards.mjs [key...]（key を書くとその分だけ）
 // 対応表は src/lib/share-image.ts。絵を変えたらそちらの VERSION も上げる。
 import { chromium } from "playwright";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -12,6 +12,7 @@ const CARDS = [
   ["pricing", "about/walkthrough.webp", "料金・デモ", "Pricing & Demo", "ロケ地は、ログインだけで無料で歩ける", "Walk every location free once signed in"],
   ["properties", COLLAGE, "物件を探す", "Browse Locations", "スタジオ・街を、3Dで歩いて下見", "Studios and streets you can walk in 3D"],
   ["contact-vfx", "vfx-flow-delivery-1228.webp", "VFXアセット制作のご相談", "VFX asset production", "ロケ地のスキャンから制作します", "Built from scans of real locations"],
+  ["contact-sample", "vfx-free-data-1228.webp", "サンプル提供", "Sample data", "渋谷スクランブル交差点のCGデータ（会社の方向け）", "Shibuya Scramble Crossing, for companies"],
   ["contact-listing", "about/portalcam.webp", "掲載依頼", "List your space", "スタジオ・ロケ地を3Dスキャンして掲載", "We scan your space in 3D and list it"],
   ["contact-scan", "about/measure.webp", "制作側スキャン依頼", "Scan request", "撮影・映像制作のためのロケ地スキャン", "Location scans for your production"],
   ["contact", null, "お問い合わせ", "Contact", "ロケハン3D", "Locahun 3D"],
@@ -27,7 +28,7 @@ const CARDS = [
   ["terms-submission", null, "持ち込み<br>スキャン規約", "Scan Submission<br>Agreement", "ロケハン3D", "Locahun 3D"],
   ["privacy", null, "プライバシー<br>ポリシー", "Privacy Policy", "ロケハン3D", "Locahun 3D"],
   ["tokushoho", null, "特定商取引法に<br>基づく表記", "Legal Notice", "ロケハン3D", "Locahun 3D"],
-];
+].filter(([k]) => process.argv.length < 3 || process.argv.includes(k));
 const mark = (c, s) => `<svg viewBox="12 12 40 40" width="${s}" height="${s}"><g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 23V14H23M41 14H50V23M14 41V50H23M50 41V50H41"/></g><circle cx="32" cy="32" r="7" fill="none" stroke="#1ea0c4" stroke-width="3"/><circle cx="32" cy="32" r="2.4" fill="#1ea0c4"/></svg>`;
 const html = ([, img, ja, e, sja, sen], en) => {
   const title = en ? e : ja, sub = en ? sen : sja;

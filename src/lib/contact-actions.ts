@@ -20,6 +20,7 @@ import {
 } from "./inquiry-guard";
 import { verifyTurnstile, TURNSTILE_ERROR } from "./turnstile";
 import { allowByEdgeRate } from "@/lib/edge-rate";
+import { checkSampleRequest, newMailConsent, withConsentRecord } from "./sample-request";
 
 const inputSchema = z.object({
   type: z.enum(CONTACT_TYPES),
@@ -125,8 +126,15 @@ export async function submitContactRequestAction(
     // 「長すぎます」で弾かれるのを避ける。
     raw.message = `${estimate}\n\n${raw.message}`.slice(0, 4000);
   }
+  // サンプルデータの申請は、会社名・会社サイト・目的・2つの同意（利用条件／案内メール）が必須。
+  const sample =
+    raw.type === "sample"
+      ? checkSampleRequest({ ...raw, termsConsent: str("termsConsent"), mailConsent: str("mailConsent") })
+      : null;
+  if (sample && !sample.ok) return sample;
+  if (sample) raw.url = sample.url;
   const parsed =
-    raw.type === "listing" || raw.type === "scan" || raw.type === "vfx"
+    raw.type === "listing" || raw.type === "scan" || raw.type === "vfx" || raw.type === "sample"
       ? requiredContactSchema.safeParse(raw)
       : inputSchema.safeParse(raw);
   if (!parsed.success) {
@@ -161,13 +169,18 @@ export async function submitContactRequestAction(
 
   // 本文で分かる詐欺・売り込み（なりすましドメイン、英語の SEO 売り込み等）。
   // 送信者には成功を返し、運営へのメール・通知は出さない。記録はアーカイブで残す（誤判定の確認用）。
+  // ⚠ 判定は利用者が書いた文だけで行う。同意の記録は日本語なので、足したあとに見ると
+  //   英語の売り込みの判定（日本語を含まない本文が対象）が効かなくなる。
   const spam = spamReason({ email: d.email, message: d.message });
+  const now = new Date();
+  const message = sample ? withConsentRecord(d.message, sample, now) : d.message;
+  const mailConsent = sample ? newMailConsent(sample.mailLang, now, randomUUID()) : null;
   if (spam) {
     try {
       await contactRequestRepo.upsert({
         id, type: d.type, name: d.name, email: d.email, company: d.company, phone: d.phone, url: d.url,
         environment: d.environment, area: d.area, propertyName: d.propertyName, address: d.address,
-        publicUrl: "", message: d.message, attachments: [], forwardedTo: `spam:${spam}`, emailed: false,
+        publicUrl: "", message, mailConsent, attachments: [], forwardedTo: `spam:${spam}`, emailed: false,
         reply: "", repliedAt: null, replyEmailed: false, status: "archived", createdAt: new Date().toISOString(),
       });
     } catch {
@@ -188,11 +201,12 @@ export async function submitContactRequestAction(
     company: d.company,
     phone: d.phone,
     url: d.url,
+    urlLabel: sample ? "会社のWebサイト" : undefined,
     environment: d.environment,
     area: d.area,
     propertyName: d.propertyName,
     address: d.address,
-    message: d.message,
+    message,
     attachments,
   });
 
@@ -212,7 +226,8 @@ export async function submitContactRequestAction(
       // ⚠ フォームから来た値は使わない。読み取り専用欄でも改竄できるので、
       //    所有者検証を通った propertyId から必ずサーバー側で組み立てる。
       publicUrl: propertyId ? propertyPublicUrl(propertyId) : "",
-      message: d.message,
+      message,
+      mailConsent,
       attachments,
       forwardedTo: emailed ? "operator" : "",
       emailed,

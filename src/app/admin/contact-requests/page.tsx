@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/dal";
 import { contactRequestRepo, CONTACT_TYPE_LABEL, type ContactType } from "@/lib/contact-requests";
+import { mailRecipients } from "@/lib/sample-request";
 import { contactMessageRepo, groupMessagesByCounterpart } from "@/lib/contact-messages";
 import AdminPageHeader, { AdminPageShell, AdminEmpty, adminChip } from "@/components/admin/admin-page-header";
+import CopyAddresses from "@/components/admin/copy-addresses";
 import ContactRequestRow from "@/components/admin/contact-request-row";
 
 export const metadata = { title: "お問い合わせ（サイト全体）" };
@@ -36,6 +38,9 @@ export default async function AdminContactRequestsPage({
   // 見返しにくさの両方に対応 — Gmailの受信トレイ/アーカイブと同じ構造）。
   const scoped = all.filter((c) => (showArchived ? c.status === "archived" : c.status !== "archived"));
   const requests = typeFilter ? scoped.filter((c) => c.type === typeFilter) : scoped;
+
+  // 案内メールに同意したサンプル申請者（アーカイブ分も含む。配信停止・重複は除く）。
+  const mailTo = typeFilter === "sample" ? mailRecipients(all.filter((c) => c.type === "sample")) : null;
 
   // メールスレッド（現状は「この画面から送った返信」のみ）を相手メールで突き合わせ。
   // ⚠ お客様からの返信の取り込みは実装していない。理由と将来案は
@@ -74,6 +79,13 @@ export default async function AdminContactRequestsPage({
           </Link>
         ))}
       </div>
+
+      {mailTo && (
+        <div className="flex flex-wrap items-center gap-3 border border-line px-4 py-2 mb-4 text-[13px]">
+          <span>案内メールの対象 {mailTo.length} 件（配信停止と重複を除く）</span>
+          <CopyAddresses addresses={mailTo} />
+        </div>
+      )}
 
       {requests.length === 0 ? (
         <AdminEmpty>{showArchived ? "アーカイブはありません。" : "問い合わせはありません。"}</AdminEmpty>

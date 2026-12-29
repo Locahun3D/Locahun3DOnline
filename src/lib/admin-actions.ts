@@ -303,6 +303,15 @@ export async function setContactRequestStatusAction(formData: FormData): Promise
   revalidatePath("/", "layout");
 }
 
+/** 案内メールの配信を止める（返信や電話で「止めてほしい」と言われたとき用）。戻す操作は作らない。 */
+export async function stopContactMailAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const c = await contactRequestRepo.get(String(formData.get("id") ?? ""));
+  if (!c?.mailConsent) return;
+  await contactRequestRepo.stopMail(c.email);
+  revalidatePath("/admin/contact-requests");
+}
+
 /** 一般お問い合わせ(/contact)を削除。 */
 export async function deleteContactRequestAction(formData: FormData): Promise<void> {
   await requireAdmin();

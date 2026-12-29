@@ -4,6 +4,7 @@ import path from "node:path";
 import { safeWriteFile, canAccessLocalFs } from "./fs-safe";
 import { getD1, d1GetData, d1ListData, d1Upsert, d1Delete } from "./d1";
 import { z } from "zod";
+import { mailRecipients } from "./sample-request";
 
 /**
  * サイト全体向けの一般お問い合わせ（/contact）。物件に紐付く既存の
@@ -16,7 +17,7 @@ import { z } from "zod";
  *   読み出しは safeParse なので、enum から外すと**保存済みの問い合わせが
  *   管理画面から黙って消える**（履歴の消失＝復旧不能）。
  */
-export const CONTACT_TYPES = ["request", "listing", "license", "scan", "vfx"] as const;
+export const CONTACT_TYPES = ["request", "listing", "license", "scan", "vfx", "sample"] as const;
 /** 受付終了したが、保存済みレコードのために型として残す種別。 */
 export const LEGACY_CONTACT_TYPES = ["bug", "general"] as const;
 export type ContactType = (typeof CONTACT_TYPES)[number] | (typeof LEGACY_CONTACT_TYPES)[number];
@@ -39,6 +40,8 @@ export const CONTACT_TYPE_LABEL: Record<ContactType, string> = {
   scan: "制作側スキャン依頼",
   // VFX LINE（/data?line=vfx）の相談ボタンの行き先（2026-12-22 本人指示「メールフォームに飛ぶように」）。
   vfx: "VFXアセット制作のご相談",
+  // 渋谷サンプルの申請（2026-12-30 本人指示）。入口は /data?line=vfx の枠。1件ずつ確認してメールで渡す。
+  sample: "渋谷サンプルの申請",
 };
 
 export const contactStatusSchema = z.enum(["new", "read", "archived"]);
@@ -69,6 +72,18 @@ export const contactRequestSchema = z.object({
   replyEmailed: z.boolean().default(false),
   status: contactStatusSchema.default("new"),
   createdAt: z.string().default(() => new Date().toISOString()),
+  // sample: 案内メールの同意の記録（型と意味は lib/sample-request.ts の MailConsent）。
+  mailConsent: z
+    .object({
+      agreed: z.boolean(),
+      at: z.string(),
+      version: z.string(),
+      text: z.string(),
+      token: z.string(),
+      stoppedAt: z.string().nullable(),
+    })
+    .nullable()
+    .default(null),
 });
 
 export type ContactRequest = z.infer<typeof contactRequestSchema>;
@@ -159,6 +174,24 @@ export const contactRequestRepo = {
     if (!db) throw new Error("お問い合わせの保存先 (D1) が利用できません");
     await d1Upsert(db, TABLE, "id", contactCols(validated), validated);
     return validated;
+  },
+
+  /** 案内メールを止める。そのアドレスの、これまでの同意すべてに停止の印を付ける。止めた件数を返す。 */
+  async stopMail(email: string): Promise<number> {
+    const key = email.trim().toLowerCase();
+    const targets = (await this.list({ type: "sample" })).filter(
+      (c) => c.email.trim().toLowerCase() === key && c.mailConsent && !c.mailConsent.stoppedAt,
+    );
+    const stoppedAt = new Date().toISOString();
+    for (const c of targets) {
+      await this.upsert({ ...c, mailConsent: { ...c.mailConsent!, stoppedAt } });
+    }
+    return targets.length;
+  },
+
+  /** 案内メールを送ってよいアドレス（重複・配信停止・迷惑判定を除く）。 */
+  async mailRecipients(): Promise<string[]> {
+    return mailRecipients(await this.list({ type: "sample" }));
   },
 
   async remove(id: string): Promise<void> {

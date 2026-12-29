@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { userRepo } from "@/lib/users";
+import { contactRequestRepo } from "@/lib/contact-requests";
 import { getLocale } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/dictionaries";
 import TitleText from "@/components/title-text";
@@ -14,13 +15,15 @@ export async function generateMetadata() {
  * （サインインを挟むと「面倒だから放置」でオプトアウトできない苦情の元になる）。
  * u=userId, t=unsubscribeToken の完全一致でのみ解除する（総当たり防止に十分な
  * 長さのランダムトークンであることが前提 — crypto.randomUUID() 由来）。
+ * アカウントの無いサンプル申請者は r=申請ID, t=申請ごとのトークン（2026-12-30）。
+ * どちらから来ても、同じアドレスの会員の同意と申請の同意を両方止める。
  */
 export default async function UnsubscribePage({
   searchParams,
 }: {
-  searchParams: Promise<{ u?: string; t?: string }>;
+  searchParams: Promise<{ u?: string; r?: string; t?: string }>;
 }) {
-  const { u, t } = await searchParams;
+  const { u, r, t } = await searchParams;
   const locale = await getLocale();
   const en = locale === "en";
   const lh = (href: string) => localizedHref(href, locale);
@@ -35,6 +38,18 @@ export default async function UnsubscribePage({
       } else {
         result = "already";
       }
+      if ((await contactRequestRepo.stopMail(user.email)) > 0) result = "done";
+    }
+  } else if (r && t) {
+    const request = await contactRequestRepo.get(r);
+    if (request?.mailConsent?.token && request.mailConsent.token === t) {
+      const email = request.email.trim().toLowerCase();
+      const stopped = await contactRequestRepo.stopMail(email);
+      const members = (await userRepo.list()).filter((m) => m.marketingConsent && m.email.toLowerCase() === email);
+      for (const m of members) {
+        await userRepo.patch(m.id, (cur) => ({ ...cur, marketingConsent: false, marketingConsentAt: null }));
+      }
+      result = stopped + members.length > 0 ? "done" : "already";
     }
   }
 
@@ -47,7 +62,11 @@ export default async function UnsubscribePage({
         </h1>
         {result === "done" && (
           <p className="ui-page-lead text-[14px] text-muted">
-            {en
+            {r
+              ? en
+                ? "We've stopped the emails about new data and services."
+                : <TitleText text="ご案内メールの配信を停止しました。" />
+              : en
               ? "You've been unsubscribed from marketing emails. You won't receive any more unless you opt back in from your account page."
             : "お知らせメールの配信を停止しました。再度受け取りたい場合はマイページから設定を変更してください。"}
           </p>

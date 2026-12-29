@@ -81,6 +81,10 @@ const HUB_CARDS: { type: ContactType; desc: string; descEn: string; go: string; 
   },
 ];
 
+/** 下の2×2に並べる窓口。掲載依頼は上の大きい枠。サンプルデータの申請は会社の方だけが対象なので、
+    入口は /data?line=vfx の枠だけにして、ここには並べない（2026-12-30）。 */
+const HUB_TYPES = CONTACT_TYPES.filter((type) => type !== "listing" && type !== "sample");
+
 export default async function ContactHubPage() {
   const locale = await getLocale();
   const en = locale === "en";
@@ -131,7 +135,7 @@ export default async function ContactHubPage() {
           2026-12-22 VFX相談を足して4枚。PCで4列にすると1枚が細く題名が2行に折れたので、
           全幅で2×2にする（上の掲載依頼カードと同じ幅に揃う）。 */}
       <div data-contact-options className="grid sm:grid-cols-2 gap-4 max-w-[1040px] mx-auto">
-        {CONTACT_TYPES.filter((type) => type !== "listing").map((type) => {
+        {HUB_TYPES.map((type) => {
           const card = HUB_CARDS.find((c) => c.type === type)!;
           return (
             <Link
@@ -329,4 +333,5 @@ const CONTACT_TYPE_LABEL_EN: Record<(typeof CONTACT_TYPES)[number], string> = {
   license: "Data use & partnerships",
   scan: "Scan request",
   vfx: "VFX asset production",
+  sample: "Shibuya sample data",
 };

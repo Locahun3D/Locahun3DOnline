@@ -7,7 +7,8 @@ import { useState } from "react";
 // ラベル定数はクライアント完結のためこのファイル内に複製する。
 import type { ContactRequest, ContactType } from "@/lib/contact-requests";
 import type { ContactMessage } from "@/lib/contact-messages";
-import { setContactRequestStatusAction, deleteContactRequestAction } from "@/lib/admin-actions";
+import { isFreeEmailDomain } from "@/lib/free-email-domains";
+import { setContactRequestStatusAction, deleteContactRequestAction, stopContactMailAction } from "@/lib/admin-actions";
 import ContactReplyForm from "@/components/admin/contact-reply-form";
 import { fmtDateTimeLocaleJST } from "@/lib/date-format";
 
@@ -21,6 +22,7 @@ const CONTACT_TYPE_LABEL: Record<ContactType, string> = {
   //   （このファイルは client なので複製している）。
   scan: "制作側スキャン依頼",
   vfx: "VFXアセット制作のご相談",
+  sample: "渋谷サンプルの申請",
 };
 
 function fmtDate(iso: string) {
@@ -40,6 +42,9 @@ export default function ContactRequestRow({
   thread: ContactMessage[];
 }) {
   const [open, setOpen] = useState(false);
+
+  // サンプルは会社の人に渡すものなので、個人向けメールの申請は目に留まるようにする（受付はする）。
+  const freeMail = c.type === "sample" && isFreeEmailDomain(c.email);
 
   const snippet = (c.message || "").replace(/\s+/g, " ").trim();
 
@@ -77,6 +82,11 @@ export default function ContactRequestRow({
         <span className="text-[13px] font-medium shrink-0">
           {c.name || <span className="text-muted italic">（匿名）</span>}
         </span>
+        {freeMail && (
+          <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-sm shrink-0">
+            フリーメール
+          </span>
+        )}
         <span className="text-[13px] text-muted truncate flex-1 min-w-[120px]">
           {snippet || <span className="italic">（本文なし）</span>}
         </span>
@@ -113,7 +123,7 @@ export default function ContactRequestRow({
             )}
             {c.url && (
               <div>
-                <span className="text-muted mr-2">対象URL</span>
+                <span className="text-muted mr-2">{c.type === "sample" ? "会社のWebサイト" : "対象URL"}</span>
                 <a href={/^https?:\/\//i.test(c.url) ? c.url : undefined} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline break-all">
                   {c.url}
                 </a>
@@ -141,6 +151,14 @@ export default function ContactRequestRow({
               <div>
                 <span className="text-muted mr-2">所在地</span>
                 {c.address}
+              </div>
+            )}
+            {c.mailConsent && (
+              <div>
+                <span className="text-muted mr-2">案内メール</span>
+                {c.mailConsent.stoppedAt
+                  ? `配信停止（${fmtDate(c.mailConsent.stoppedAt)}）`
+                  : `同意あり（${fmtDate(c.mailConsent.at)}・版 ${c.mailConsent.version}）`}
               </div>
             )}
             {/* 公開URL＝物件ID。公開後の変更は renamePropertyAction 経由のみなので、
@@ -281,6 +299,14 @@ export default function ContactRequestRow({
                 <input type="hidden" name="status" value="read" />
                 <button className="inline-flex min-h-[40px] items-center justify-center text-[12px] border border-line text-muted px-3 py-1.5 rounded-sm hover:text-ink transition">
                   アーカイブ解除
+                </button>
+              </form>
+            )}
+            {c.mailConsent && !c.mailConsent.stoppedAt && (
+              <form action={stopContactMailAction}>
+                <input type="hidden" name="id" value={c.id} />
+                <button className="inline-flex min-h-[40px] items-center justify-center text-[12px] border border-line text-muted px-3 py-1.5 rounded-sm hover:text-ink transition">
+                  案内メールを停止
                 </button>
               </form>
             )}

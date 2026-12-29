@@ -12,7 +12,7 @@ const VERSION = "1228";
 
 export type ShareCard =
   | "vfx" | "locahun" | "pricing" | "properties" | "sign-up" | "sign-in"
-  | "contact" | "contact-request" | "contact-listing" | "contact-license" | "contact-vfx" | "contact-scan"
+  | "contact" | "contact-request" | "contact-listing" | "contact-license" | "contact-vfx" | "contact-scan" | "contact-sample"
   | "terms-service" | "terms-listing" | "terms-revenue" | "terms-data" | "terms-submission" | "privacy" | "tokushoho"
   | "board";
 

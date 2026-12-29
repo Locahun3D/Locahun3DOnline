@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { submitContactRequestAction, type ContactState } from "@/lib/contact-actions";
 import type { ContactType } from "@/lib/contact-requests";
 import { useLocale } from "@/components/locale-provider";
 import { localizeActionError } from "@/lib/i18n/action-errors";
 import Turnstile from "@/components/turnstile";
+import TitleText from "@/components/title-text";
+import { MAIL_CONSENT_VERSION, SAMPLE_PURPOSE_MAX, SAMPLE_TERMS_VERSION, consentValue } from "@/lib/sample-request";
 
 const HONEYPOT_FIELD = "website";
 const RENDERED_AT_FIELD = "_rt";
@@ -48,6 +50,7 @@ export default function ContactForm({
   licenseTarget,
   estimateSummary,
   requestPrefill,
+  sampleText,
 }: {
   type: ContactType;
   prefill?: ContactPrefill;
@@ -59,6 +62,8 @@ export default function ContactForm({
    *  本文欄へ直接書き込むと、利用者が書いた文章と混ざるうえ、書いた後に
    *  シミュレーターを触られると古い内容が本文に残る（＝嘘の申告になる）。 */
   estimateSummary?: string;
+  /** sample（渋谷サンプルデータの申請）専用。同意の文面（文節改行の <Jp> を使うのでサーバー側で描く）。 */
+  sampleText?: { terms: React.ReactNode; mailLabel: React.ReactNode; mailNotes: React.ReactNode };
 }) {
   const en = useLocale() === "en";
   const [state, formAction, pending] = useActionState<ContactState, FormData>(
@@ -68,7 +73,7 @@ export default function ContactForm({
   const renderedAtRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   /** 返信が前提の窓口（担当者名・メール必須）。サーバー側の検証と対。 */
-  const needsReply = type === "listing" || type === "scan" || type === "vfx";
+  const needsReply = type === "listing" || type === "scan" || type === "vfx" || type === "sample";
 
   // ⚠ ボット判定用のレンダー時刻。これが無いと送信が「速すぎる」扱いで
   //    弾かれ得るので、フォームの種別に関係なく必ず入れる。
@@ -77,6 +82,24 @@ export default function ContactForm({
     if (renderedAtRef.current) renderedAtRef.current.value = String(Date.now());
   }, [type]);
 
+
+  if (state?.ok && type === "sample") {
+    return (
+      <div role="status" className="bg-white border border-line px-6 sm:px-8 py-11 text-center">
+        <div className="text-accent text-3xl mb-3">✓</div>
+        <h2 className="text-[16px] font-bold text-ink mb-2">
+          {en ? "We have received your application" : <TitleText text="申請を受け付けました" />}
+        </h2>
+        <p className="text-[13px] text-muted leading-[1.8]">
+          {en ? (
+            "We will review it and contact you at the email address you gave us."
+          ) : (
+            <TitleText text="確認してから、ご記入のメールアドレスにご連絡します。" />
+          )}
+        </p>
+      </div>
+    );
+  }
 
   if (state?.ok) {
     // フォームは匿名送信を許可しているため、メール未入力なら「返信を待つ」
@@ -125,7 +148,21 @@ export default function ContactForm({
   }
 
   return (
-    <form action={formAction} className="bg-white border border-line px-7 py-8 sm:px-8">
+    <form
+      action={formAction}
+      // React は action の完了後に入力欄を空へ戻す。項目の多い申請フォームで、エラーのたびに
+      // 書き直しにならないよう、sample は自分で送って入力を残す。
+      onSubmit={
+        type === "sample"
+          ? (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.currentTarget);
+              startTransition(() => formAction(fd));
+            }
+          : undefined
+      }
+      className={`bg-white border border-line py-8 sm:px-8 ${type === "sample" ? "px-5" : "px-7"}`}
+    >
       <input type="hidden" name="type" value={type} />
       {/* 物件ひも付け。送信時にサーバー側で所有者検証のうえ公開申請を確定させる。 */}
       {prefill?.propertyId && (
@@ -328,6 +365,32 @@ ${licenseTarget.targetUrl}
           </>
         )}
 
+        {type === "sample" && (
+          <>
+            <div className="grid md:grid-cols-2 gap-4">
+              <Field en={en} label={en ? "Company" : "会社名"} required>
+                <input name="company" type="text" required maxLength={120} autoComplete="organization" placeholder={en ? "Acme Pictures" : "株式会社〇〇"} className={inputClass} />
+              </Field>
+              <Field en={en} label={en ? "Company website" : "会社のWebサイト"} required>
+                <input name="url" type="text" inputMode="url" required maxLength={280} autoComplete="url" autoCapitalize="none" placeholder="https://example.co.jp" className={inputClass} />
+              </Field>
+            </div>
+            <Field en={en} label={en ? "Purpose" : "使う目的"} required>
+              <textarea
+                name="message"
+                rows={4}
+                required
+                maxLength={SAMPLE_PURPOSE_MAX}
+                placeholder={en ? "e.g. Testing lighting and rendering in-house." : "例: 社内でのライティングとレンダリングの検証"}
+                className={`${inputClass} leading-relaxed resize-y`}
+              />
+            </Field>
+            <Field en={en} label={en ? "Your setup" : "お使いの環境"} optional>
+              <input name="environment" type="text" maxLength={200} placeholder={en ? "Blender 5.2 / 64 GB RAM / RTX 4090" : "Blender 5.2 / メモリ 64GB / RTX 4090"} className={inputClass} />
+            </Field>
+          </>
+        )}
+
         {/* ⚠ 連絡先の要否は type ごとに変える。掲載依頼(listing)とスキャン依頼(scan)は
             こちらから見積・日程を返す前提なので担当者名とメールを必須にする
             （サーバー側 contact-actions の requiredContactSchema と対にすること）。 */}
@@ -364,8 +427,42 @@ ${licenseTarget.targetUrl}
                 ref={emailRef}
                 className={inputClass}
               />
+              {type === "sample" && (
+                <span className="block mt-1.5 text-[12px] leading-[1.7] text-muted">
+                  {en ? "Your company address, if you have one." : <TitleText text="会社のアドレスがあればそちらをご記入ください" />}
+                </span>
+              )}
             </Field>
           </div>
+
+          {/* 同意は2つに分ける。値＝画面に出ている文面の版と言語で、サーバー側は今の版のときだけ受け付ける。
+              どちらも最初から入れない（特定電子メール法のオプトイン）。 */}
+          {sampleText && (
+            <>
+              <div className="border border-line bg-bg px-4 sm:px-5 pt-5 pb-3">
+                <h2 className="text-[14px] font-bold text-ink mb-2">{en ? "Terms of use" : "利用条件"}</h2>
+                {sampleText.terms}
+                <label className="flex items-center gap-3 min-h-[44px] mt-3 pt-2 border-t border-line cursor-pointer text-[14px] leading-[1.7] font-bold text-ink">
+                  <input type="checkbox" name="termsConsent" value={consentValue(SAMPLE_TERMS_VERSION, en ? "en" : "ja")} required className="w-5 h-5 shrink-0 accent-[var(--color-accent)]" />
+                  <span>
+                    {en ? "I agree to these four terms" : <TitleText text="4つの条件に同意します" />}
+                    <RequiredMark en={en} />
+                  </span>
+                </label>
+              </div>
+              <div className="border border-line bg-bg px-4 sm:px-5 py-4">
+                <h2 className="text-[14px] font-bold text-ink mb-2">{en ? "Emails from us" : "ご案内メール"}</h2>
+                {sampleText.mailNotes}
+                <label className="flex items-center gap-3 min-h-[44px] mt-2 pt-3 border-t border-line cursor-pointer text-[14px] leading-[1.7] font-bold text-ink">
+                  <input type="checkbox" name="mailConsent" value={consentValue(MAIL_CONSENT_VERSION, en ? "en" : "ja")} required className="w-5 h-5 shrink-0 accent-[var(--color-accent)]" />
+                  <span>
+                    {sampleText.mailLabel}
+                    <RequiredMark en={en} />
+                  </span>
+                </label>
+              </div>
+            </>
+          )}
 
           <div className="flex justify-center">
             <Turnstile resetKey={state} en={en} />
@@ -391,6 +488,8 @@ ${licenseTarget.targetUrl}
                     : en ? "Request a listing →" : "掲載を依頼する →"
                   : type === "scan"
                     ? en ? "Request a quote with these settings →" : "この内容で見積を依頼する →"
+                    : type === "sample"
+                    ? en ? "Send application →" : "申請を送る →"
                     : en ? "Send →" : "送信する →"}
             </button>
           </div>
@@ -398,6 +497,10 @@ ${licenseTarget.targetUrl}
       </div>
     </form>
   );
+}
+
+function RequiredMark({ en }: { en: boolean }) {
+  return <span className="inline-block text-red-500 text-[11px] font-medium ml-1">{en ? "required" : "必須"}</span>;
 }
 
 function Field({

@@ -330,6 +330,9 @@ const ICONS: Record<string, React.ReactNode> = {
   aces: <path d="M12 3 2.5 7.75 12 12.5l9.5-4.75L12 3ZM2.5 12.25 12 17l9.5-4.75M2.5 16.75 12 21.5l9.5-4.75" />,
   night: <path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.75 6.75 0 0 0 10 10Z" />,
   mesh: <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />,
+  package: <path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7L12 2.5ZM3.5 7l8.5 4.5L20.5 7M12 11.5v10" />,
+  company: <path d="M5 21.5v-19h14v19M2.5 21.5h19M9 7h1.5M13.5 7H15M9 11.5h1.5M13.5 11.5H15M10 21.5V16h4v5.5" />,
+  mail: <path d="M2.5 5h19v14h-19V5ZM2.5 5.5 12 13l9.5-7.5" />,
   commission: <path d="M3 4h18v16H3V4ZM3 9.5h18M8.5 4l-2 5.5M13.5 4l-2 5.5M18.5 4l-2 5.5" />,
 };
 function FeatureIcon({ id }: { id: string }) {
@@ -354,6 +357,19 @@ const VFX_FLOW: Record<string, { src: string; altJa: string; altEn: string }> = 
   "01": { src: "/vfx-flow-scan-1228b.webp", altJa: "左がスキャナーで取った渋谷スクランブル交差点の点群、右が現場で撮ったカラーチェッカー", altEn: "Left: scanned point cloud of Shibuya Scramble Crossing. Right: the color checker photographed on location" },
   "02": { src: "/vfx-flow-asset-1228.webp", altJa: "左が建物ごとに色分けしたメッシュ、右が仕上げたCG", altEn: "Left: meshes coloured per building. Right: the finished CG" },
   "03": { src: "/vfx-flow-delivery-1228.webp", altJa: "左から深度、アセットごとのマスク、合成後の夜景", altEn: "From left: depth, per-asset masks, and the composited night shot" },
+};
+/** サンプルデータの枠に出す3点（中身・申請できる人・渡し方）。利用条件の全文は申請ページ（lib/sample-request.ts）。 */
+const SAMPLE_FACTS: Record<"ja" | "en", [string, string, string[]][]> = {
+  ja: [
+    ["package", "お渡しするもの", ["Blenderのシーン、テクスチャ、専用アドオン。"]],
+    ["company", "申請できる方", ["会社にお勤めの方。", "社内での試用と検証に限ります。"]],
+    ["mail", "お渡しの方法", ["申請を1件ずつ確認します。", "お渡しできる方に、メールでご案内します。"]],
+  ],
+  en: [
+    ["package", "What you get", ["Blender scene, textures and a custom add-on."]],
+    ["company", "Who can apply", ["People working at a company, for in-house trials and testing only."]],
+    ["mail", "How it works", ["We review each application, then email download details to those we can accept."]],
+  ],
 };
 const VFX_FILM = { src: "/works/videos/vfx-line-film-1228e.mp4", poster: "/vfx-line-film-1228e.webp" };
 
@@ -467,26 +483,43 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         </ul>
       </section>
 
-      {/* 2026-12-28 本人指示: 特長は上に分け、ここは渋谷データの配布専用の枠（Coming soon）にする。配布を始めたらボタンに替える。 */}
+      {/* 2026-12-28 本人指示: 特長は上に分け、ここは渋谷データ専用の枠にする。
+          2026-12-30 本人決定: 公開では配らず、会社の方の申請を1件ずつ確認してメールで渡す。ここにダウンロードのリンクは置かない。 */}
       <div id="vfx-data" className="mt-14 sm:mt-20 scroll-mt-24">
-        <Eyebrow>{en ? "FREE DATA / OUR OWN SCANS" : "FREE DATA / 自社制作アセットの無料配布"}</Eyebrow>
+        <Eyebrow>{en ? "SAMPLE DATA / FOR COMPANIES" : "SAMPLE DATA / 会社の方向け"}</Eyebrow>
       </div>
       <section className="grid lg:grid-cols-2 border border-ink/20 mt-6 text-ink">
         <div className="px-6 sm:px-8 lg:px-12 py-8 sm:py-10 self-center">
-          <div className="mono text-[13px] sm:text-[15px] tracking-[0.2em] text-accent">COMING SOON</div>
+          <div className="mono text-[13px] sm:text-[15px] tracking-[0.1em] text-accent">{en ? "FROM 1 JANUARY 2027" : "2027年1月1日から提供"}</div>
           <h2 className="font-bold text-[24px] sm:text-[34px] leading-[1.45] mt-3">
             {en ? "Shibuya Scramble Crossing" : <TitleText text="渋谷スクランブル交差点" />}
           </h2>
           <p className="text-[14px] leading-[1.9] mt-4">
             {en ? (
-              <>A wide-area mesh of the crossing and the streets around it, built in-house.<br />It will be free to download. We are preparing the release.</>
+              <>A Blender scene of the crossing and the streets around it, built in-house.<br />We offer it as a free sample.</>
             ) : (
-              <><Jp>交差点と周辺の通りを収めた、自社制作の広域メッシュデータです。</Jp><br /><Jp>無料での配布に向けて準備しています。</Jp></>
+              <><Jp>交差点と周辺の通りを収めた、自社制作のBlenderシーンです。</Jp><br /><Jp>無料のサンプルとしてお渡しします。</Jp></>
             )}
           </p>
+          <dl className="mt-6 border-t border-ink/20">
+            {SAMPLE_FACTS[en ? "en" : "ja"].map(([id, label, lines]) => (
+              <div key={id} className="flex gap-4 py-3.5 border-b border-ink/20">
+                <FeatureIcon id={id} />
+                <div className="min-w-0">
+                  <dt className="font-bold text-[14px] leading-[1.7]">{label}</dt>
+                  <dd className="text-[14px] leading-[1.8]">
+                    {lines.map((l) => <span key={l} className="block">{en ? l : <Jp>{l}</Jp>}</span>)}
+                  </dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+          <Link href={lh("/contact/sample")} className="block sm:inline-block text-center mt-7 rounded-full bg-accent text-white font-bold text-[14px] sm:text-[15px] px-8 sm:px-12 py-3.5 sm:py-4 hover:brightness-95">
+            {en ? "Apply for the download" : "ダウンロードを申請する"}
+          </Link>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- next/image は使わない（CLAUDE.md） */}
-        <img src="/vfx-free-data-1228.webp" alt={en ? "CG of Shibuya Center-gai from the upcoming free data" : "配布予定の渋谷データで描いたセンター街のCG"} width={1344} height={756} loading="lazy" className="block w-full h-full aspect-video object-cover" />
+        <img src="/vfx-free-data-1228.webp" alt={en ? "CG of Shibuya Center-gai, rendered from our Shibuya data" : "渋谷のデータで描いたセンター街のCG"} width={1344} height={756} loading="lazy" className="block w-full h-full aspect-video object-cover" />
       </section>
 
       {/* 2026-12-28 本人指示「ここに動画のスペース作ってアップして」。無料データの紹介と相談の黒枠の間。
