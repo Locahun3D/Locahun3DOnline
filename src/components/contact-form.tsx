@@ -94,7 +94,9 @@ export default function ContactForm({
           {en ? (
             "We will review it and contact you at the email address you gave us."
           ) : (
-            <TitleText text="確認してから、ご記入のメールアドレスにご連絡します。" />
+            ["確認してから、", "ご記入の", "メールアドレスに", "ご連絡します。"].map((part) => (
+              <span key={part} className="inline-block">{part}</span>
+            ))
           )}
         </p>
       </div>
