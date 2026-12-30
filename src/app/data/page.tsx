@@ -386,7 +386,7 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
         title="VFX LINE"
         lead={en ? "Film and VFX assets, built from scans — on commission." : "映画・VFX向けの高品質アセットを、スキャンから受託制作します。"}
         primary={{ href: lh("/contact/vfx"), label: en ? "Book a scan shoot" : "撮影はこちらから" }}
-        secondary={{ href: "#vfx-data", label: en ? "Free data ↓" : "無料配布データ ↓" }}
+        secondary={{ href: "#vfx-data", label: en ? "Sample data ↓" : "サンプルデータ ↓" }}
         caption={VFX_COMPARE ? (en ? "Shibuya Scramble Crossing. Photo and CG from the same camera; the CG is a work in progress." : "渋谷スクランブル交差点。実写とCGは同じカメラ位置です（CGは制作途中の版）。") : undefined}
         media={
           VFX_COMPARE ? (
@@ -414,13 +414,13 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
           <>
             With our own system built on 3D Gaussian Splatting and photogrammetry, we capture real locations and finish them as assets that hold up in the shoot and the comp.
             <br />
-            Our own wide-area mesh models are distributed free, ACES and night-scene ready.
+            We provide our own wide-area mesh model to companies as a free sample.
           </>
         ) : (
           <>
             <Jp>3DGSとフォトグラメトリを応用した独自システムで実在のロケーションを取り込み、本番の撮影・合成に使えるアセットに仕上げます。</Jp>
             <br />
-            <Jp>自社制作の広域メッシュモデルは、</Jp><span className="inline-block">ACES・夜景対応</span><Jp>のまま無料で配布します。</Jp>
+            <Jp>自社制作の広域メッシュモデルを、会社の方に無料のサンプルとしてお渡しします。</Jp>
           </>
         )}
       </p>
@@ -461,9 +461,9 @@ function VfxLine({ en, lh }: { en: boolean; lh: (href: string) => string }) {
           </p>
           <p className="text-[14px] leading-[1.9] mt-3">
             {en ? (
-              <>Real ads and brands are replaced with fictional ones.<br />The real signage is included too, so you can choose per use.</>
+              <>Real ads and brands are replaced with fictional ones.</>
             ) : (
-              <><Jp>広告・既存ブランドは架空に置き換え済み。</Jp><br /><Jp>実在の広告物アセットも同梱して使い分け可能。</Jp></>
+              <Jp>広告・既存ブランドは架空に置き換え済み。</Jp>
             )}
           </p>
         </div>

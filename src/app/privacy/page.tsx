@@ -34,7 +34,7 @@ export default async function PrivacyPage() {
             <li>登録情報: アカウント種別（個人／撮影スタジオ／制作会社）、会社名・電話番号（任意入力）</li>
             <li>決済情報: 購入履歴、サブスクリプションプラン。クレジットカード番号そのものは当社では保持せず、決済代行会社 Stripe, Inc. が管理します。</li>
             <li>利用情報: ブックマーク、NDA（秘密保持契約）の同意記録</li>
-            <li>お問い合わせ情報: お問い合わせフォームに入力された氏名・メールアドレス・電話番号（任意）・利用目的・メッセージ内容</li>
+            <li>お問い合わせ情報: お問い合わせフォームに入力された氏名・メールアドレス・電話番号（任意）・利用目的・メッセージ内容。サンプルデータの申請では、会社名・会社のウェブサイト・利用環境・ご案内メールの同意の記録（同意日と文面の版）</li>
             <li>
               分配金の振込先情報: 掲載データ販売分配・持ち込みスキャンの分配対象となる方から、振込先の銀行口座情報（銀行名・支店名・口座種別・口座番号・口座名義）をお預かりします。源泉徴収の対象となる支払いについては、法令に基づき税務署への支払調書提出に必要な情報（個人番号を含みます）もあわせてお預かりする場合があります。
             </li>
@@ -55,6 +55,7 @@ export default async function PrivacyPage() {
             <li>不正利用・荒らし行為の防止、通報への対応のため</li>
             <li>サービス品質向上のための統計分析のため</li>
             <li>重要なお知らせ（規約改定、メンテナンス等）の通知のため</li>
+            <li>新しいデータや制作サービスのご案内メールの送信のため（同意いただいた方に限ります。配信はいつでも停止できます）</li>
           </ol>
         </section>
 
@@ -65,7 +66,7 @@ export default async function PrivacyPage() {
             <li>Clerk（認証基盤）— アカウント登録・ログイン処理</li>
             <li>Stripe, Inc.（決済代行）— クレジットカード決済処理</li>
             <li>Cloudflare, Inc.（インフラ）— サーバー・データベース・ストレージの提供</li>
-            <li>Resend（メール配信）— お問い合わせの転送メール送信</li>
+            <li>Resend（メール配信）— お問い合わせの転送、ご案内メールの送信</li>
             <li>Anthropic, PBC（AI機能）— 物件情報入力時の要約・タグ候補生成の補助（入力内容の一部を処理）</li>
           </ol>
         </section>
@@ -73,7 +74,7 @@ export default async function PrivacyPage() {
         <section>
           <h2 className="ui-section-title mb-4">第4条（保存期間）</h2>
           <p className="opacity-80">
-            アカウント情報は、退会または削除の申し出があるまで保存します。購入履歴は関連法令に基づく保存義務期間、お問い合わせ情報は対応完了後合理的な期間、それぞれ保存の上で削除します。分配金の振込先情報（個人番号を含む場合はこれも同様）は、関連法令が定める保存期間（国税関係書類は原則7年間）を経過した後、速やかに廃棄します。
+            アカウント情報は、退会または削除の申し出があるまで保存します。購入履歴は関連法令に基づく保存義務期間、お問い合わせ情報は対応完了後合理的な期間、それぞれ保存の上で削除します。分配金の振込先情報（個人番号を含む場合はこれも同様）は、関連法令が定める保存期間（国税関係書類は原則7年間）を経過した後、速やかに廃棄します。ご案内メールの同意の記録は、配信を停止するまで、および停止後も法令上必要な期間保存します。
           </p>
         </section>
 
@@ -113,6 +114,7 @@ export default async function PrivacyPage() {
             制定日: 2026年7月11日<br />
             改定日: 2026年8月2日（分配金の振込先情報・支払調書対応に関する取得情報・利用目的・保存期間を追記）<br />
             改定日: 2026年9月21日（物件掲示板・レビュー機能の廃止に伴い、取得する情報と利用目的の記載から当該機能を削除）<br />
+            改定日: 2026年12月30日（サンプルデータの申請とご案内メールに関する取得情報・利用目的・委託・保存期間を追記）<br />
             ロケハン3D（運営：Kawaii World Industries株式会社（KWI株式会社））
           </p>
         </div>
@@ -156,7 +158,7 @@ function PrivacyEN({ locale }: { locale: "ja" | "en" }) {
             <li>Registration details: account type (individual / photo studio / production company), company name and phone number (optional).</li>
             <li>Payment information: purchase history and subscription plan. Credit card numbers are not held by us and are managed by our payment processor, Stripe, Inc.</li>
             <li>Usage records: bookmarks and NDA (non-disclosure agreement) acceptance records.</li>
-            <li>Inquiry information: name, email, phone number (optional), purpose, and message content submitted via contact forms.</li>
+            <li>Inquiry information: name, email, phone number (optional), purpose, and message content submitted via contact forms. For sample data applications: company name, company website, working environment, and the record of your consent to guidance emails (date and wording version).</li>
             <li>
               Payout bank details: for recipients of listing data revenue share or scan submission revenue share, we collect bank transfer details (bank name, branch, account type, account number, account holder). For payments subject to withholding tax, we may also collect information required by law to file a payment record statement with the tax office, including the individual&apos;s My Number.
             </li>
@@ -176,6 +178,7 @@ function PrivacyEN({ locale }: { locale: "ja" | "en" }) {
             <li>Preventing abuse and spam, and handling reports.</li>
             <li>Statistical analysis to improve service quality.</li>
             <li>Sending important notices (terms updates, maintenance, etc.).</li>
+            <li>Sending guidance emails about new data and production services (only to those who have consented; you can stop them at any time).</li>
           </ol>
         </section>
 
@@ -186,7 +189,7 @@ function PrivacyEN({ locale }: { locale: "ja" | "en" }) {
             <li>Clerk — account registration and sign-in.</li>
             <li>Stripe, Inc. — credit card payment processing.</li>
             <li>Cloudflare, Inc. — server, database, and storage infrastructure.</li>
-            <li>Resend — sending inquiry forwarding emails.</li>
+            <li>Resend — forwarding inquiries and sending guidance emails.</li>
             <li>Anthropic, PBC — AI-assisted summary/tag suggestions when editing listing information.</li>
           </ol>
         </section>
@@ -194,7 +197,7 @@ function PrivacyEN({ locale }: { locale: "ja" | "en" }) {
         <section>
           <h2 className="ui-section-title mb-4">Article 4 (Retention Period)</h2>
           <p className="opacity-80">
-            Account information is retained until you request account deletion. Purchase history is retained for the period required by applicable law, and inquiry information is retained for a reasonable period after resolution before deletion. Payout bank details (and My Number where collected) are retained for the period required by applicable law (generally 7 years for tax-related records in Japan) and promptly destroyed thereafter.
+            Account information is retained until you request account deletion. Purchase history is retained for the period required by applicable law, and inquiry information is retained for a reasonable period after resolution before deletion. Payout bank details (and My Number where collected) are retained for the period required by applicable law (generally 7 years for tax-related records in Japan) and promptly destroyed thereafter. Records of consent to guidance emails are kept until you stop the emails, and afterwards for the period required by law.
           </p>
         </section>
 
@@ -231,6 +234,7 @@ function PrivacyEN({ locale }: { locale: "ja" | "en" }) {
             Established: July 11, 2026<br />
             Revised: August 2, 2026 (added payout bank details and payment-record-statement handling to the information we collect, purposes, and retention period)<br />
             Revised: September 21, 2026 (the location board and review functions were discontinued; removed them from the information we collect and the purposes of use)<br />
+            Revised: December 30, 2026 (added sample data applications and guidance emails to the information we collect, purposes, subprocessors, and retention period)<br />
             Locahun 3D (operated by Kawaii World Industries Inc. (KWI Inc.))
           </p>
         </div>
