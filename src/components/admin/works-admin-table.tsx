@@ -64,18 +64,18 @@ export default function WorksAdminTable({ rows, canSave }: { rows: WorksAdminRow
         {pending ? "保存しています…" : message?.text}
       </p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-sm border-collapse">
-          <thead>
+        <table className="block sm:table w-full sm:min-w-[640px] text-sm border-collapse">
+          <thead className="hidden sm:table-header-group">
             <tr className="text-left text-muted text-[12px] border-b border-line">
               <th className="py-2 pr-3 font-normal">記事</th>
               <th className="py-2 pr-3 font-normal whitespace-nowrap">状態</th>
               <th className="py-2 font-normal">共有リンク</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="block sm:table-row-group">
             {active.map((row) => (
-              <tr key={row.slug} className="border-b border-line align-middle">
-                <td className="py-2 pr-3">
+              <tr key={row.slug} className="block sm:table-row border-b border-line py-2 sm:py-0 align-middle">
+                <td className="block sm:table-cell py-1 sm:py-2 sm:pr-3 break-words">
                   <a
                     href={`${WORKS_ORIGIN}/works/${row.slug}.html`}
                     className="hover:text-accent transition"
@@ -84,11 +84,11 @@ export default function WorksAdminTable({ rows, canSave }: { rows: WorksAdminRow
                   >
                     {row.title}
                   </a>
-                  <div className="mono text-[11px] text-muted">
+                  <div className="mono text-[11px] text-muted break-all sm:break-normal">
                     /works/{row.slug}.html{row.hasEn ? ` ・ /en/works/${row.slug}.html` : "（EN なし）"}
                   </div>
                 </td>
-                <td className="py-2 pr-3 whitespace-nowrap">
+                <td className="block sm:table-cell py-1 sm:py-2 sm:pr-3 whitespace-nowrap">
                   {row.ungated ? (
                     <span className="text-muted text-[12px]">常時公開（一覧・転送）</span>
                   ) : (
@@ -127,7 +127,7 @@ export default function WorksAdminTable({ rows, canSave }: { rows: WorksAdminRow
                     </div>
                   )}
                 </td>
-                <td className="py-2">
+                <td className={`${row.meta.shareToken ? "block" : "hidden"} sm:table-cell py-1 sm:py-2`}>
                   {!row.ungated && row.meta.status === "private" && row.meta.shareToken ? (
                     <div className="flex flex-col gap-2 min-w-0">
                       <code className="mono text-[11px] text-muted break-all">
