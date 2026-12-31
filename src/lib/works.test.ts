@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { slugFromPageParam, UNGATED_SLUGS } from "./works-content";
+import { getWorksPage, listWorksSlugs, removeWorksCards, slugFromPageParam, UNGATED_SLUGS } from "./works-content";
 import { safeAssetKey } from "./works-assets";
 import { canViewWorks } from "./works-gating";
 import { isWorksHostname, onlineHref, ONLINE_ORIGIN } from "./online-href";
@@ -36,9 +36,9 @@ describe("canViewWorks", () => {
   it("published は誰でも", () => {
     expect(canViewWorks({ status: "published" }, guest)).toBe(true);
   });
-  it("removed（削除）は下書きと同じく管理者だけ（記事ファイルは残す）", () => {
+  it("removed（削除）は管理者にも出さない（記事ファイルは残す）", () => {
     expect(canViewWorks({ status: "removed" }, guest)).toBe(false);
-    expect(canViewWorks({ status: "removed" }, admin)).toBe(true);
+    expect(canViewWorks({ status: "removed" }, admin)).toBe(false);
     // 共有トークンがあっても削除扱いの記事は見せない
     expect(canViewWorks({ status: "removed", shareToken: "t" }, { isAdmin: false, token: "t" })).toBe(false);
   });
@@ -84,5 +84,34 @@ describe("online-href（works ホストのリンク絶対化）", () => {
     expect(onlineHref("https://web.locahun3d.com/works/index.html", true)).toBe(
       "https://web.locahun3d.com/works/index.html",
     );
+  });
+});
+
+describe("removeWorksCards", () => {
+  const link = (slug: string) => new RegExp(`(href"?\\s*:\\s*"|class="rcard"[^>]*href=")${slug}\\.html"`);
+  const slugs = listWorksSlugs().map((w) => w.slug).filter((s) => !UNGATED_SLUGS.has(s));
+
+  it("一覧と関連記事から、対象の記事だけを消す（日英の全記事）", () => {
+    for (const locale of ["ja", "en"] as const) {
+      for (const page of listWorksSlugs().map((w) => getWorksPage(locale, w.slug)).filter((p) => p !== null)) {
+        for (const slug of slugs) {
+          const out = removeWorksCards(page.bodyHtml, [slug]);
+          expect(link(slug).test(out)).toBe(false);
+          for (const other of slugs)
+            if (other !== slug) expect(link(other).test(out)).toBe(link(other).test(page.bodyHtml));
+        }
+      }
+    }
+  });
+  it("カードを抜いた後も一覧のスクリプトは構文として正しい", () => {
+    for (const locale of ["ja", "en"] as const) {
+      const html = removeWorksCards(getWorksPage(locale, "index")!.bodyHtml, slugs);
+      const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1];
+      expect(() => new Function(script)).not.toThrow();
+    }
+  });
+  it("対象が無ければ何も変えない", () => {
+    const html = getWorksPage("ja", "index")!.bodyHtml;
+    expect(removeWorksCards(html, [])).toBe(html);
   });
 });

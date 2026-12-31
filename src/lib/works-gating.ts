@@ -12,7 +12,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
  */
 /** removed = 一覧から下げた記事（2026-09-26 本人指示「削除ボタン追加」）。
  *  記事ファイル自体は content/works に残る（取り込みは git 管理なので消せない）。
- *  公開側は下書きと同じく管理者以外に出さない。状態を戻せば復活する。 */
+ *  管理者にも表示しない（2027-01-01。開けると削除が効いていないように見える）。状態を戻せば復活する。 */
 export type WorksStatus = "published" | "draft" | "private" | "removed";
 
 export type WorksMeta = {
@@ -72,13 +72,20 @@ export async function listWorksMeta(): Promise<Record<string, WorksMeta>> {
   const out: Record<string, WorksMeta> = {};
   try {
     const { keys } = await ns.list({ prefix: "works:" });
-    for (const k of keys) {
-      out[k.name.slice("works:".length)] = normalize(await ns.get(k.name, "json"));
-    }
+    const metas = await Promise.all(keys.map((k) => ns.get(k.name, "json")));
+    keys.forEach((k, i) => {
+      out[k.name.slice("works:".length)] = normalize(metas[i]);
+    });
   } catch {
     return out;
   }
   return out;
+}
+
+/** 一覧や関連記事に出さない記事（公開以外のすべて）。 */
+export async function listHiddenWorks(): Promise<string[]> {
+  const stored = await listWorksMeta();
+  return Object.keys(stored).filter((slug) => stored[slug].status !== "published");
 }
 
 export async function setWorksMeta(slug: string, meta: WorksMeta): Promise<boolean> {
@@ -97,12 +104,14 @@ export function newShareToken(): string {
  *   published            → 誰でも
  *   private + token 一致 → 誰でも
  *   draft / private      → 管理者のみ
+ *   removed              → 誰にも出さない
  */
 export function canViewWorks(
   meta: WorksMeta,
   opts: { token?: string | null; isAdmin: boolean },
 ): boolean {
   if (meta.status === "published") return true;
+  if (meta.status === "removed") return false;
   if (meta.status === "private" && meta.shareToken && opts.token === meta.shareToken) {
     return true;
   }

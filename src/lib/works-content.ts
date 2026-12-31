@@ -71,3 +71,20 @@ export function listWorksSlugs(): { slug: string; title: string; hasEn: boolean 
  * 旧 worker.js の `worksMatch[1] !== "index" && !== "blog" && !== "admin"` と同じ扱い。
  */
 export const UNGATED_SLUGS = new Set(["index", "blog"]);
+
+/**
+ * 公開していない記事のカードを本文から抜く（2027-01-01「削除ボタンが機能していない」）。
+ *   一覧ページ … スクリプト内の NEWS / WORKS / POSTS の1件 `{ …, href:"<slug>.html" }`
+ *   記事ページ … 「関連する記事」の `<a class="rcard" href="<slug>.html">…</a>`
+ * CSS で隠すと下書きの題名がソースに残るので、文字列ごと消す。
+ */
+export function removeWorksCards(html: string, hidden: Iterable<string>): string {
+  let out = html;
+  for (const slug of hidden) {
+    if (!/^[A-Za-z0-9_-]+$/.test(slug)) continue;
+    out = out
+      .replace(new RegExp(`\\{[^{}]*?"?href"?\\s*:\\s*"${slug}\\.html"[^{}]*\\},?`, "g"), "")
+      .replace(new RegExp(`<a class="rcard"[^>]*href="${slug}\\.html"[^>]*>[\\s\\S]*?</a>`, "g"), "");
+  }
+  return out;
+}

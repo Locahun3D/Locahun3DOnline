@@ -4,11 +4,12 @@ import { getLocale } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/dal";
 import {
   getWorksPage,
+  removeWorksCards,
   slugFromPageParam,
   UNGATED_SLUGS,
   type WorksPage,
 } from "@/lib/works-content";
-import { canViewWorks, getWorksMeta } from "@/lib/works-gating";
+import { canViewWorks, getWorksMeta, listHiddenWorks } from "@/lib/works-gating";
 import { isWorksIndexable, worksUrl } from "@/lib/works-seo";
 
 /**
@@ -107,6 +108,8 @@ export default async function WorksArticlePage({ params, searchParams }: Props) 
     }
   }
 
+  const bodyHtml = removeWorksCards(page.bodyHtml, await listHiddenWorks());
+
   return (
     <>
       {/* 取り込み元と同じ Google Fonts を読む（記事ごとに family が違う）。
@@ -126,7 +129,7 @@ export default async function WorksArticlePage({ params, searchParams }: Props) 
       <div
         className={slug === "index" ? "works-index-page" : undefined}
         suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: page.bodyHtml }}
+        dangerouslySetInnerHTML={{ __html: bodyHtml }}
       />
     </>
   );

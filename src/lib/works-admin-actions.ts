@@ -7,6 +7,7 @@ import {
   newShareToken,
   setWorksMeta,
   WORKS_STATUSES,
+  type WorksMeta,
   type WorksStatus,
 } from "@/lib/works-gating";
 
@@ -16,31 +17,37 @@ import {
  *   private にしたら shareToken を発行（既にあれば保つ）
  *   private 以外にしたら shareToken を破棄
  */
-export async function setWorksStatusAction(formData: FormData): Promise<void> {
+export async function setWorksStatusAction(
+  slug: string,
+  status: WorksStatus,
+): Promise<{ ok: true; meta: WorksMeta } | { ok: false }> {
   await requireAdmin();
-  const slug = String(formData.get("slug") ?? "");
-  const status = String(formData.get("status") ?? "") as WorksStatus;
-  if (!isKnownSlug(slug) || !WORKS_STATUSES.includes(status)) return;
+  if (!isKnownSlug(slug) || !WORKS_STATUSES.includes(status)) return { ok: false };
 
   const current = await getWorksMeta(slug);
-  const next = {
+  const next: WorksMeta = {
     status,
     shareToken:
       status === "private" ? (current.shareToken ?? newShareToken()) : null,
   };
-  await setWorksMeta(slug, next);
+  if (!(await setWorksMeta(slug, next))) return { ok: false };
   revalidatePath("/admin/works");
+  // KV は書いた直後の読み取りが古い値を返すことがあるので、画面はこの戻り値で更新する。
+  return { ok: true, meta: next };
 }
 
 /** 共有トークンを作り直す（旧 `/api/works/:slug/regenerate-token` 相当）。 */
-export async function regenerateWorksTokenAction(formData: FormData): Promise<void> {
+export async function regenerateWorksTokenAction(
+  slug: string,
+): Promise<{ ok: true; meta: WorksMeta } | { ok: false }> {
   await requireAdmin();
-  const slug = String(formData.get("slug") ?? "");
-  if (!isKnownSlug(slug)) return;
+  if (!isKnownSlug(slug)) return { ok: false };
   const current = await getWorksMeta(slug);
-  if (current.status !== "private") return;
-  await setWorksMeta(slug, { status: "private", shareToken: newShareToken() });
+  if (current.status !== "private") return { ok: false };
+  const next: WorksMeta = { status: "private", shareToken: newShareToken() };
+  if (!(await setWorksMeta(slug, next))) return { ok: false };
   revalidatePath("/admin/works");
+  return { ok: true, meta: next };
 }
 
 /** 取り込み済みの記事以外のキーを KV に生やさない。 */
