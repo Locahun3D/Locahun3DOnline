@@ -4,6 +4,9 @@ import { propertyEmbedRepo } from "@/lib/property-embeds";
 import EmbedPlayer, { EmbedSceneLink } from "@/components/embed-player";
 import EmbedReferrerGuard from "@/components/embed-referrer-guard";
 import { sanitizeAllowedDomains } from "@/lib/embed-domains";
+import { presignViewerAsset } from "@/lib/r2-presign";
+import { allowAssetDownload } from "@/lib/asset-rate-limit";
+import { buildViewerUrl } from "@/lib/viewer";
 import { getLocale } from "@/lib/i18n/server";
 
 // トークンの有効状態を毎リクエストで判定するため動的レンダリング。
@@ -87,6 +90,27 @@ export default async function EmbedPage({
   const splatUrl = publicItem?.splatUrl || ((property.splatItems ?? []).length === 0 ? property.splatUrl : "") || "";
   if (!splatUrl.trim()) return <UnavailableView en={en} />;
 
+  const allowedDomains = sanitizeAllowedDomains(embed.allowedDomains);
+  // 2027-01-01 本人「埋め込みの3Dを開く速度が遅いかも」: 押した後に開く別タブ（autoplay=1）では、
+  // /api/viewer-asset と同じ署名付きURLをここで用意し、画面の準備を待たずにビューアーを読み込み始める。
+  // 用意できない・回数制限・貼ってよいサイトの指定ありのときは、従来どおりブラウザ側が取りに行く。
+  let initialViewerUrl: string | undefined;
+  if (autoplay && publicItem && allowedDomains.length === 0) {
+    const key = splatUrl.match(/^\/?api\/r2\/(.+)$/)?.[1];
+    if (key && allowAssetDownload(`embed:${token}`, key)) {
+      const signed = await presignViewerAsset(key, 900);
+      if (signed) {
+        initialViewerUrl = buildViewerUrl(signed, {
+          protected: true,
+          streamRef: publicItem.streamUrl
+            ? `/api/viewer-stream/${key}?${new URLSearchParams({ ref: "stream", embed: token })}`
+            : undefined,
+          embed: true,
+        });
+      }
+    }
+  }
+
   const title = (en && property.titleEn) || property.title;
   // 2026-10-09 ダイスロケーション様「埋め込みの3Dツアーが1階しか見られず、2階や玄関に進めない」。
   // 複数シーンの物件は下端の帯にシーンの切り替えを出す。押したらそのシーンをすぐ始める（autoplay=1）。
@@ -115,7 +139,7 @@ export default async function EmbedPage({
     /* 2026-10-08: 貼ってよいサイトの補助チェック（本命は middleware の CSP frame-ancestors）。
        ⚠ 下端のクレジット（Powered by Locahun 3D）はURLのパラメータで消せないようにしておくこと
        （利用規約 第7条3項。title=0 で消えるのは物件名だけ）。 */
-    <EmbedReferrerGuard allowedDomains={sanitizeAllowedDomains(embed.allowedDomains)} fallback={<UnavailableView en={en} />}>
+    <EmbedReferrerGuard allowedDomains={allowedDomains} fallback={<UnavailableView en={en} />}>
     <div className="theme-online flex flex-col h-[calc(100dvh/var(--z))]">
       <div className="relative flex-1 min-h-0">
         <EmbedPlayer
@@ -124,6 +148,7 @@ export default async function EmbedPage({
           label={publicItem?.label || title}
           previewVideoUrl={publicItem?.previewVideoUrl || undefined}
           autoplay={autoplay}
+          initialViewerUrl={initialViewerUrl}
           en={en}
         />
         {/* 2026-11-05 本人指示で、ビューアーに重ねていた転載禁止の表記は廃止。 */}

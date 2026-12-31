@@ -64,6 +64,7 @@ export default function EmbedPlayer({
   label,
   previewVideoUrl,
   autoplay = false,
+  initialViewerUrl,
   en = false,
 }: {
   splatUrl: string;
@@ -71,9 +72,11 @@ export default function EmbedPlayer({
   label: string;
   previewVideoUrl?: string;
   autoplay?: boolean;
+  /** サーバーで先に用意したビューアーのURL（autoplay=1 のとき）。あれば画面の準備を待たずに始まる。 */
+  initialViewerUrl?: string;
   en?: boolean;
 }) {
-  const [viewerUrl, setViewerUrl] = useState<string | null>(null);
+  const [viewerUrl, setViewerUrl] = useState<string | null>(initialViewerUrl ?? null);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const started = useRef(false);
   const [noPano, setNoPano] = useState(false);
@@ -103,12 +106,12 @@ export default function EmbedPlayer({
 
   useEffect(() => {
     // autoplay=1 のときだけ、描画のあとに開始する。started で二重起動を防ぐ。
-    if (!autoplay) return;
+    if (!autoplay || initialViewerUrl) return;
     const id = setTimeout(() => void start(), 0);
     return () => clearTimeout(id);
     // start は ref で二重起動を止めているため依存に入れない。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplay]);
+  }, [autoplay, initialViewerUrl]);
 
   if (viewerUrl) {
     return (

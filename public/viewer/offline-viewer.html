@@ -4,6 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <script src="/viewer/rad-chunk-cache.js"></script><!-- 3Dデータを端末に保存（2026-10-17）。戻すときはこの行を消す -->
+<script src="/viewer/early-start.js"></script><!-- 3Dデータの先頭を先に取り始める（2027-01-01）。戻すときはこの行を消す -->
+<!-- 部品は HTML の末尾まで読まないと見つからないので先に知らせる（2027-01-01） -->
+<link rel="preload" as="script" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js">
+<link rel="preload" as="script" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.js">
+<link rel="preload" as="script" crossorigin href="/viewer/vendor/spark-2.2.0-workers16-nostore.module.js">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ロケハン3D</title>
 <!-- Favicon / SEO: 実ファイル参照（Google検索はdata-URIを無視するため /favicon.* を配信） -->
